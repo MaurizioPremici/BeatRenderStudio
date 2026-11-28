@@ -1,5 +1,7 @@
 # BeatRender Studio — Instructions for Codex
 
+For development handoff and continuation, read [BEATRENDERUPDATE.md](BEATRENDERUPDATE.md) first. The current priority is Mac acceptance testing of Director 0.8.8; Cue Markers and MIDI are planned, not implemented. Do not start them unless requested. For a live editing request, follow the MCP workflow below.
+
 This repository includes a local MCP video editor. For a request to edit a video, use the `beatrender` MCP tools on the open application. Do not edit the application source, run FFmpeg externally, create another project, or modify original media to accomplish a montage.
 
 Read `docs/CODEX-MCP.md` for tool arguments and the editing workflow. For source development tasks instead, keep Classic, Hybrid, and PRISM Lab behavior intact unless the user explicitly requests a change.

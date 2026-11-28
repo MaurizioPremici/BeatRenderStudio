@@ -1,4 +1,7 @@
-# BeatRender Studio 0.8.7
+# BeatRender Studio 0.8.8
+
+## Current checkpoint — Codex Director (experimental)
+Read [BEATRENDERUPDATE.md](BEATRENDERUPDATE.md) first when resuming development or moving to a new conversation. It records the frozen application commit, tested rollback branches, user feedback, the next Mac acceptance test, and the agreed Cue Markers / MIDI roadmap. Those future features are not implemented yet. For live editing with Codex, see [AGENTS.md](AGENTS.md) and [docs/CODEX-MCP.md](docs/CODEX-MCP.md). The following release sections are historical.
 
 ## Optional PRISM driver — experimental branch
 The Classic editor retains its original default; select **Audio Driver → Hybrid · PRISM Kick** or **PRISM Precision** to drive the existing BeatRender effects from the 0.8.6 PCM kernel. See [Driver guide](docs/PRISM-DRIVER.md) for mode mapping, envelope controls, analysis lifecycle, testing and rollback. This branch is experimental; `main` remains at 0.8.6. No new runtime dependencies or changes to the shaders, audible signal or PRISM Lab.

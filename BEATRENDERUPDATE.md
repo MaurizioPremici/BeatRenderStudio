@@ -1,0 +1,147 @@
+# BEATRENDERUPDATE — checkpoint operativo
+
+**Data:** 28 novembre 2026  
+**Versione applicativa:** 0.8.8 — Codex Director (sperimentale)  
+**Repository:** https://github.com/MaurizioPremici/BeatRenderStudio  
+**Branch operativo:** `experiment/mcp-director`  
+**Ultimo commit applicativo congelato:** `558f0df619573f1eeff3e767cbd8e1f4b7a99a85`  
+**Tree applicativo:** `783bb61bb8da6875385adec2df2da47a87a85906`
+
+Questo documento conserva le decisioni della conversazione, le priorità e il punto esatto da cui riprendere se la chat raggiunge il limite. È un handoff, non una nuova release. Il commit che introduce questo documento modifica soltanto documentazione. Aggiornare questo checkpoint dopo ogni ciclo significativo, distinguendo implementazione, evidenze, collaudo utente e idee future. Non ricominciare il progetto da zero.
+
+## 1. Obiettivo e criteri non negoziabili
+
+BeatRender è nato per animare una fotografia a tempo di musica, soprattutto techno, phonk e gabber. È diventato un editor audiovisivo locale, con foto, video, effetti, montaggio, performance live e direzione automatizzata tramite Codex. L'evoluzione non deve sacrificare il risultato originario: l'immagine deve reagire con precisione ai colpi e sembrare trasformarsi dall'interno, non soltanto essere uno sfondo con overlay o zoom.
+
+- Un'unica applicazione/launcher sul Mac Apple Silicon. Non creare installer separati per i due ambienti.
+- Priorità: qualità del risultato visivo, precisione ritmica, stabilità e velocità operativa. GUI compatta, sezioni richiudibili, poco ingombro.
+- Conservare Classic, Hybrid e PRISM Lab; non sostituire un motore funzionante senza A/B e rollback.
+- Non modificare la musica originale con gli effetti visivi. I controlli Audio Master sono separati; REC/replay/export take devono mantenere la politica di audio dry già implementata.
+- Non confondere rilevamento dei transienti, beat tracking, struttura musicale, BPM e interpretazione artistica. Un attacco misurato non è necessariamente una cassa isolata, una battuta, un drop o un punto utile per il montaggio.
+- Non dichiarare precisione, compatibilità, test o pubblicazione non verificati. Usare misure e confronti ripetibili sullo stesso materiale.
+- Evitare dipendenze o nuovi motori se l'infrastruttura attuale basta. Niente refactoring indiscriminato. Per le richieste di montaggio, Codex deve usare l'MCP, non riscrivere il programma.
+- Pubblicare le modifiche sul repository; non creare ZIP duplicati salvo richiesta. Congelare una base ripristinabile prima di interventi rischiosi.
+
+## 2. Basi Git verificate
+
+| Branch | Versione | Commit applicativo | Ruolo |
+|---|---|---|---|
+| `main` | 0.8.6 | `003d1b7ee10979a4149b60f572e600bc1f54184e` | Base dual engine / Precision, da lasciare invariata per ora |
+| `experiment/prism-driver` | 0.8.7 | `5602f64db5b8b76259726bfd3479e4a12b3175f6` | Hybrid: punto di rollback provato dall'utente |
+| `experiment/mcp-director` | 0.8.8 | `558f0df619573f1eeff3e767cbd8e1f4b7a99a85` | Base corrente per il collaudo Director |
+
+Verificati tramite GitHub il 28/11/2026. Il tree applicativo 0.8.8 comprende 163 file. Dopo l'aggiunta del presente checkpoint, HEAD del branch Director sarà un discendente documentale del commit applicativo indicato, non una diversa versione del programma. Per riprendere, leggere HEAD e controllare il diff rispetto al checkpoint; non sovrascrivere eventuali nuovi commit dell'utente. Il numero di versione autorevole è in `package.json`; alcune sezioni storiche del README e vecchie etichette UI possono riferirsi a versioni precedenti.
+
+## 3. Evoluzione del prodotto e architettura
+
+### Editor Classic fino alla 0.8.4
+
+- Importazione di foto/video e musica; media bin; timeline editabile; trim, speed, split, trascinamento, gap e coda neri; transizioni dip/wipe; occhi per la visibilità.
+- Effetti a bande audio (constant/react/both), preset JSON, controlli colore, sensitività, zoom e spettro. 36 effetti in sei famiglie alla 0.8.2.
+- Timeline con più tracce video opache: prevale la clip visibile più in alto. Non è un compositor con alpha mixing; non promettere blend/vere dissolvenze incrociate.
+- Drop Toolbox e Performance Pad/REC dalla 0.8.3: 12 preset Drop, 13 parametri visivi, inviluppi, JSON separato, inserimento e modifica blocchi. Pad assegnabile a un FX o Drop; impulsi anche consecutivi. REC memorizza cambiamenti e attivazioni sul tempo della musica, replay ed export take. Il take JSON non contiene i media.
+- 0.8.4: selezione multipla, Backspace, Undo/Redo, righe FX, menu contestuale trascinabile, playback senza musica, divisori e pannelli compatti, ultima cartella d'importazione.
+- Rendering video nativo FFmpeg, anteprima GPU. Il clock musicale è la sorgente della timeline.
+
+### PRISM Lab (0.8.5–0.8.6)
+
+La svolta è nata dall'osservazione dei video di PRISM Lite: deformazioni locali, colore e feedback che lavorano sui pixel reali, con risposta musicale percepita più convincente. Non attribuire a ChatGPT la paternità di PRISM senza evidenza. È stato individuato il repository MIT di Mario Schebly, https://github.com/mariobilly/prism-lite, fissato al commit `8c3694f27530703d7873179f4821972677ea76c5`. La licenza e l'attribuzione restano in `prism-lab/LICENSE`. Sono stati importati 75 file sorgente/configurazione originali; media demo esclusi. Le modifiche successive sono proprie di BeatRender.
+
+PRISM Lab è una finestra Electron indipendente (secondo monitor se disponibile), nello stesso launcher. Proprie impostazioni, player, storage, renderer WebGL2/GLSL multipass, framebuffer di feedback, Web Audio API, modulazione individuale parametri e LFO. Non dipende da Three.js o PixiJS per questo comportamento. Export originale MediaRecorder distinto da FFmpeg Classic. Prima installazione build locale TypeScript/Vite, con dipendenze npm; nessun server Vite necessario durante l'uso. Se la build fallisce, Classic resta disponibile. Il contenitore iniziale nega camera/microfono/MIDI; non confondere eventuali capacità MIDI upstream con una funzione utilizzabile nell'app Classic.
+
+Precision (0.8.6) aggiunge analisi preventiva PCM in worker, campionamento ~5 ms, bande calibrate, flusso spettrale a bassa frequenza, eventi temporali, inviluppi e offset ±250 ms. Original e Precision rimangono confrontabili. Effetto Rhythmic Surface (Liquid Flow, Elastic Shock, Contour Current), preset Liquid Beat, Elastic Impact, Contour Current, Acid Melt, Reactive Portrait. Deformazione delle UV, contorni dell'immagine, distorsione cromatica, non solo overlay. Le barre Elegant Spectrum aggiunte in precedenza (Fine White Lines, Silver Mirror, Ice Center Wave, Ivory Dot Matrix, Soft Rounded Bars) restano opzionali; il loro sviluppo è sospeso perché non è la priorità.
+
+Evidenze riportate nella 0.8.6: otto mix sintetici hold-out, 256 attacchi corretti su 256, 3 eventi extra, errore temporale mediano 3,10 ms, p95 6,38 ms (matching uno a uno ±45 ms). Test shader software OpenGL ES. Questi numeri non misurano il ritardo visivo end-to-end né garantiscono la precisione su tracce reali. Filmato di riferimento di circa 4,7 s: 17 attacchi rilevati senza ground truth. L'utente ha riferito che PRISM funziona; non è una certificazione di tutti i moduli.
+
+### Hybrid Engine (0.8.7)
+
+Decisione importante: non sostituire gli effetti BeatRender con quelli PRISM. Usare il kernel ritmico PRISM per pilotare i nostri Glitch, Flicker, Glow, Shake, Zoom, RGB Split, Punch, Vignette, ecc. Conservare tutti i controlli/preset.
+
+| Audio Driver | Attacchi/Kick | Bass, Mid, High | Sub e texture 16 bande |
+|---|---|---|---|
+| Classic (default) | Classic | Classic | Classic |
+| Hybrid | PRISM Precision | Classic | Classic |
+| PRISM Precision | PRISM Precision | PRISM | Classic |
+
+Il kernel condiviso nasce da `prism-lab/src/audio/precision.mjs` e `flux.mjs`; `tools/build-prism-driver.cjs` genera `prism-driver-kernel.js`. `prism-driver.js` gestisce il worker e l'adattatore; preview ed export campionano lo stesso driver. Attack/Hold/Decay, offset visivo, sensitivity; l'offset non sposta l'audio. Constant FX, Drop e Pad manuali indipendenti. REC conserva il driver; i take vecchi senza driver usano Classic. Durante analisi/fallimento, anteprima Classic esplicita, REC ed export bloccati per il driver richiesto fino a quando è pronto. Limite attuale PCM 120 milioni di campioni su massimo otto canali; timeout worker 180 s.
+
+**Conferma utente del 28/11:** dopo la prova della nuova integrazione: «si molto meglio». È un riscontro positivo diretto sul risultato percepito; non rappresenta una misura strumentale o una verifica di ogni export. Non rompere questa versione. Il branch `experiment/prism-driver` rimane il rollback di riferimento.
+
+## 4. Codex Director (0.8.8): cosa è già disponibile
+
+L'utente importa personalmente i file. Codex deve effettuare l'editing dentro la stessa applicazione aperta, velocemente e senza simulare click, ricodificare esternamente ogni frammento o modificare i file sorgente. Riceve i dati numerici dell'analisi PRISM, non deve dedurre il ritmo da screenshot dello spettro. Ispeziona pochi fotogrammi rappresentativi per valutare la composizione. Il piano automatico è una base da rifinire, non una garanzia di regia creativa.
+
+**Decisione timeline finale:** l'utente aveva ipotizzato cinque tracce (3 sorgenti, una temporanea per tagli, una finale) per aiutare Codex, non perché desiderasse personalmente cinque tracce. Dopo valutazione, ha approvato **due tracce video di default, V1 Edit e V2 Inserts**, compatte e richiudibili. Media Bin contiene le sorgenti; gli estratti sono riferimenti non distruttivi alle porzioni dei file. Tracce extra legacy restano disponibili. FX e A1 Music restano. Collassare una riga cambia solo la GUI; occhio distinto per la visibilità in anteprima/export. V2 opaca sopra V1, niente blending alpha per ora. Non introdurre cinque tracce o un nuovo compositor come prerequisito per il primo test.
+
+MCP locale STDIO avviato da Codex, socket Unix privato, token di sessione, directory 0700 / socket e metadati 0600. Attivazione manuale MCP ON/OFF (default OFF). Stesso utente macOS e stessa macchina, nessun servizio cloud o pacchetto Node aggiuntivo per MCP. Comandi validati; niente shell arbitraria o accesso a file per percorso; operazioni di editing atomiche, revisioni per concorrenza, Undo/Redo. Il server agisce sul Classic/Hybrid editor aperto, non sulla finestra PRISM Lab.
+
+File principali: `director-core.js`, `director-ui.js`, `desktop/director-bridge.cjs`, `mcp/server.cjs`, `mcp/tools.cjs`, `mcp/local-transport.cjs`, `tests/director.test.cjs`, `tests/director-mcp.test.cjs`. Guide complete: [AGENTS.md](AGENTS.md), [docs/CODEX-MCP.md](docs/CODEX-MCP.md), [docs/PRISM-DRIVER.md](docs/PRISM-DRIVER.md).
+
+Tool esistenti: `get_state`, `get_effects`, `analyze_music`, `inspect_media`, `plan_montage`, `apply_montage`, `edit_timeline`, `set_audio_driver`, `seek`, `preview_frame`, `undo`, `redo`, `open_export`. L'analisi restituisce eventi [tempo, intensità], finestre energetiche, tempo stimato quando coerente, paginazione. Nessun riconoscimento semantico dei drop validato. L'export panel viene aperto, il salvataggio va avviato/confermato dall'utente. Le modifiche con sostituzione integrale del montaggio richiedono autorizzazione esplicita. Non cambiare audio mix; non usare flash aggressivi di default.
+
+Evidenze riportate dal precedente ciclo: 68 controlli Director + 39 MCP (107 totali), test socket reale e processo STDIO, simulazione IPC renderer, test Classic/Hybrid/FFmpeg. Il vecchio test `prism-integration` non era stato rieseguito nel ciclo 0.8.8. Questi test non sono stati rieseguiti durante la scrittura di questo checkpoint. **Il collaudo effettivo Codex + GUI Electron + qualità del montaggio reale non è ancora fatto.**
+
+## 5. Prossimo passo immediato: collaudo locale (previsto 29/11/2026)
+
+Congelare funzionalità: l'utente ha detto che proverà la 0.8.8 il giorno successivo. Non aggiungere marker o MIDI prima del primo test, salvo richiesta esplicita.
+
+1. Verificare che il branch Director sia quello installato e che il nuovo commit documentale non alteri il codice. Aprire `Avvia-Mac.command`.
+2. Importare musica e alcuni video/foto. Controllare che Hybrid e preview funzionino ancora.
+3. Attivare MCP. Da Terminale nella cartella sorgente:
+
+```bash
+codex mcp add beatrender -- "$(command -v node)" "$PWD/mcp/server.cjs"
+codex mcp list
+```
+
+Se già registrato, non duplicare il server; controllare percorso assoluto. Aprire una nuova sessione Codex nella cartella sorgente, sul Mac locale. Leggere AGENTS.md e docs/CODEX-MCP.md. Se richiesto, autorizzare il socket locale, non disabilitare globalmente il sandbox.
+
+4. Chiedere a Codex un montaggio di prova breve, poi estendere. Usare lo stesso brano e gli stessi effetti della prova Hybrid. Prima `get_state`, poi `analyze_music` fino a ready, `inspect_media`, `plan_montage`, revisione fresca e applicazione. Verificare `get_state`, `seek`, `preview_frame`.
+5. Verificare tagli, copertura, corretta selezione sorgenti, effetti, sincro percepito, assenza di modifiche all'audio, Undo/Redo, editabilità manuale, e preview vs export. Provare due tracce, collapse ed eye separati. Testare colpi ravvicinati.
+6. Esportare dal pannello nativo dopo revisione. Non chiamare l'operazione conclusa se manca il file.
+7. In caso di problemi, correggere il problema isolato, mantenere la base 0.8.7. Eseguire `npm run test:director`, `npm run test:prism-driver`, `npm run test:prism-precision`, `npm test`, `npm run test:encode`, `npm run test:video` quando disponibili. Registrare risultati e ambiente. Non fondere i branch automaticamente.
+
+Prompt di collaudo: «Leggi AGENTS.md e docs/CODEX-MCP.md. Utilizza l'MCP beatrender per realizzare un videoclip professionale con i media già importati. Analizza il ritmo tramite PRISM Precision, usa Hybrid, seleziona le sequenze migliori e sincronizza tagli, transizioni ed effetti con la musica. Esegui il montaggio direttamente nella timeline di BeatRender. Controlla fotogrammi rappresentativi e correggi i problemi. Non modificare il sorgente, i media originali o l'audio. Lascia il montaggio pronto per l'export.»
+
+## 6. Prossimo aggiornamento concordato: Cue Markers
+
+**Stato: richiesto e approvato come prossima funzionalità, non implementato in 0.8.8. Priorità prima del MIDI, dopo collaudo Director.**
+
+Motivazione esplicita dell'utente: il Performance Pad + Drop Toolbox è una soluzione tattica al limite degli algoritmi, perché permette di colpire esattamente i punti musicali scelti dall'orecchio, anche quando sono consecutivi e molto ravvicinati. L'algoritmo non riesce necessariamente a mettere insieme la composizione artistica e il ritmo da solo. Non eliminare il Pad o sostituirlo con una griglia automatica.
+
+Workflow approvato:
+- Primo ascolto del brano: individuare i passaggi musicali.
+- Secondo ascolto: premere un tasto per aggiungere segnaposto nei punti esatti.
+- Terzo ascolto/performance: avviare REC, seguire i marker e usare il Pad (Drop o FX). Rivedere ed esportare.
+
+Requisiti concordati:
+- Traccia Cue Markers compatta e richiudibile, allineata al righello musicale sopra/vicino ad A1, con indicatori verticali discreti. Non occupare inutilmente la GUI. La chiusura non cancella marker e non modifica il rendering.
+- Tasto M e pulsante Add Marker; timestamp preso dall'effettivo playhead / clock musicale, anche durante riproduzione. Non mettere il marker sul frame visuale approssimato se il tempo audio è disponibile.
+- Numero di marker non arbitrariamente limitato dall'interfaccia, supporto a eventi consecutivi/ravvicinati senza debounce che ne perda qualcuno; gestire limiti di memoria ragionevoli. Colori, nomi, spostamento, cancellazione e navigazione precedente/successivo.
+- I cue sono **riferimenti** e non attivano effetti automaticamente. Non confonderli con In/Out o con i blocchi Drop/FX. Non generano video da soli.
+- Snap del Pad ai cue **opzionale e disattivato di default**. Utile per piccoli ritardi umani, ma non deve fondere o saltare marker vicini. Non alterare gli attacchi intenzionali. L'algoritmo di snap e la tolleranza esatta sono da scegliere/testare, non ancora concordati.
+- Esporre i cue all'MCP così Codex può rispettare le indicazioni artistiche dell'utente, anche quando differiscono dai transienti rilevati. Il controllo dei marker da parte di Codex dovrà essere esplicito, validato e reversibile; non sovrascrivere i cue dell'utente senza autorizzazione.
+
+Proposta tecnica da validare, non codice già esistente: modello Cue separato dai clip/FX e dagli In/Out, timestamp in secondi del brano, ID stabili, ordinamento, nome/colore, Undo/Redo e import/export JSON dedicato o estensione compatibile del progetto/take. Collegare marker al brano corretto per evitare riutilizzo accidentale quando si importa un'altra canzone. Mostrare cue nel monitor anche durante REC senza modificare il segnale audio. Per lo snap, usare una finestra temporale esplicita, determinismo e comportamento documentato per cue equidistanti o già utilizzati; evitare di quantizzare forzatamente due pressioni consecutive sullo stesso cue. La registrazione deve conservare il timing effettivo quando snap OFF. Non introdurre questa proposta come requisito già implementato.
+
+Gate di accettazione: M durante playback e da fermo; marker ravvicinati senza perdite; no effetti attivati da soli; undo, spostamento/cancellazione/navigazione, collapse; coerenza dopo seek/loop e import brano; Pad/REC/replay/export identici con snap OFF; snap ON verificato anche per coppie ravvicinate e pressioni ripetute; lettura cue via MCP; nessun cambio dei kernel ritmici o regressione GUI.
+
+## 7. Roadmap successiva: controller MIDI esterno (idea concordata)
+
+L'utente vuole poter mappare controller come in Ableton, per pilotare visivi e player. **Stato: proposta futura, non implementata nel Classic editor.** Prima Cue Markers, prima ancora test Codex Director. Non acquistare hardware né dichiarare compatibilità prima dei test.
+
+- MIDI Learn: selezionare un parametro o azione e muovere il controllo fisico; memorizzare mapping. Fader → intensità FX; knob → zoom/colori/deformazioni; pad → Glitch/Flicker/Drop; pulsanti → Play/Pause/Stop/Loop/REC; encoder → playhead; candidato Marker add/next/prev.
+- Mappature persistenti JSON, import/export/reset, device/channel/CC/note, supporto press/release e toggle/momentary ove utile. Soft Takeover per fader/knob assoluti così non saltano i valori.
+- Registrare la performance MIDI via il sistema REC esistente: input fisico e input GUI devono chiamare le stesse azioni e usare il tempo musicale. Non iniettare eventi tastiera o manipolare l'audio.
+- Valutare Web MIDI API in Electron con permessi espliciti e limitati; considerare il codice upstream `prism-lab/src/midi/` solo come riferimento riutilizzabile con attribuzione. La configurazione di isolamento attuale non autorizza hardware MIDI in PRISM Lab. Non dichiarare il supporto effettivo prima di un test dispositivo sul Mac. Nessun accesso SysEx non necessario.
+- Candidati hardware discussi a titolo di esempio, non acquisti: Akai MIDImix, Novation Launchpad, Korg nanoKONTROL2.
+- Test di mapping, scollegamento/riconnessione, note ravvicinate, latch/hold, loop/seek, REC e replay/export, salvataggio mappe e rollback.
+
+## 8. Priorità future non immediate
+
+Migliorare interpretazione delle sezioni e drop con evidenza reale e indicazioni dell'utente; non inventare beat assenti. Migliorare trasformazione interna delle foto, qualità estetica e latenza effettiva con A/B. Vero compositing alpha e dissolvenze incrociate solo dopo stabilità e necessità dimostrata; non richiesti per il primo montaggio Codex. Non espandere i visualizer adesso. Non trasformare il progetto in una workstation ancora più complessa prima di collaudare quella esistente.
+
+## 9. Nota per il prossimo agente
+
+Leggi questo file per primo, poi AGENTS.md, docs/CODEX-MCP.md, docs/PRISM-DRIVER.md e verifica git. Distingui sempre le funzionalità esistenti dalle idee elencate qui. Il prossimo lavoro è **collaudare Director 0.8.8**; non iniziare d'ufficio Marker o MIDI. L'utente ha confermato il miglioramento percepito Hybrid; proteggere quello stato. Dopo il collaudo, riprendere dall'ultimo problema reale oppure Cue Markers, secondo la richiesta. Conservare gli hash, le decisioni, i risultati e i blocker, aggiornare questo file senza cancellare la storia utile. Non promettere lavoro in background.
+

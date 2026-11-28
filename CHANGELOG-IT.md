@@ -172,3 +172,8 @@ Nuovi media su tracce superiori indipendenti; l’occhio nasconde la traccia e i
 - Driver Classic predefinito; Hybrid sostituisce solo il Kick, PRISM Precision anche Bass/Mid/High. Sub e texture a 16 bande restano Classic.
 - Analisi PCM PRISM originale in worker separato, Attack/Hold/Decay, offset visivo, stessi shader e campionamento per preview/export. Drop e Pad manuali invariati; REC conserva il driver effettivo.
 - 92 verifiche nuove, 25 suite Classic e test sintetici PRISM eseguiti localmente. GUI Electron e latenza reale ancora da collaudare sul Mac; nessuna superiorità sul brano reale certificata.
+
+## 0.8.8 — Codex Director (branch sperimentale)
+- MCP locale STDIO, socket privato, attivazione manuale; analisi musicale PRISM, ispezione frame, pianificazione e modifica timeline con revisioni, batch atomici, Undo/Redo. V1 Edit e V2 Inserts compatte/richiudibili; tracce extra conservate, compositing opaco.
+- Tutorial in AGENTS.md e docs/CODEX-MCP.md. Export con conferma utente. Collaudo Codex + Electron sul Mac ancora da eseguire; nessun riconoscimento semantico dei drop validato.
+- Checkpoint documentale: BEATRENDERUPDATE.md. Prossimi passi concordati: collaudo Director, Cue Markers per Pad/REC, poi MIDI Learn. Nessun nuovo codice in questo aggiornamento documentale.
