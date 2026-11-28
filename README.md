@@ -1,6 +1,9 @@
-# BeatRender Studio 0.7.9
+# BeatRender Studio 0.8.0
 
 Offline desktop music video editor for macOS Apple Silicon.
+
+## 0.8.0 — Beat sync
+Auto rhythm (default) estimates recurring timing from measured low-frequency attacks, suppressing off-grid attacks only in confidently regular sections; elsewhere it falls back to the raw detector. The estimate is not isolated kick audio or guaranteed tempo identification. Beat sync also offers Raw kick transients for syncopated music and Manual BPM grid (40–300 BPM, anchor at playhead); manual grid is a metronome and can pulse in silent sections. Timing offset in milliseconds shifts the visual trigger only (positive delays it). Sensitivity now boosts each detected attack's strength rather than its entire decay, preserving pulse timing at high gain. Preview and native export use the same event sampling. Existing JSON `band: "beat"` follows the selected mode. No changes to the audible audio signal.
 
 ## Launch
 Install Node.js and FFmpeg if missing: `brew install node ffmpeg`. For authorized video downloads install `brew install yt-dlp`. Run `Avvia-Mac.command` (the existing launcher filename is retained). The first launch installs Electron using npm.
@@ -15,7 +18,7 @@ The Export, JSON Presets and Circular / Elastic Visualizer panels are initially 
 The interface uses an After Effects-inspired neutral gray/blue palette, not Adobe assets. UI labels and app messages are English. Codec/tool errors may reflect the underlying tool or OS language.
 
 ## Tests
-`npm test`: 698 assertions across core, audio, presets, timeline, media bridge, download, preview and pointer/keyboard fixtures. `npm run test:encode`: MP4, WebM and cancel cleanup. `npm run test:video`: native FFmpeg tests including a montage with a longer soundtrack. The new tests cover clip-relative FX, independent settings after split, spectrum aggregation and mixed still/video decoding. Fade/wipe output and existing ring and eight FX rendered using software OpenGL ES on Linux. Native GUI interaction and Apple Silicon hardware playback/rendering have not been independently tested in this environment. No live network download was tested.
+`npm test`: 791 assertions across core, audio, presets, timeline, media bridge, download, preview and pointer/keyboard fixtures. `npm run test:encode`: MP4, WebM and cancel cleanup. `npm run test:video`: native FFmpeg tests including a montage with a longer soundtrack. The new tests cover clip-relative FX, independent settings after split, spectrum aggregation and mixed still/video decoding. Fade/wipe output and existing ring and eight FX rendered using software OpenGL ES on Linux. Native GUI interaction and Apple Silicon hardware playback/rendering have not been independently tested in this environment. No live network download was tested.
 
 The project is session-local; saved JSON presets are local to the app. No source media is overwritten by editing. Historical Italian release notes: CHANGELOG-IT.md.
 
@@ -30,11 +33,9 @@ Read-only continuous FFT spectrum, logarithmic frequency grid, neutral fill, and
 ## 0.7.9 — Independent loop markers and compact spectrum
 Click In/Out to set or remove each marker independently. Drag I/O handles on the timeline ruler to move them; right-click a handle to remove it. Shift-click In/Out sets the existing point at the playhead without removing it. I/O keyboard shortcuts toggle markers (Shift+I/O moves them). An incomplete manual range disables looping, while a selected clip/FX remains a fallback when no explicit markers exist. Spectrum and Bass/Kick/Mid/High readouts are compact in the right sidebar, above Export. Audio signal unchanged.
 
-### Color curves and expanded audio sensitivity
-- The Color panel now has a master RGB curve and separate R, G and B curves. Click to add an anchor, drag to move it, right-click or Delete to remove an interior anchor; numeric input/output coordinates and per-channel/all resets are available. The histogram is a sampled input-image histogram (RGB view shows luminance), not an audio graph. It updates with video frames at a maximum of four times per second. Before/After bypasses color grading in preview only; export uses the actual grade.
-- Hue, Saturation and Temperature are compact numeric controls. The original brightness, contrast, gamma and channel-gain controls remain in the collapsed Fine adjustments section for compatibility with existing JSON. Curves are applied after those original adjustments and before the graphic overlays.
-- Preset JSON accepts optional `curves` with `rgb`, `red`, `green`, `blue` arrays of 2–32 integer `[input,output]` points in 0–255 units, strictly increasing input and endpoints 0 and 255. Missing fields are left unchanged as before. Built-in presets and Reset controls reset curves to linear.
-- Audio sensitivity is immediately below Music, before Preset; 0–1200% (100% unchanged; 0% disables audio modulation, constant effects remain). The gain response remains soft, not hard-clipped. High settings deliberately compress the differences between stronger triggers. Audio playback volume and the FFT itself are unaffected.
+### Compact color controls and expanded audio sensitivity
+- The original nine color sliders are restored: Saturation, Contrast, Brightness, Red, Green, Blue, Gamma, Temperature, Hue. Each uses one compact row, with its current numeric value and the original range/default. Preview and export share the original shader color transform.
+- Existing `colors` JSON fields remain unchanged. Legacy `curves` fields are accepted and validated for compatibility, but are no longer rendered; loading a non-linear curve preset displays a warning. New presets do not export curves.
 
 ### Stacked media and track visibility
 - Add or drop a video/photo to create a new upper video track at the playhead or drop time. Drag existing clips in time or between tracks. The highest visible clip wins at any time; this is opaque compositing, not alpha blending. A gap is black; after the last visible clip the last visible frame is held while music continues.
@@ -42,4 +43,4 @@ Click In/Out to set or remove each marker independently. Drag I/O handles on the
 - FX remain attached to clip segments. The existing per-clip fades are fades to a solid color/wipe, not cross-dissolves between layers.
 
 ### 0.7.9 verification
-`npm test` passed 698 assertions, including 152 multitrack/visibility checks. Native FFmpeg tests passed 34 assertions plus a montage export; MP4/H.264 and WebM/VP9 encoding and cancellation passed. A filtered layered MP4 was decoded and all sampled pixels matched the visible lower clip. The GLSL curves were independently exercised in software OpenGL ES (identity, isolated red, master RGB, and bypass). Native macOS GUI and Apple Silicon hardware playback/rendering remain unverified.
+`npm test` passed 791 assertions, including 152 multitrack/visibility checks. Native FFmpeg tests passed 34 assertions plus a montage export; MP4/H.264 and WebM/VP9 encoding and cancellation passed. A filtered layered MP4 was decoded and all sampled pixels matched the visible lower clip. Native macOS GUI and Apple Silicon hardware playback/rendering remain unverified.

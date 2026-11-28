@@ -17,23 +17,24 @@ function spectrumPoints(data,sampleRate,fftSize,count=240){
   result.push({hz,db});
  }return result;
 }
-function triggerInfo(name,settings,energy={},visualizerHidden=false){
+function triggerInfo(name,settings,energy={},visualizerHidden=false,beatMode='transient'){
  if(!settings)return {text:'Select an effect to inspect its audio trigger',range:null};
  if(visualizerHidden||!settings.on||!(settings.value>0))return {text:name+' · Off',range:null};
  if(settings.mode==='constant')return {text:name+' · Constant (no audio trigger)',range:null};
  const range=Object.prototype.hasOwnProperty.call(TRIGGER_BANDS,settings.band)?TRIGGER_BANDS[settings.band]:null;
+ if(settings.band==='beat'&&beatMode==='grid')return {range:null,text:name+' · Manual beat grid (not a frequency band) · '+Math.round(Math.max(0,Math.min(1,Number(energy.beat)||0))*100)+'%'};
  if(!range)return {text:name+' · Unknown audio trigger',range:null};
- const v=Number(energy[settings.band]);return {range,text:name+' · '+range.label+' · '+(settings.mode==='both'?'Mixed':'Reactive')+' · '+Math.round(Math.max(0,Math.min(1,Number.isFinite(v)?v:0))*100)+'%'};
+ const v=Number(energy[settings.band]);return {range,text:name+' · '+(settings.band==='beat'&&beatMode==='rhythm'?'Beat / Kick · rhythm-filtered attacks':range.label)+' · '+(settings.mode==='both'?'Mixed':'Reactive')+' · '+Math.round(Math.max(0,Math.min(1,Number.isFinite(v)?v:0))*100)+'%'};
 }
 function inspectSpectrumEffect(key){inspectedKey=key}
-function spectrumFocus(timeline,values,fx,energy,visualizerVisible){
+function spectrumFocus(timeline,values,fx,energy,visualizerVisible,beatMode){
  const region=timeline.regions.find(r=>r.id===timeline.selectedFX);
  const id=region?.id??null;
  if(id!==previousSelection){previousSelection=id;inspectedKey=region?.key??null}
  const key=inspectedKey;const effect=fx.find(f=>f[0]===key);
  if(!effect)return triggerInfo('',null);
  const settings=region?.key===key?(region.settings||values[key]):values[key];
- return triggerInfo(effect[1],settings,energy,!visualizerVisible&&['ring','ringPulse','ringSparks'].includes(key));
+ return triggerInfo(effect[1],settings,energy,!visualizerVisible&&['ring','ringPulse','ringSparks'].includes(key),beatMode);
 }
 function drawSpectrum(analyser,paused,focus){
  const el=document.getElementById('spectrumCanvas');if(!el)return;

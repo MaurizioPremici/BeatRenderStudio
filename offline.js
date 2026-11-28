@@ -1,4 +1,5 @@
 'use strict';
+const rhythmTools=typeof module!=='undefined'?require('./rhythm'):{rhythmHits,pulseSample,gridSample};
 // Compute calibrated envelopes once, independently of preview/export FPS.
 // Integrate linear FFT power before converting to decibels, never average
 // clipped dB bins. Per-band robust references retain dynamics of loud masters.
@@ -19,7 +20,7 @@ function normalized(db,c){
  return y*Math.min(1,(db-c.floor)/9);
 }
 function applySensitivity(value,gain){const x=Math.max(0,Math.min(1,Number(value)||0)),raw=Number(gain),g=Number.isFinite(raw)?Math.max(0,raw):1;if(g===0)return 0;return g*x/(1+(g-1)*x)}
-function reactiveEnergy(e,gain){return Object.fromEntries(['sub','bass','mid','high','beat'].map(k=>[k,applySensitivity(e[k],gain)]))}
+function reactiveEnergy(e,gain){return Object.fromEntries(['sub','bass','mid','high','beat'].map(k=>[k,k==='beat'&&Number.isFinite(e.beatBoost)&&e.beatGain===gain?e.beatBoost:applySensitivity(e[k],gain)]))}
 class OfflineSpectrum {
  constructor(buffer,n=2048){
   this.sr=buffer.sampleRate;this.channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));this.n=n;
@@ -31,7 +32,7 @@ class OfflineSpectrum {
   this.cos=Float64Array.from({length:n/2},(_,i)=>Math.cos(-2*Math.PI*i/n));this.sin=Float64Array.from({length:n/2},(_,i)=>Math.sin(-2*Math.PI*i/n));
   const ranges=[[35,180],[180,1800],[1800,8500],...Array.from({length:16},(_,i)=>[40*Math.pow(250,i/16),40*Math.pow(250,(i+1)/16)])];
   this.ranges=ranges.map(([lo,hi])=>{let a=Math.max(1,Math.ceil(lo*n/this.sr)),b=Math.min(n/2,Math.ceil(hi*n/this.sr)-1);if(a>b){a=Math.min(n/2,Math.max(1,Math.round(Math.sqrt(lo*hi)*n/this.sr)));b=a}return [a,b]});
-  this.transients=bassTransients(this.channels,this.sr);this.bands=new Float32Array(16);
+  this.transients=bassTransients(this.channels,this.sr);this.duration=this.channels[0].length/this.sr;this.rhythm=rhythmTools.rhythmHits(this.transients.hits,this.duration);this.bands=new Float32Array(16);
   this.tracks=Array.from({length:20},()=>new Float32Array(this.count));let reference=-200;
   for(let f=0;f<this.count;f++){
    this.spectrum(f*this.hop);
@@ -54,7 +55,9 @@ class OfflineSpectrum {
  at(t,fps,response={}){
   const x=Math.max(0,t*this.sr/this.hop),i=Math.min(this.count-1,Math.floor(x)),j=Math.min(this.count-1,i+1),f=Math.min(1,x-i),v=k=>this.tracks[k][i]*(1-f)+this.tracks[k][j]*f;
   for(let k=0;k<16;k++)this.bands[k]=v(k+3);
-  return {bass:v(0),mid:v(1),high:v(2),sub:v(19),beat:this.transients.at(t,response.attack,response.decay),bands:this.bands};
+  const time=t-(Number(response.offset)||0),mode=response.mode,events=mode==='rhythm'?this.rhythm.hits:this.transients.hits;
+  const sample=gain=>mode==='grid'?rhythmTools.gridSample(time,this.duration,Number(response.bpm),Number(response.phase),response.attack,response.decay,gain):rhythmTools.pulseSample(events,time,response.attack,response.decay,gain);
+  return {bass:v(0),mid:v(1),high:v(2),sub:v(19),beat:sample(1),...(Number.isFinite(response.gain)?{beatBoost:sample(response.gain),beatGain:response.gain}:{}),bands:this.bands};
  }
 }
 // Causal low-frequency transient detector plus separate sub-bass envelope.

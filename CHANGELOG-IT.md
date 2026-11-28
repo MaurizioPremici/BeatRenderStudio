@@ -131,3 +131,7 @@ Spectrum sotto la timeline, timecode HH:MM:SS:FF, trasporto, In/Out, loop della 
 
 ### Timeline multilivello e visibilità
 Nuovi media su tracce superiori indipendenti; l’occhio nasconde la traccia e i suoi FX sia in anteprima sia in export. Trascinamento temporale e tra tracce, Undo/Redo. Compositing opaco: vince la clip visibile più alta; nessuna sovrapposizione alpha.
+
+## 0.8.0
+- Auto rhythm, transient mode and manual BPM grid; separate strength from decay.
+- Restore original nine compact color sliders; remove curve rendering and histogram. Legacy curve JSON validated but ignored.
