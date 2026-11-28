@@ -1,4 +1,10 @@
-# BeatRender Studio 0.8.4
+# BeatRender Studio 0.8.5
+
+## Dual engine — Classic + PRISM Lab (experimental)
+One launcher (`Avvia-Mac.command`), one Electron application, two independent windows. The existing Classic editor is still the default. Click **PRISM Lab** in its header to open the original PRISM Lite workspace on another display if available. The included 75 upstream source/build files are from Mario Schebly's MIT-licensed PRISM Lite, pinned to `8c3694f27530703d7873179f4821972677ea76c5`. Attribution and full license are in `prism-lab/LICENSE`; the upstream documentation is in `prism-lab/README.md` (demo media omitted).
+
+On the first launch, the prestart hook installs the pinned TypeScript/Vite development dependencies and builds PRISM locally. Internet is required for the initial npm dependency download. If that build fails, Classic still starts; retry with `npm run build:prism` and relaunch. No Vite server runs during normal use. PRISM uses a separate sandboxed window, local-only origin and storage partition. File import, modulation, shader stack and recording belong to PRISM; the Classic timeline, native FFmpeg exporter and REC are separate. Hardware camera/microphone/MIDI permissions are denied in this initial isolated host; use local files. Pause the unused player to avoid simultaneous audio. PRISM's upstream MediaRecorder export is distinct from Classic's offline FFmpeg export; codec availability depends on Chromium. Full PRISM build, GPU and Mac GUI validation are pending; no claim of improved accuracy until an A/B test. Focus on photo transformation (noise displacement, ripple, swirl, feedback, gradient maps and modulation); the original optional visualizer effects are retained for fidelity but not a development priority.
+
 
 ## 0.8.1 — Compact editing
 - Drag either edge of a photo clip to resize it, without overwriting adjacent clips on the same track. Its existing scoped FX are kept within the new interval. Undo/Redo supported.
