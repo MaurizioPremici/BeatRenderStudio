@@ -10,3 +10,24 @@ const ctx=vm.createContext({timeline,tl:()=>audio,TimelineCore:require('../timel
 eq(js('transportCurrentRange()'),{start:3,end:7});timeline.selectedFX='effect';eq(js('transportCurrentRange()'),{start:4,end:5});run('transport.in=1;transport.out=2;transport.loop=true');audio.currentTime=2.1;run('transportLoopTick()');eq(audio.currentTime,1);eq(timeline.cursor,1);audio.currentTime=1.5;run('transportLoopTick()');eq(audio.currentTime,1.5);ctx.exporting=true;audio.currentTime=3;run('transportLoopTick()');eq(audio.currentTime,3);ctx.exporting=false;audio.paused=true;run('transportLoopTick()');eq(audio.currentTime,3);audio.paused=false;audio.seeking=true;run('transportLoopTick()');eq(audio.currentTime,3);audio.seeking=false;
 const keyboard=ui.slice(ui.indexOf(" document.addEventListener('keydown'"),ui.indexOf(' tlRender()}\nwindow.addEventListener'));let handler;vm.runInNewContext(keyboard,{document:{addEventListener:(_,fn)=>handler=fn},a:audio,exporting:false,say(){}});let prevented=0;const key={code:'Enter',target:{closest:()=>null},preventDefault(){prevented++}};audio.paused=true;handler(key);eq(audio.paused,false);handler(key);eq(audio.paused,true);handler({...key,code:'NumpadEnter'});eq(audio.paused,false);handler({...key,code:'Space'});eq(audio.paused,true);handler({...key,target:{closest:()=>true}});eq(audio.paused,true);handler({...key,repeat:true});eq(audio.paused,true);handler({...key,isComposing:true});eq(audio.paused,true);handler({...key,ctrlKey:true});eq(audio.paused,true);eq(prevented,4);
 const html=fs.readFileSync(require.resolve('../index.html'),'utf8');eq(html.indexOf('id="timelinePanel"')<html.indexOf('class="spectrumPanel"'),true);eq(html.includes('id="timelineHint"'),false);eq(html.includes('id="audioSeek"'),true);eq(html.includes('id="timecode"'),true);eq(html.includes('id="loopSelection"'),true);eq(ui.includes('transportScrollRestore(scroll)'),true);eq(fs.readFileSync(require.resolve('../app.js'),'utf8').includes('Audio analyzed'),false);console.log(n+' transport assertions passed (model and simulated keyboard, not native GUI)');
+const marker=require('../transport').transportMarker;
+const m={in:null,out:null,loop:false};
+eq(marker(m,'in',2,10,30,true),true);eq(m.in,2);
+eq(marker(m,'out',7,10,30,true),true);eq(m.out,7);m.loop=true;
+eq(marker(m,'in',3,10,30,false),true);eq(m.in,3);eq(m.out,7);eq(m.loop,true);
+eq(marker(m,'out',4,10,30,false),true);eq(m.out,4);
+eq(marker(m,'in',9,10,30,false),true);eq(m.in,3.96);eq(m.out,4);eq(range(m.in,m.out,10),{start:3.96,end:4});
+eq(marker(m,'out',0,10,30,true),true);eq(m.out,null);eq(m.in,3.96);eq(m.loop,false);
+eq(marker(m,'in',0,10,30,true),true);eq(m.in,null);
+eq(marker(m,'out',20,10,30,false),true);eq(m.out,10);
+eq(marker(m,'in',-10,10,30,false),true);eq(m.in,0);
+eq(marker(m,'bad',3,10),false);eq(marker(m,'out',NaN,10),false);
+run('transport.in=1;transport.out=null;transport.loop=true');eq(js('transportCurrentRange()'),null);run('transportLoopTick()');eq(run('transport.loop'),false);
+// Exercise actual ruler drag handlers using a DOM fixture, including preservation of the other endpoint.
+const nodes=new Map(),ruler={clientWidth:1000,children:[],getBoundingClientRect:()=>({left:50,width:1000}),append(el){this.children.push(el);nodes.set(el.id,el)}};
+const dom={getElementById:id=>nodes.get(id),createElement(){return {style:{},handlers:{},addEventListener(k,f){this.handlers[k]=f},setPointerCapture(){},setAttribute(){},remove(){nodes.delete(this.id)}}}};
+const transportCtx=vm.createContext({document:dom,exporting:false,tlSpan:()=>10,tl:id=>id==='audio'?audio:{value:'30'}});vm.runInContext(source,transportCtx);vm.runInContext('transport.in=2;transport.out=7;transportUpdate=()=>{}',transportCtx);transportCtx.transportRulerMarkers(ruler,10,30);
+const inHandle=nodes.get('rulerMarkerin'),outHandle=nodes.get('rulerMarkerout'),ev=(x)=>({button:0,pointerId:1,clientX:x,preventDefault(){},stopPropagation(){}});
+inHandle.handlers.pointerdown(ev(256));inHandle.handlers.pointermove(ev(356));inHandle.handlers.pointerup(ev(356));eq(vm.runInContext('transport.in',transportCtx),3);eq(vm.runInContext('transport.out',transportCtx),7);
+outHandle.handlers.contextmenu(ev(750));eq(vm.runInContext('transport.out',transportCtx),null);eq(vm.runInContext('transport.in',transportCtx),3);
+console.log(n+' transport assertions including independent marker and simulated drag checks');

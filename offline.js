@@ -18,7 +18,7 @@ function normalized(db,c){
  let y=x<0?.12*Math.exp(x*3):x>1?1-.12*Math.exp(-(x-1)*3):.12+.76*x;
  return y*Math.min(1,(db-c.floor)/9);
 }
-function applySensitivity(value,gain){const x=Math.max(0,Math.min(1,value||0)),g=Math.max(.01,Number(gain)||1);return g*x/(1+(g-1)*x)}
+function applySensitivity(value,gain){const x=Math.max(0,Math.min(1,Number(value)||0)),raw=Number(gain),g=Number.isFinite(raw)?Math.max(0,raw):1;if(g===0)return 0;return g*x/(1+(g-1)*x)}
 function reactiveEnergy(e,gain){return Object.fromEntries(['sub','bass','mid','high','beat'].map(k=>[k,applySensitivity(e[k],gain)]))}
 class OfflineSpectrum {
  constructor(buffer,n=2048){

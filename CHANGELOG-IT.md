@@ -122,3 +122,12 @@ Analizzatore classico a curva continua, griglia logaritmica e banda effettiva de
 
 ## 0.7.8 — Timeline Precision
 Spectrum sotto la timeline, timecode HH:MM:SS:FF, trasporto, In/Out, loop della selezione, Play/Pause con Space e Invio, maniglie FX e seek più grandi, ripristino dello scroll. Rimosso testo di istruzioni sotto timeline e stato Audio analyzed. Menu contestuale Copy/Paste/Remove per video/foto/FX, copie indipendenti e Undo/Redo. Il loop riguarda soltanto l’anteprima.
+
+## 0.7.9 — Curve colore, monitor compatto e sensibilità
+- Curve RGB/master e R/G/B con ancoraggi, interpolazione cubica, istogramma immagine, confronto Before/After (solo preview) e reset. LUT GPU condivisa da preview ed export; bypass identità per compatibilità con i preset esistenti.
+- Preset JSON: curve opzionali, valori colore precedenti conservati. Controlli tinta/saturazione/temperatura compatti, regolazioni legacy richiudibili.
+- Audio Sensitivity sopra Preset, da 0 a 1200%; 100% invariato, 0% azzera i trigger, nessuna modifica al segnale audio.
+- Spettro nella colonna destra sopra Export; barre BASS/KICK/MID/HIGH. Marker In/Out indipendenti, trascinabili, eliminabili individualmente e scorciatoie I/O.
+
+### Timeline multilivello e visibilità
+Nuovi media su tracce superiori indipendenti; l’occhio nasconde la traccia e i suoi FX sia in anteprima sia in export. Trascinamento temporale e tra tracce, Undo/Redo. Compositing opaco: vince la clip visibile più alta; nessuna sovrapposizione alpha.
