@@ -143,3 +143,7 @@ Nuovi media su tracce superiori indipendenti; l’occhio nasconde la traccia e i
 - Audio Master: Bass Boost 0–24 dB, volume 0–200%, protezione dai picchi; controllo monitor indipendente. Analisi audio originale invariata.
 
 - Filtri parametrici separati Bass 45 Hz e Kick 95 Hz, entrambi 0–24 dB; protezione dei picchi. Spettro stereo a doppia risoluzione FFT e peak hold, senza alterare i trigger.
+
+## 0.8.2
+- Clip visibili solo nel proprio intervallo. Vuoti e coda neri anche in export, audio invariato.
+- 36 effetti in 6 categorie richiudibili, ID e preset invariati.

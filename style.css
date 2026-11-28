@@ -61,3 +61,10 @@ html,main,aside,article,#effects,#timelineScroll{overflow-anchor:none}.transport
 .stillClip{padding-inline:13px}.stillHandle{position:absolute;top:0;bottom:0;width:10px;max-width:45%;background:#c9dcf330;cursor:ew-resize;touch-action:none;z-index:3}.stillHandle.left{left:0;border-right:1px solid #a9c5e0}.stillHandle.right{right:0;border-left:1px solid #a9c5e0}.stillHandle:hover,.stillClip.resizing .stillHandle{background:#84bdff70}.transitionMarker{position:absolute;bottom:1px;width:9px;height:7px;border:1px solid #a8c9ff;background:#84aeeb;pointer-events:none;z-index:2}.transitionMarker.left{left:1px}.transitionMarker.right{right:1px}
 
 .audioMixPanel{border:1px solid #494949;background:#242424;border-radius:4px;padding:8px;margin:0 0 9px}.audioMixPanel>b{font-size:12px}.audioMixControl{gap:3px;margin:7px 0}.audioMixControl span{display:flex;justify-content:space-between;font-size:11px}.audioMixControl output{font-variant-numeric:tabular-nums;color:#78b6ff}.audioMixPanel small{color:#a7aab4;font-size:10px}
+
+/* Collapsible effect families. The existing controls and drag targets remain intact. */
+#effects .fxGroup{border:1px solid #494949;border-radius:4px;background:#262626;margin:4px 0;overflow:hidden}
+#effects .fxGroup>summary{cursor:pointer;padding:8px 7px;font-size:11px;font-weight:650;color:#d0d5df;user-select:none;line-height:16px}
+#effects .fxGroup>summary>span{margin-left:3px}#effects .fxGroup>summary>small{float:right;color:#9da8ba;font-size:10px;font-weight:400}
+#effects .fxGroup[open]>summary{border-bottom:1px solid #444;color:#8fbdff;background:#2d333b}
+#effects .fxGroupBody{padding:0 6px 3px}#effects .fxGroupBody>.fxControl:last-child{border-bottom:0}
