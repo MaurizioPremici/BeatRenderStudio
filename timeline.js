@@ -82,7 +82,7 @@ const TimelineCore=(()=>{
    const b=bounds(clips).find(x=>x.c.id===targetId),lo=b?.start??0,hi=b?.end??limit;
    if(!Number.isFinite(hi)||hi-lo<minFX-1e-8)throw Error('No room for effect');
    const len=item.region.end-item.region.start,start=Math.max(lo,Math.min(Number.isFinite(at)?at:lo,hi-minFX));
-   const r=scopeRegion({...JSON.parse(JSON.stringify(item.region)),id:id(),clipId:null,start,end:Math.min(start+len,hi)},clips,b?.c.id);
+   const candidate={...JSON.parse(JSON.stringify(item.region)),id:id(),clipId:null,start,end:Math.min(start+len,hi)};const r=candidate.key==='drop'?candidate:scopeRegion(candidate,clips,b?.c.id);
    if(r.end-r.start<minFX-1e-8)throw Error('No room for effect');
    return {clips,regions:[...regions,r],selected:null,selectedFX:r.id}
   }

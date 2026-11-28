@@ -147,3 +147,9 @@ Nuovi media su tracce superiori indipendenti; l’occhio nasconde la traccia e i
 ## 0.8.2
 - Clip visibili solo nel proprio intervallo. Vuoti e coda neri anche in export, audio invariato.
 - 36 effetti in 6 categorie richiudibili, ID e preset invariati.
+
+## 0.8.3 — Drop Toolbox / Live Performance
+- Rimosso Background image duplicato; importazione foto attraverso il media bin.
+- 12 preset Drop video-only, 13 parametri, 4 inviluppi, blocchi indipendenti e JSON separato (applica, incolla, copia, salva, carica, leggi/aggiorna blocco).
+- Pad assegnabile a un FX o al preset Drop. REC cattura le variazioni visive e gli impulsi al tempo della musica; Replay, Export take e salvataggio automazioni JSON. Audio master bypassato durante REC/replay/export take. Audio ricodificato dal contenitore scelto, non modificato dai Drop.
+- Test: 24 suite automatiche, export MP4/WebM, 34 verifiche video FFmpeg e shader OpenGL ES software. GUI Electron su Mac non verificata. Opacità multitraccia e nuove librerie non incluse.

@@ -1,4 +1,4 @@
-# BeatRender Studio 0.8.2
+# BeatRender Studio 0.8.3
 
 ## 0.8.1 — Compact editing
 - Drag either edge of a photo clip to resize it, without overwriting adjacent clips on the same track. Its existing scoped FX are kept within the new interval. Undo/Redo supported.
@@ -11,6 +11,15 @@ Offline desktop music video editor for macOS Apple Silicon.
 
 ## 0.8.0 — Beat sync
 Auto rhythm (default) estimates recurring timing from measured low-frequency attacks, suppressing off-grid attacks only in confidently regular sections; elsewhere it falls back to the raw detector. The estimate is not isolated kick audio or guaranteed tempo identification. Beat sync also offers Raw kick transients for syncopated music and Manual BPM grid (40–300 BPM, anchor at playhead); manual grid is a metronome and can pulse in silent sections. Timing offset in milliseconds shifts the visual trigger only (positive delays it). Sensitivity now boosts each detected attack's strength rather than its entire decay, preserving pulse timing at high gain. Preview and native export use the same event sampling. Existing JSON `band: "beat"` follows the selected mode. No changes to the audible audio signal.
+
+## 0.8.3 — Drop Toolbox / Live Performance
+
+- Use **Import photos** and the timeline; the redundant Background image field has been removed. There is no implicit background outside clip intervals.
+- **Drop Toolbox**: 12 video-only presets, 13 independent visual parameters, intensity, duration and four time envelopes. Apply JSON updates the editor; Insert at playhead (or drag onto FX) creates a separate movable/trim-able block. Copy/Paste JSON and local Save/Load/Delete use a separate preset library. Read selected/Update selected edit a placed drop.
+- **Performance / Live REC**: assign the pad to any existing effect or the current Drop preset. A click triggers a visual impulse at the music position. Outside REC, pads create ordinary FX blocks; during REC, pad hits and visual parameter snapshots are recorded in a session-local take. REC begins from the current playhead and plays the music; Stop REC or pause ends the take. Seeking or changing music ends/resets the take; timeline edits are blocked while recording. A new recording replaces the previous take after confirmation. Replay take samples the recorded state at media time; export take renders the recorded interval using the same snapshots and effects. Save take JSON saves the automation data, not the underlying media or a reloadable project. The editor currently records state changes as discrete keyframes (including slider changes), not a live screen capture.
+- Live REC/replay/take export uses **unprocessed source audio** (bass boost=0, kick boost=0, master volume=100). Ordinary exports continue to respect explicitly chosen Audio Master settings. MP4/WebM output still encodes audio to AAC/Opus; this is not bit-for-bit stream copy. Audio-reactive visual triggers use source analysis, not a boosted audio signal. The pad and drop never set audio parameters.
+- White Impact contains a strong flash; avoid high-intensity flash effects if photosensitive.
+- Limitations: a complete Electron/macOS GUI performance test has not been run. There is still opaque top-track compositing; track opacity and additional experimental tools/libraries are not part of this release.
 
 ## Launch
 Install Node.js and FFmpeg if missing: `brew install node ffmpeg`. For authorized video downloads install `brew install yt-dlp`. Run `Avvia-Mac.command` (the existing launcher filename is retained). The first launch installs Electron using npm.
