@@ -1,4 +1,4 @@
-# BeatRender Studio 0.8.3
+# BeatRender Studio 0.8.4
 
 ## 0.8.1 — Compact editing
 - Drag either edge of a photo clip to resize it, without overwriting adjacent clips on the same track. Its existing scoped FX are kept within the new interval. Undo/Redo supported.
@@ -20,6 +20,12 @@ Auto rhythm (default) estimates recurring timing from measured low-frequency att
 - Live REC/replay/take export uses **unprocessed source audio** (bass boost=0, kick boost=0, master volume=100). Ordinary exports continue to respect explicitly chosen Audio Master settings. MP4/WebM output still encodes audio to AAC/Opus; this is not bit-for-bit stream copy. Audio-reactive visual triggers use source analysis, not a boosted audio signal. The pad and drop never set audio parameters.
 - White Impact contains a strong flash; avoid high-intensity flash effects if photosensitive.
 - Limitations: a complete Electron/macOS GUI performance test has not been run. There is still opaque top-track compositing; track opacity and additional experimental tools/libraries are not part of this release.
+
+## Workspace 0.8.4
+- Drag the two sidebar dividers or the divider below the preview; double-click to reset. Layout and Media collapse state are stored locally.
+- Select FX with Cmd/Ctrl/Shift-click or drag a rectangle from an empty part of the FX track. Backspace/Delete removes selected FX or the selected media clip; Undo restores edits. Non-overlapping FX share a row. Right-click menu supports click or press-and-drag selection.
+- Play/seek/loop a still or video timeline without music using a silent preview clock. REC and export still require a music track.
+- Import music, photos and videos from the collapsible Media panel. The native picker remembers the last directory for each media type and falls back to the last used folder; file limits remain unchanged.
 
 ## Launch
 Install Node.js and FFmpeg if missing: `brew install node ffmpeg`. For authorized video downloads install `brew install yt-dlp`. Run `Avvia-Mac.command` (the existing launcher filename is retained). The first launch installs Electron using npm.

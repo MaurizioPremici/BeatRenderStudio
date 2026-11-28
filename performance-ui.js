@@ -23,7 +23,7 @@ function initPerformance(){
  audio.addEventListener('pause',()=>{if(recordingTake&&!audio.seeking){performanceTick();performanceStop()}});audio.addEventListener('seeking',()=>{if(recordingTake)performanceStop('Seek ended the take')});audio.addEventListener('ended',()=>{if(recordingTake){performanceTick();performanceStop()}});
  audio.addEventListener('loadedmetadata',()=>{recordingTake=null;liveTake=null;$('performanceReplay').checked=false;performanceRefresh();syncAudioMix()});
  // Keep media edits and seek/loop separate from a live take. Visual sliders and FX toggles remain live.
- document.addEventListener('click',e=>{if(!recordingTake)return;if(e.target.closest('#timelineTools,#timelinePanel .trackEye,#importImages,#importVideos,#importURL,#mediaBin button,#export,#dropInsert,#dropUpdate,#undoTimeline,#redoTimeline,#splitClip,#removeClip,#deleteFXRegion,#applyTrim,#applyFade,#loopSelection,#markIn,#markOut,.fxAdd')){e.preventDefault();e.stopImmediatePropagation();performanceStatus('Stop REC before editing the timeline')}},true);
+ document.addEventListener('click',e=>{if(!recordingTake)return;if(e.target.closest('#timelineTools,#timelinePanel .trackEye,#importMusic,#importImages,#importVideos,#importURL,#mediaBin button,#export,#dropInsert,#dropUpdate,#undoTimeline,#redoTimeline,#splitClip,#removeClip,#deleteFXRegion,#applyTrim,#applyFade,#loopSelection,#markIn,#markOut,.fxAdd')){e.preventDefault();e.stopImmediatePropagation();performanceStatus('Stop REC before editing the timeline')}},true);
  performanceRefresh();
 }
 window.addEventListener('DOMContentLoaded',initPerformance);
