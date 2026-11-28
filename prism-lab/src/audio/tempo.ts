@@ -1,3 +1,5 @@
+import type { MeasuredClock } from './precision-controller';
+
 /**
  * Musical clock. Runs on animation time (freezes while paused). The tempo comes from tap tempo,
  * a typed BPM, or (in Auto mode) the intervals between detected beats, phase-locked to them.
@@ -11,6 +13,7 @@ export class TempoClock {
   private time = 0;
   private taps: number[] = [];
   private detected: number[] = [];
+  private measured: MeasuredClock | null = null;
   private listeners = new Set<() => void>();
 
   subscribe(fn: () => void): void {
@@ -24,13 +27,33 @@ export class TempoClock {
     this.time = time;
   }
 
+  /** Preserve manual grid phase when switching clock domains. */
+  changeTimeBase(time: number): void {
+    const pos = this.beatPos;
+    this.time = time;
+    this.origin = time - pos * 60 / this.bpm;
+    this.detected = [];
+  }
+
+  /** Measured attack phase in Precision; no synthesized onsets. */
+  setMeasured(value: MeasuredClock | null): void {
+    if (!value && this.measured && this.auto) {
+      this.origin = this.time - this.beatPos * 60 / this.bpm;
+      this.detected = [];
+    }
+    this.measured = value;
+    if (this.auto && value?.bpm != null) this.bpm = value.bpm;
+  }
+
   /** Beats elapsed since the origin (fractional). */
   get beatPos(): number {
+    if (this.auto && this.measured) return this.measured.position;
     return ((this.time - this.origin) * this.bpm) / 60;
   }
 
   /** 1 on each tempo beat, decaying to 0 over ~150 ms. */
   get pulse(): number {
+    if (this.auto && this.measured) return this.measured.pulse;
     const since = ((this.beatPos % 1) + 1) % 1 * (60 / this.bpm);
     return Math.max(0, 1 - since / 0.15);
   }
@@ -52,7 +75,9 @@ export class TempoClock {
   }
 
   setAuto(on: boolean): void {
+    const pos = this.beatPos;
     this.auto = on;
+    if (!on && this.measured) this.origin = this.time - pos * 60 / this.bpm;
     this.detected = [];
     this.emit();
   }

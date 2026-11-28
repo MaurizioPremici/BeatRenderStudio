@@ -25,7 +25,7 @@ export function mountPresetsPanel(ctx: AppContext, sec: HTMLElement): PresetsPan
   const filter = h('input', { type: 'search', class: 'text-input', placeholder: 'Filter presets…', 'aria-label': 'Filter presets' });
   filter.addEventListener('input', () => render());
   filter.addEventListener('keydown', (e) => e.stopPropagation());
-  const GROUPS: Record<string, string> = { 'liquid-portrait': 'Starters', 'aurora-drift': 'Animated looks', 'spectrum-glow': 'Effects & visualizers', blank: 'Start fresh' };
+  const GROUPS: Record<string, string> = { 'br-photo-liquid': 'Photo rhythm', 'br-spectrum-fine': 'Spectrum overlays', 'liquid-portrait': 'Starters', 'aurora-drift': 'Animated looks', 'spectrum-glow': 'Effects & visualizers', blank: 'Start fresh' };
   const nameInput = h('input', { type: 'text', class: 'text-input', placeholder: 'Name this look…', maxLength: 40 });
   const saveBtn = h('button', { class: 'btn btn-sm', type: 'button' }, 'Save');
   const form = h('form', { class: 'preset-save' }, nameInput, saveBtn);

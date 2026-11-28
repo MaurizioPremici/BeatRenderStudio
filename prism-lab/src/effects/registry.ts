@@ -27,11 +27,12 @@ import { starfield } from './starfield';
 import { lightLeaks } from './lightLeaks';
 import { audioVisualizer } from './audioVisualizer';
 import { elegantSpectrum } from './elegantSpectrum';
+import { rhythmicSurface } from './rhythmicSurface';
 
 /** Every available effect. To add one: create a file exporting an EffectDef and list it here. */
 export const EFFECTS: EffectDef[] = [
   colorAdjust, gradientMap, hueCycle,
-  noiseDisplace, ripple, kaleidoscope, swirl, lensWarp, mirrorTile, tunnel,
+  noiseDisplace, ripple, kaleidoscope, swirl, lensWarp, mirrorTile, tunnel, rhythmicSurface,
   glowingEdges, pixelate, halftone, posterize, glitch, dither, crystallize,
   bloom, rgbSplit, filmGrain, zoomBlur, crt, strobe,
   starfield, lightLeaks, audioVisualizer, elegantSpectrum,

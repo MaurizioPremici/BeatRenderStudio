@@ -478,26 +478,45 @@ function main(): void {
   let flow = 0;
   let lastBeats = 0;
   let tempoTime = 0;
+  let lastPrecision = false;
+  let lastPrecisionRevision = -1;
 
   function frame(now: number): void {
     if (!running) return;
     const realDt = Math.max(0, (now - last) / 1000);
     const dt = Math.min(0.1, realDt);
     last = now;
-    if (view.playing) view.time += dt;
+    const precise = audio.precisionActive;
+    if (precise) {
+      view.time = audio.audioEl.currentTime;
+      tempoTime = view.time;
+    } else if (view.playing) {
+      view.time += dt;
+      tempoTime += Math.min(1, realDt);
+    }
 
     audio.update(dt);
-    autopilot?.tick(Math.min(1, realDt)); // wall-clock, so slow frames don't stretch the timing
+    if (!precise) autopilot?.tick(Math.min(1, realDt)); // preserve upstream order in Original
+    const changedMode = precise !== lastPrecision;
+    if (changedMode) tempo.changeTimeBase(tempoTime);
+    if (changedMode || (precise && audio.precision.revision !== lastPrecisionRevision)) {
+      // A seek, loop wrap or A/B switch must not carry stale smoothed values.
+      modulator.resetSmoothing();
+      if (precise || lastPrecision) for (const effect of store.effects) renderer.resetFeedback(effect.uid);
+      lastBeats = audio.beatCount;
+      lastPrecision = precise;
+      lastPrecisionRevision = audio.precision.revision;
+    }
     const b = audio.bands;
     if (view.playing) flow += dt * (0.3 + b.energy * 2.2 + b.beat * 1.2);
-    // The musical clock follows wall time (while playing) so slow frames never drift it off the music.
-    if (view.playing) tempoTime += Math.min(1, realDt);
     tempo.update(tempoTime);
+    tempo.setMeasured(precise ? audio.precision.measured(audio.audioEl.currentTime) : null);
     if (audio.beatCount !== lastBeats) {
       lastBeats = audio.beatCount;
-      tempo.onDetectedBeat();
+      if (!precise) tempo.onDetectedBeat();
     }
-    modulator.evaluate(store.effects, b, dt, view.time, tempo);
+    if (precise) autopilot?.tick(Math.min(1, realDt));
+    modulator.evaluate(store.effects, b, dt, view.time, tempo, precise);
     applyParamMorph(performance.now() / 1000);
     applyOutputSize();
     renderer.setAudioData(audio.vis);

@@ -162,3 +162,8 @@ Nuovi media su tracce superiori indipendenti; l’occhio nasconde la traccia e i
 ## 0.8.5 — Dual engine (sperimentale)
 - PRISM Lab: copia dei 75 file sorgente/configurazione originali MIT, commit upstream `8c3694f27530703d7873179f4821972677ea76c5`, licenza e attribuzione incluse.
 - Un solo launcher; build locale TypeScript/Vite automatica al primo avvio, Classic parte anche se la build fallisce. Finestra separata e secondo monitor se disponibile. Stato e motore separati. Test GUI/GPU sul Mac ancora da eseguire.
+
+## 0.8.6 — PRISM Precision (sperimentale)
+- Classic congelato, analisi PCM indipendente in worker solo per PRISM Lab; confronto Original/Precision, clock del file e offset visivo ±250 ms.
+- Rhythmic Surface: tre deformazioni interne alla foto, cinque preset Photo rhythm. Nessuna modifica audio.
+- Test sintetico hold-out: 256/256 attacchi, 3 eventi extra, errore mediano 3,10 ms, p95 6,38 ms (tolleranza ±45 ms). Test GLSL su OpenGL ES software. Build Vite e GUI Apple Silicon ancora da collaudare; nessuna superiorità sul brano reale certificata.

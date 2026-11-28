@@ -47,7 +47,9 @@ export class Modulator {
   readonly live = new Map<string, Record<string, number>>();
   private smoothed = new Map<string, number>();
 
-  evaluate(effects: EffectInstance[], bands: Bands, dt: number, time: number, tempo: TempoClock): void {
+  resetSmoothing(): void { this.smoothed.clear(); }
+
+  evaluate(effects: EffectInstance[], bands: Bands, dt: number, time: number, tempo: TempoClock, precise = false): void {
     const pulse = tempo.pulse;
     const beatPos = tempo.beatPos;
     const seen = new Set<string>();
@@ -78,7 +80,7 @@ export class Modulator {
           raw = bands[b.source as keyof Bands] ?? 0;
         }
         const prev = this.smoothed.get(id) ?? raw;
-        const k = 1 - Math.pow(Math.min(0.95, Math.max(0, b.smoothing)), dt * 60);
+        const k = precise && b.smoothing === 0 ? 1 : 1 - Math.pow(Math.min(0.95, Math.max(0, b.smoothing)), dt * 60);
         const sm = prev + (raw - prev) * k;
         this.smoothed.set(id, sm);
         const v = b.invert ? 1 - sm : sm;

@@ -1,3 +1,5 @@
+import { PrecisionController } from './precision-controller';
+
 export interface Bands {
   low: number;
   mid: number;
@@ -21,6 +23,15 @@ type BandKey = keyof typeof BAND_RANGES;
  */
 export class AudioEngine {
   readonly audioEl: HTMLAudioElement;
+  readonly precision = new PrecisionController();
+  get precisionActive(): boolean { return this.hasFile && !this.micActive && this.precision.active; }
+  setPrecision(on: boolean): void {
+    this.precision.setEnabled(on);
+    this.beatHistory = [];
+    this.lastBeatAt = this.clock;
+    this.bands.beat = 0;
+    this.sinceBeat = 999;
+  }
   ctx: AudioContext | null = null;
   fileName: string | null = null;
   micActive = false;
@@ -53,6 +64,7 @@ export class AudioEngine {
     this.audioEl = new Audio();
     this.audioEl.loop = true;
     this.audioEl.preload = 'auto';
+    this.audioEl.addEventListener('seeking', () => this.precision.resetCursor());
   }
 
   /** Creates the AudioContext lazily (must happen after a user gesture). */
@@ -83,7 +95,8 @@ export class AudioEngine {
   }
 
   async loadFile(file: File): Promise<void> {
-    this.ensureContext();
+    const generation = this.precision.begin();
+    const ctx = this.ensureContext();
     if (this.objectUrl) URL.revokeObjectURL(this.objectUrl);
     this.objectUrl = URL.createObjectURL(file);
     this.audioEl.src = this.objectUrl;
@@ -98,6 +111,8 @@ export class AudioEngine {
       this.audioEl.addEventListener('loadedmetadata', ok);
       this.audioEl.addEventListener('error', bad);
     });
+    // Playback stays available using Original while the worker analyzes the file.
+    void this.precision.prepare(file, ctx, generation);
   }
 
   async setMic(on: boolean): Promise<void> {
@@ -149,6 +164,19 @@ export class AudioEngine {
     b.beat = Math.max(0, b.beat - dt / 0.15);
     const analyser = this.analyser;
     const live = !!analyser && !!this.ctx && ((this.hasFile && !this.audioEl.paused) || this.micActive);
+    if (this.precisionActive && analyser && this.ctx) {
+      if (live) {
+        analyser.getFloatFrequencyData(this.freq);
+        this.updateVisuals(dt, this.ctx.sampleRate / analyser.fftSize);
+      }
+      const sample = this.precision.tick(this.audioEl.currentTime, live && !this.audioEl.seeking);
+      if (sample) {
+        Object.assign(b, sample.bands);
+        this.beatCount += sample.crossed;
+        this.sinceBeat = sample.since;
+        return;
+      }
+    }
     if (!analyser || !this.ctx || !live) {
       this.idleVisuals(dt);
       if (!analyser || !this.ctx) return;

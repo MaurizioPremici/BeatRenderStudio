@@ -15,6 +15,12 @@ const BANDS = [
 
 export function mountTransport(ctx: AppContext, host: HTMLElement): Transport {
   const { audio } = ctx;
+  const syncBtn = h('button', { class: 'btn btn-sm', type: 'button', title: 'Switch between offline Precision and the original PRISM audio analyzer' }, 'Precision');
+  syncBtn.addEventListener('click', () => audio.setPrecision(!audio.precision.enabled));
+  const syncOffset = h('input', { class: 'bpm-input', type: 'number', min: -250, max: 250, step: 1, value: 0, 'aria-label': 'Visual sync offset in milliseconds', title: 'Positive delays visual response; negative advances it. Audio is unchanged.' });
+  syncOffset.addEventListener('change', () => { audio.precision.setOffset(Number(syncOffset.value)); syncOffset.value = String(audio.precision.offsetMs); });
+  syncOffset.addEventListener('keydown', e => e.stopPropagation());
+  const bpmText = () => ctx.tempo.auto && audio.precisionActive && audio.precision.measured(audio.audioEl.currentTime)?.bpm == null ? '—' : ctx.tempo.bpm.toFixed(1);
   const playBtn = h('button', { class: 'icon-btn play-btn', type: 'button', title: 'Play / Pause (Space)', 'aria-label': 'Play or pause' });
   playBtn.addEventListener('click', () => ctx.setPlaying(!ctx.view.playing));
   midiTarget(playBtn, { kind: 'action', action: 'play', label: 'Play / Pause' });
@@ -36,7 +42,7 @@ export function mountTransport(ctx: AppContext, host: HTMLElement): Transport {
   const barPos = h('span', { class: 'bar-pos', title: 'Bar.beat on the tempo clock (click to re-align beat 1)' });
   barPos.addEventListener('click', () => tempo.resync());
   const syncTempo = () => {
-    if (document.activeElement !== bpmInput) bpmInput.value = tempo.bpm.toFixed(1);
+    if (document.activeElement !== bpmInput) bpmInput.value = bpmText();
     autoBtn.classList.toggle('on', tempo.auto);
   };
   tempo.subscribe(syncTempo);
@@ -96,6 +102,7 @@ export function mountTransport(ctx: AppContext, host: HTMLElement): Transport {
     h('div', { class: 'tp-group' }, playBtn, cur, scrub, dur),
     h('div', { class: 'tp-group tp-track' }, icon('audio', 15), trackName),
     h('div', { class: 'tp-group tempo' }, tapBtn, h('div', { class: 'bpm' }, bpmInput, h('span', { class: 'bpm-lbl' }, 'BPM')), autoBtn, beatDot, barPos),
+    h('div', { class: 'tp-group precision-sync' }, syncBtn, syncOffset, h('span', { class: 'muted' }, 'ms')),
     h('div', { class: 'tp-spacer' }),
     spec,
     meter,
@@ -131,7 +138,13 @@ export function mountTransport(ctx: AppContext, host: HTMLElement): Transport {
       beatDot.style.opacity = String(0.25 + 0.75 * pulse);
       beatDot.classList.toggle('downbeat', Math.floor(tempo.beatPos) % 4 === 0);
       barPos.textContent = tempo.position;
-      if (tempo.auto && document.activeElement !== bpmInput) bpmInput.value = tempo.bpm.toFixed(1);
+      if (tempo.auto && document.activeElement !== bpmInput) bpmInput.value = bpmText();
+      const precision = audio.precision;
+      const syncLabel = !precision.enabled ? 'Original' : audio.precisionActive ? 'Precision' : precision.status === 'analyzing' ? 'Analyzing…' : precision.status === 'fallback' ? 'Original (fallback)' : 'Precision (waiting)';
+      if (syncBtn.textContent !== syncLabel) syncBtn.textContent = syncLabel;
+      syncBtn.classList.toggle('on', audio.precisionActive);
+      syncBtn.title = audio.precisionActive ? `${precision.eventCount} measured attacks · click for Original` : precision.detail || 'Switch between Precision and original PRISM';
+      syncOffset.disabled = !audio.precisionActive;
       const b = audio.bands;
       for (const m of meterBars) m.fill.style.transform = `scaleY(${Math.min(1, Math.max(0.02, b[m.key]))})`;
       const rec = ctx.recorder.recording;
