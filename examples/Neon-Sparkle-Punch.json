@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "Neon Sparkle Punch",
+  "controls": {
+    "ringColor": "#4da9ff",
+    "kickImpact": 140,
+    "kickAttack": 4,
+    "kickDecay": 75,
+    "ringGlow": 140,
+    "elasticAmount": 110,
+    "sensitivity": 110
+  },
+  "colors": {
+    "brightness": 115,
+    "contrast": 110,
+    "saturation": 120
+  },
+  "effects": {
+    "ring": {"on": true, "value": 90, "mode": "constant", "band": "bass"},
+    "ringPulse": {"on": true, "value": 100, "mode": "constant", "band": "beat"},
+    "ringSparks": {"on": true, "value": 80, "mode": "constant", "band": "high"},
+    "punch": {"on": true, "value": 45, "mode": "react", "band": "beat"},
+    "radialBlur": {"on": true, "value": 22, "mode": "react", "band": "beat"},
+    "glowBurst": {"on": true, "value": 30, "mode": "react", "band": "beat"},
+    "vignette": {"on": true, "value": 25, "mode": "constant", "band": "bass"},
+    "vignettePulse": {"on": true, "value": 35, "mode": "react", "band": "bass"},
+    "sparkle": {"on": true, "value": 65, "mode": "both", "band": "high"},
+    "lightLeaks": {"on": true, "value": 25, "mode": "both", "band": "bass"},
+    "flash": {"on": false},
+    "flicker": {"on": false}
+  }
+}

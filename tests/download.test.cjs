@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawnSync}=require('node:child_process');
+const V=require('../desktop/video.cjs'),{ffmpegPath}=require('../desktop/encode.cjs');let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++};const ok=a=>{assert.ok(a);n++};
+(async()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'beat-download-test-'));try{
+ const args=V.downloadArgs('https://example.com/v',d,true),normal=V.downloadArgs('https://example.com/v',d,false);ok(args.includes('--progress'));ok(!args.includes('--no-progress'));ok(args.includes('--newline'));eq(args[args.indexOf('-f')+1],V.downloadFormat(true));ok(normal[normal.indexOf('-f')+1].includes('+ba'));eq(args[args.indexOf('--js-runtimes')+1],'node');eq(args.slice(-2),['--','https://example.com/v']);
+ const events=[];const cb=e=>events.push(e);V.reportDownload('BR_PROGRESS| 25.5%|2MiB/s|00:03',cb);eq(events.pop(),{phase:'download',percent:25.5,detail:'2MiB/s · ETA 00:03'});V.reportDownload('BR_PROGRESS|N/A|N/A|N/A',cb);eq(events.pop().percent,null);V.reportDownload('[Merger] merging',cb);eq(events.pop().phase,'prepare');V.reportDownload('WARNING: something',cb);eq(events.pop().phase,'log');
+ let lines=[];await V.run(process.execPath,['-e',`process.stdout.write('first\\nsec');setTimeout(()=>{process.stdout.write('ond\\n');process.stderr.write('warning\\n')},30)`],{onLine:(l,k)=>lines.push([l,k])});ok(lines.some(x=>x[0]==='second'&&x[1]==='stdout'));ok(lines.some(x=>x[0]==='warning'&&x[1]==='stderr'));
+ await assert.rejects(V.run(process.execPath,['-e','console.error("network fixture failure");process.exit(1)']),/network fixture failure/);n++;
+ const c=new AbortController();const job=V.run(process.execPath,['-e','setInterval(()=>{},1000)'],{signal:c.signal});setTimeout(()=>c.abort(),100);await assert.rejects(job,/canceled/);n++;
+ await assert.rejects(V.run(process.execPath,['-e','setInterval(()=>{},1000)'],{timeout:100}),/timed out/);n++;
+ const f=path.join(d,'source.mp4');const r=spawnSync(ffmpegPath(),['-hide_banner','-loglevel','error','-f','lavfi','-i','color=blue:s=160x90:r=30:d=1','-f','lavfi','-i','sine=frequency=440:duration=1','-c:v','libx264','-c:a','aac','-shortest',f],{encoding:'utf8'});eq(r.status,0);
+ const audioStreams=file=>JSON.parse(spawnSync('ffprobe',['-v','error','-select_streams','a','-show_entries','stream=codec_name','-of','json',file],{encoding:'utf8'}).stdout).streams;
+ eq(audioStreams(f).length,1);const silent=await V.stripAudio(f,d);eq(audioStreams(silent).length,0);ok(!fs.existsSync(f));const original=await V.probe(silent);ok(original.duration>=.99);const reports=[];const info=await V.proxy(silent,path.join(d,'preview.webm'),{notify:e=>reports.push(e)});eq(info.duration,original.duration);eq(reports[0].percent,0);eq(reports.at(-1).percent,100);ok(reports.some(e=>e.percent>0&&e.percent<100));
+ console.log(`${n} download assertions passed (real subprocess and FFmpeg; yt-dlp progress fixture, no network download)`);
+ }finally{fs.rmSync(d,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exitCode=1});
