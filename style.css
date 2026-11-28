@@ -83,3 +83,6 @@ html,main,aside,article,#effects,#timelineScroll{overflow-anchor:none}.transport
 .fxMarquee{position:absolute;background:#4c9aff29;border:1px solid #90c4ff;z-index:10;pointer-events:none}.effectTrack{touch-action:none;user-select:none}.fxClip.selected{outline:2px solid #fff;outline-offset:-2px}.timelineContext button.menuHover{background:#285b91}
 
 .ruler{cursor:ew-resize;touch-action:none}
+
+/* Optional PRISM driver, independent of the Classic FX controls. */
+.audioDriverControl{margin:7px 0 3px;gap:4px;font-size:11px}.audioDriverControl select{padding:5px 7px}.audioDriverStatus{display:block;color:#9ebde7;font-size:10px;line-height:1.4;margin:0 0 7px;overflow-wrap:anywhere}.prismEnvelopeFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.prismEnvelopeFields label{font-size:10px;gap:3px}.prismEnvelopeFields input{width:100%;padding:5px 4px}#prismRetry{width:100%;font-size:11px}

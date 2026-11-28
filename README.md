@@ -1,4 +1,8 @@
-# BeatRender Studio 0.8.6
+# BeatRender Studio 0.8.7
+
+## Optional PRISM driver — experimental branch
+The Classic editor retains its original default; select **Audio Driver → Hybrid · PRISM Kick** or **PRISM Precision** to drive the existing BeatRender effects from the 0.8.6 PCM kernel. See [Driver guide](docs/PRISM-DRIVER.md) for mode mapping, envelope controls, analysis lifecycle, testing and rollback. This branch is experimental; `main` remains at 0.8.6. No new runtime dependencies or changes to the shaders, audible signal or PRISM Lab.
+
 
 ## PRISM Lab — Precision photo engine (experimental)
 Classic remains byte-identical to 0.8.5, including its renderer, audio analysis, timeline, transport, presets, REC and launcher. The Classic header intentionally retains its old version. In PRISM Lab, **Precision** precomputes low-frequency log spectral flux and calibrated band envelopes from decoded PCM in a worker (about 5 ms sampling), then reads them at media time. Playback is available using the original analyzer during analysis; click the sync button to compare Original and Precision. The new mode uses measured attacks, not a fabricated constant BPM grid; the tempo display shows a dash when the local attack intervals are unreliable. A ±250 ms visual timing offset is available. The file playback and recording graph are not processed by Precision. Audio decoding failure, excessive PCM size or worker failure falls back to Original.

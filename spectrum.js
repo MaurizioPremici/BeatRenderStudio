@@ -42,24 +42,26 @@ function heldSpectrum(points,previous,seconds){
  const dt=Math.max(0,Math.min(1,seconds));return points.map((p,i)=>{const old=previous[i];if(!old||old.hz!==p.hz||p.db>=old.db)return {hz:p.hz,db:p.db,hold:.28};const hold=Math.max(0,old.hold-dt),fall=Math.max(0,dt-old.hold)*45;return {hz:p.hz,db:Math.max(p.db,old.db-fall),hold}});
 }
 function resetSpectrumPeaks(){peakTrace=[];peakClock=0;}
-function triggerInfo(name,settings,energy={},visualizerHidden=false,beatMode='transient'){
+const PRISM_TRIGGER_BANDS={bass:{lo:28,hi:200,label:'PRISM Low · approx. 28–200 Hz'},mid:{lo:200,hi:2000,label:'PRISM Mid · approx. 200–2,000 Hz'},high:{lo:2000,hi:12000,label:'PRISM High · approx. 2–12 kHz'},beat:{lo:25,hi:350,label:'PRISM measured attacks · low spectral flux + envelope'}};
+function triggerInfo(name,settings,energy={},visualizerHidden=false,beatMode='transient',driver='classic'){
  if(!settings)return {text:'Select an effect to inspect its audio trigger',range:null};
  if(visualizerHidden||!settings.on||!(settings.value>0))return {text:name+' · Off',range:null};
  if(settings.mode==='constant')return {text:name+' · Constant (no audio trigger)',range:null};
- const range=Object.prototype.hasOwnProperty.call(TRIGGER_BANDS,settings.band)?TRIGGER_BANDS[settings.band]:null;
- if(settings.band==='beat'&&beatMode==='grid')return {range:null,text:name+' · Manual beat grid (not a frequency band) · '+Math.round(Math.max(0,Math.min(1,Number(energy.beat)||0))*100)+'%'};
+ const prism=driver==='prism'||(driver==='hybrid'&&settings.band==='beat'),table=prism?PRISM_TRIGGER_BANDS:TRIGGER_BANDS;
+ const range=Object.prototype.hasOwnProperty.call(table,settings.band)?table[settings.band]:settings.band==='sub'?TRIGGER_BANDS.sub:null;
+ if(driver==='classic'&&settings.band==='beat'&&beatMode==='grid')return {range:null,text:name+' · Manual beat grid (not a frequency band) · '+Math.round(Math.max(0,Math.min(1,Number(energy.beat)||0))*100)+'%'};
  if(!range)return {text:name+' · Unknown audio trigger',range:null};
- const v=Number(energy[settings.band]);return {range,text:name+' · '+(settings.band==='beat'&&beatMode==='rhythm'?'Beat / Kick · rhythm-filtered attacks':range.label)+' · '+(settings.mode==='both'?'Mixed':'Reactive')+' · '+Math.round(Math.max(0,Math.min(1,Number.isFinite(v)?v:0))*100)+'%'};
+ const v=Number(energy[settings.band]);return {range,text:name+' · '+(!prism&&settings.band==='beat'&&beatMode==='rhythm'?'Beat / Kick · rhythm-filtered attacks':range.label)+' · '+(settings.mode==='both'?'Mixed':'Reactive')+' · '+Math.round(Math.max(0,Math.min(1,Number.isFinite(v)?v:0))*100)+'%'};
 }
 function inspectSpectrumEffect(key){inspectedKey=key}
-function spectrumFocus(timeline,values,fx,energy,visualizerVisible,beatMode){
+function spectrumFocus(timeline,values,fx,energy,visualizerVisible,beatMode,driver='classic'){
  const region=timeline.regions.find(r=>r.id===timeline.selectedFX);
  const id=region?.id??null;
  if(id!==previousSelection){previousSelection=id;inspectedKey=region?.key??null}
  const key=inspectedKey;const effect=fx.find(f=>f[0]===key);
  if(!effect)return triggerInfo('',null);
  const settings=region?.key===key?(region.settings||values[key]):values[key];
- return triggerInfo(effect[1],settings,energy,!visualizerVisible&&['ring','ringPulse','ringSparks'].includes(key),beatMode);
+ return triggerInfo(effect[1],settings,energy,!visualizerVisible&&['ring','ringPulse','ringSparks'].includes(key),beatMode,driver);
 }
 function drawSpectrum(analyser,paused,focus){
  const el=document.getElementById('spectrumCanvas');if(!el)return;

@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "name": "PRISM Phonk Tight",
+  "controls": {
+    "audioDriver": "prism",
+    "prismAttack": 5,
+    "prismHold": 18,
+    "prismDecay": 95,
+    "beatOffset": 0,
+    "sensitivity": 120,
+    "showVisualizer": false
+  },
+  "effects": {
+    "bloom": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "burn": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "noise": {
+      "on": true,
+      "value": 16,
+      "mode": "react",
+      "band": "high"
+    },
+    "jitter": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "line": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "curve": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "ambient": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "flicker": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "sync": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "rgb": {
+      "on": true,
+      "value": 32,
+      "mode": "react",
+      "band": "high"
+    },
+    "frame": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "zoom": {
+      "on": true,
+      "value": 42,
+      "mode": "react",
+      "band": "bass"
+    },
+    "shake": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "scan": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "flash": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "spectrum": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "particles": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "vignette": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "blocks": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "pixel": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "film": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "pulse": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "wave": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "kaleido": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "letterbox": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "ring": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "ringPulse": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "ringSparks": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "punch": {
+      "on": true,
+      "value": 55,
+      "mode": "react",
+      "band": "beat"
+    },
+    "radialBlur": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "glowBurst": {
+      "on": true,
+      "value": 28,
+      "mode": "react",
+      "band": "beat"
+    },
+    "vignettePulse": {
+      "on": true,
+      "value": 24,
+      "mode": "react",
+      "band": "beat"
+    },
+    "sparkle": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "rotation": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "smear": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    },
+    "lightLeaks": {
+      "on": false,
+      "value": 0,
+      "mode": "react",
+      "band": "beat"
+    }
+  }
+}

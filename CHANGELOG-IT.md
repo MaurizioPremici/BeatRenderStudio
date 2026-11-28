@@ -167,3 +167,8 @@ Nuovi media su tracce superiori indipendenti; l’occhio nasconde la traccia e i
 - Classic congelato, analisi PCM indipendente in worker solo per PRISM Lab; confronto Original/Precision, clock del file e offset visivo ±250 ms.
 - Rhythmic Surface: tre deformazioni interne alla foto, cinque preset Photo rhythm. Nessuna modifica audio.
 - Test sintetico hold-out: 256/256 attacchi, 3 eventi extra, errore mediano 3,10 ms, p95 6,38 ms (tolleranza ±45 ms). Test GLSL su OpenGL ES software. Build Vite e GUI Apple Silicon ancora da collaudare; nessuna superiorità sul brano reale certificata.
+
+## 0.8.7 — Hybrid Engine (branch sperimentale)
+- Driver Classic predefinito; Hybrid sostituisce solo il Kick, PRISM Precision anche Bass/Mid/High. Sub e texture a 16 bande restano Classic.
+- Analisi PCM PRISM originale in worker separato, Attack/Hold/Decay, offset visivo, stessi shader e campionamento per preview/export. Drop e Pad manuali invariati; REC conserva il driver effettivo.
+- 92 verifiche nuove, 25 suite Classic e test sintetici PRISM eseguiti localmente. GUI Electron e latenza reale ancora da collaudare sul Mac; nessuna superiorità sul brano reale certificata.
