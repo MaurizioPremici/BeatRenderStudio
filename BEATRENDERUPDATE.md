@@ -145,3 +145,7 @@ Migliorare interpretazione delle sezioni e drop con evidenza reale e indicazioni
 
 Leggi questo file per primo, poi AGENTS.md, docs/CODEX-MCP.md, docs/PRISM-DRIVER.md e verifica git. Distingui sempre le funzionalità esistenti dalle idee elencate qui. Il prossimo lavoro è **collaudare Director 0.8.8**; non iniziare d'ufficio Marker o MIDI. L'utente ha confermato il miglioramento percepito Hybrid; proteggere quello stato. Dopo il collaudo, riprendere dall'ultimo problema reale oppure Cue Markers, secondo la richiesta. Conservare gli hash, le decisioni, i risultati e i blocker, aggiornare questo file senza cancellare la storia utile. Non promettere lavoro in background.
 
+
+## 10. Recupero conversazioni e manutenzione permanente (29/11/2026)
+
+Verifica GitHub nella nuova chat: package.json conferma 0.8.8; rispetto a 558f0df619573f1eeff3e767cbd8e1f4b7a99a85 il branch conteneva un solo commit documentale (AGENTS.md, BEATRENDERUPDATE.md, CHANGELOG-IT.md, README.md), nessuna modifica applicativa. Non verificata la copia locale Mac. Creato [RECOVERY-PROMPT.md](RECOVERY-PROMPT.md), commit documentale 6394af203867ea74333038a8476a323e47aa67a4. L'utente richiede aggiornamento del checkpoint su GitHub dopo ogni modifica significativa, decisione, test o blocker, senza attendere la fine della chat. Aggiornare le altre guide se pertinenti e verificare la pubblicazione. Il prossimo passo resta il collaudo Director 0.8.8. Nessun test applicativo rieseguito e nessuna modifica al codice in questa sessione di recupero.
