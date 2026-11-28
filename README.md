@@ -1,4 +1,11 @@
-# BeatRender Studio 0.8.0
+# BeatRender Studio 0.8.1
+
+## 0.8.1 — Compact editing
+- Drag either edge of a photo clip to resize it, without overwriting adjacent clips on the same track. Its existing scoped FX are kept within the new interval. Undo/Redo supported.
+- Drag Black, White or directional Wipe from the toolbar beside Undo/Redo to a clip edge or shared cut; a shared cut splits the selected duration between both sides. These are dip/wipe transitions, not cross-dissolves. Exact trim/speed/fade fields remain in the Clip settings popup.
+- Only the upper playback slider remains; seeking during playback preserves playback. Seeking outside an active loop disables the loop.
+- Larger fixed-width spectrum monitor, neutral preview surround with top spacing, and optional Soft vignette in the right column; the vignette is a global feathered darkening in preview and export, saved in JSON as `controls.softVignette` (0–100). Default 0.
+- Native macOS GUI remains to be verified.
 
 Offline desktop music video editor for macOS Apple Silicon.
 
@@ -18,7 +25,7 @@ The Export, JSON Presets and Circular / Elastic Visualizer panels are initially 
 The interface uses an After Effects-inspired neutral gray/blue palette, not Adobe assets. UI labels and app messages are English. Codec/tool errors may reflect the underlying tool or OS language.
 
 ## Tests
-`npm test`: 791 assertions across core, audio, presets, timeline, media bridge, download, preview and pointer/keyboard fixtures. `npm run test:encode`: MP4, WebM and cancel cleanup. `npm run test:video`: native FFmpeg tests including a montage with a longer soundtrack. The new tests cover clip-relative FX, independent settings after split, spectrum aggregation and mixed still/video decoding. Fade/wipe output and existing ring and eight FX rendered using software OpenGL ES on Linux. Native GUI interaction and Apple Silicon hardware playback/rendering have not been independently tested in this environment. No live network download was tested.
+`npm test`: all 21 test scripts passed in Linux, including dual-resolution stereo spectrum, photo resize, transition drop, non-pausing seek and audio mastering. `npm run test:encode`: MP4, WebM, cancel cleanup, and a decoded AAC three-tone test with both boost controls at +12 dB (amplitude ratios 45/95/2000 Hz: 4.52/5.49/1.01). `npm run test:video`: native FFmpeg tests including a montage with a longer soundtrack. The new tests cover clip-relative FX, independent settings after split, spectrum aggregation and mixed still/video decoding. Fade/wipe output and existing ring and eight FX rendered using software OpenGL ES on Linux. Native GUI interaction and Apple Silicon hardware playback/rendering have not been independently tested in this environment. No live network download was tested.
 
 The project is session-local; saved JSON presets are local to the app. No source media is overwritten by editing. Historical Italian release notes: CHANGELOG-IT.md.
 
@@ -44,3 +51,8 @@ Click In/Out to set or remove each marker independently. Drag I/O handles on the
 
 ### 0.7.9 verification
 `npm test` passed 791 assertions, including 152 multitrack/visibility checks. Native FFmpeg tests passed 34 assertions plus a montage export; MP4/H.264 and WebM/VP9 encoding and cancellation passed. A filtered layered MP4 was decoded and all sampled pixels matched the visible lower clip. Native macOS GUI and Apple Silicon hardware playback/rendering remain unverified.
+
+### Audio Master (0.8.1)
+Sub / Bass Boost (0–24 dB, 45 Hz peaking filter, Q 1.2), Kick Boost (0–24 dB, 95 Hz peaking filter, Q 2.2) and Master Volume (0–200%) affect preview and export. Defaults 0 dB/100% bypass processing. Active processing uses a compressor and sample ceiling in preview, and FFmpeg matching peaking filters, gain and peak limiter in native export. Dynamics and codec peaks may differ; no promise of identical waveform or true-peak limiting. Monitor volume/mute next to the transport is preview-only. The spectrum and beat analysis use unprocessed music. JSON fields: `controls.bassBoost`, `controls.kickBoost` and `controls.masterVolume`. The two filters have overlapping frequency response and cannot isolate a kick drum in a full mix. Peak protection may reduce overall gain.
+
+Spectrum reference: [audioMotion-analyzer](https://github.com/hvianna/audioMotion-analyzer) (AGPL-3.0, research only; no source incorporated) and [Spectrum](https://github.com/tadmn/spectrum). The original native implementation uses separate left/right FFTs, maximum channel magnitude (avoids phase cancellation), 16384 samples below 180 Hz, 4096 above 320 Hz and a power-domain blend between. Logarithmic display, 480 points, short peak trace. The long low-band FFT has lower temporal resolution. The meter and beat detector still use the original unprocessed audio.

@@ -135,3 +135,11 @@ Nuovi media su tracce superiori indipendenti; l’occhio nasconde la traccia e i
 ## 0.8.0
 - Auto rhythm, transient mode and manual BPM grid; separate strength from decay.
 - Restore original nine compact color sliders; remove curve rendering and histogram. Legacy curve JSON validated but ignored.
+
+## 0.8.1 — Compact editing
+- Analizzatore più grande, larghezza stabile con Export aperto/chiuso; margine superiore e cornice neutra della preview.
+- Transizioni trascinabili sui tagli; controlli clip compatti nel popup. Foto ridimensionabili dai bordi.
+- Un solo cursore di riproduzione, seek senza pausa; vignetta morbida globale opzionale anche nell’export.
+- Audio Master: Bass Boost 0–24 dB, volume 0–200%, protezione dai picchi; controllo monitor indipendente. Analisi audio originale invariata.
+
+- Filtri parametrici separati Bass 45 Hz e Kick 95 Hz, entrambi 0–24 dB; protezione dei picchi. Spettro stereo a doppia risoluzione FFT e peak hold, senza alterare i trigger.

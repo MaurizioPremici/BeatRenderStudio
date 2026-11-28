@@ -17,6 +17,31 @@ function spectrumPoints(data,sampleRate,fftSize,count=240){
   result.push({hz,db});
  }return result;
 }
+// Two time/frequency resolutions, independent channel measurements. The
+// display never feeds the calibrated offline triggers or the audible mix.
+function createSpectrumBank(ctx,input){
+ const splitter=ctx.createChannelSplitter(2);input.connect(splitter);
+ const makeBand=(size,smoothing)=>Array.from({length:2},(_,i)=>{const a=ctx.createAnalyser();a.fftSize=size;a.smoothingTimeConstant=smoothing;splitter.connect(a,i,0);return {a,data:new Float32Array(a.frequencyBinCount)}});
+ return {splitter,low:makeBand(16384,.12),fast:makeBand(4096,.10),sampleRate:ctx.sampleRate};
+}
+function strongestChannels(left,right){
+ if(left.length!==right.length)throw Error('Spectrum channel mismatch');
+ const out=new Float32Array(left.length);for(let i=0;i<out.length;i++){const a=Number.isFinite(left[i])?left[i]:-Infinity,b=Number.isFinite(right[i])?right[i]:-Infinity;out[i]=Math.max(a,b)}return out;
+}
+function multiresPoints(low,fast,sr,lowSize=16384,fastSize=4096,count=480){
+ const a=spectrumPoints(low,sr,lowSize,count),b=spectrumPoints(fast,sr,fastSize,count),out=[];
+ for(let i=0;i<Math.min(a.length,b.length);i++){const {hz,db}=a[i],t=Math.max(0,Math.min(1,Math.log(hz/180)/Math.log(320/180)));const power=(1-t)*Math.pow(10,db/10)+t*Math.pow(10,b[i].db/10);out.push({hz,db:Math.max(-90,Math.min(0,10*Math.log10(power)))})}return out;
+}
+function readSpectrumBank(bank){
+ const read=group=>{for(const {a,data} of group)a.getFloatFrequencyData(data);return strongestChannels(group[0].data,group[1].data)};
+ return multiresPoints(read(bank.low),read(bank.fast),bank.sampleRate);
+}
+// Peak trace is time-based, not frame-rate based; reset on pause/seek.
+let peakTrace=[],peakClock=0;
+function heldSpectrum(points,previous,seconds){
+ const dt=Math.max(0,Math.min(1,seconds));return points.map((p,i)=>{const old=previous[i];if(!old||old.hz!==p.hz||p.db>=old.db)return {hz:p.hz,db:p.db,hold:.28};const hold=Math.max(0,old.hold-dt),fall=Math.max(0,dt-old.hold)*45;return {hz:p.hz,db:Math.max(p.db,old.db-fall),hold}});
+}
+function resetSpectrumPeaks(){peakTrace=[];peakClock=0;}
 function triggerInfo(name,settings,energy={},visualizerHidden=false,beatMode='transient'){
  if(!settings)return {text:'Select an effect to inspect its audio trigger',range:null};
  if(visualizerHidden||!settings.on||!(settings.value>0))return {text:name+' · Off',range:null};
@@ -48,11 +73,11 @@ function drawSpectrum(analyser,paused,focus){
  if(focus.range){const a=pos(focus.range.lo),b=pos(focus.range.hi);c.fillStyle='#4c9aff22';c.fillRect(a,y,b-a,hh);c.strokeStyle='#4c9aff55';c.strokeRect(a,y,b-a,hh)}
  for(let db=-90;db<=0;db+=15){const yy=level(db);c.strokeStyle='#ffffff18';c.beginPath();c.moveTo(x,yy);c.lineTo(x+ww,yy);c.stroke();c.fillStyle='#a5a5a5';c.textAlign='right';c.fillText(String(db),x-5*dpr,yy)}
  for(const f of [20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,20000]){const xx=pos(f);c.strokeStyle=[20,100,1000,10000,20000].includes(f)?'#ffffff24':'#ffffff09';c.beginPath();c.moveTo(xx,y);c.lineTo(xx,y+hh);c.stroke()}
- const labels=width<500?[20,100,500,2000,10000,20000]:[20,50,100,200,500,1000,2000,5000,10000,20000];
+ const labels=width<260?[20,100,1000,20000]:width<500?[20,100,500,2000,20000]:[20,50,100,200,500,1000,2000,5000,10000,20000];
  for(const f of labels){c.textAlign=f===20000?'right':f===20?'left':'center';c.fillStyle='#a5a5a5';c.fillText(f>=1000?f/1000+'k':String(f),pos(f),y+hh+12*dpr)}
  for(const [lo,hi,name] of SPECTRUM_GUIDES){const a=pos(lo),b=pos(hi);c.textAlign='center';c.fillStyle='#858585';if(b-a>c.measureText(name).width+4*dpr)c.fillText(name,(a+b)/2,10*dpr)}
- let points=[];if(analyser&&!paused){if(!spectrumData||spectrumData.length!==analyser.frequencyBinCount)spectrumData=new Float32Array(analyser.frequencyBinCount);analyser.getFloatFrequencyData(spectrumData);points=spectrumPoints(spectrumData,analyser.context.sampleRate,analyser.fftSize)}
- if(points.length){c.save();c.beginPath();c.rect(x,y,ww,hh);c.clip();const trace=()=>{points.forEach((p,i)=>{if(i)c.lineTo(pos(p.hz),level(p.db));else c.moveTo(pos(p.hz),level(p.db))})};c.beginPath();trace();c.lineTo(pos(points.at(-1).hz),y+hh);c.lineTo(pos(points[0].hz),y+hh);c.closePath();const gradient=c.createLinearGradient(0,y,0,y+hh);gradient.addColorStop(0,'#a8b7c8aa');gradient.addColorStop(1,'#727b8520');c.fillStyle=gradient;c.fill();c.beginPath();trace();c.strokeStyle='#c2cbd5';c.lineWidth=1.3*dpr;c.stroke();c.restore()}
+ let points=[];if(paused)resetSpectrumPeaks();if(analyser&&!paused&&analyser.low)points=readSpectrumBank(analyser);else if(analyser&&!paused){if(!spectrumData||spectrumData.length!==analyser.frequencyBinCount)spectrumData=new Float32Array(analyser.frequencyBinCount);analyser.getFloatFrequencyData(spectrumData);points=spectrumPoints(spectrumData,analyser.context.sampleRate,analyser.fftSize)}
+ if(points.length){c.save();c.beginPath();c.rect(x,y,ww,hh);c.clip();const trace=()=>{points.forEach((p,i)=>{if(i)c.lineTo(pos(p.hz),level(p.db));else c.moveTo(pos(p.hz),level(p.db))})};c.beginPath();trace();c.lineTo(pos(points.at(-1).hz),y+hh);c.lineTo(pos(points[0].hz),y+hh);c.closePath();const gradient=c.createLinearGradient(0,y,0,y+hh);gradient.addColorStop(0,'#a8b7c8aa');gradient.addColorStop(1,'#727b8520');c.fillStyle=gradient;c.fill();c.beginPath();trace();c.strokeStyle='#c2cbd5';c.lineWidth=1.3*dpr;c.stroke();peakTrace=heldSpectrum(points,peakTrace,peakClock?(now-peakClock)/1000:0);peakClock=now;c.beginPath();peakTrace.forEach((p,i)=>{if(i)c.lineTo(pos(p.hz),level(p.db));else c.moveTo(pos(p.hz),level(p.db))});c.strokeStyle='#72a3cf88';c.lineWidth=.85*dpr;c.stroke();c.restore()}
  c.strokeStyle='#444';c.lineWidth=dpr;c.strokeRect(x,y,ww,hh);
 }
-if(typeof module!=='undefined')module.exports={frequencyBins,spectrumPoints,triggerInfo,spectrumFocus,inspectSpectrumEffect,TRIGGER_BANDS};
+if(typeof module!=='undefined')module.exports={frequencyBins,spectrumPoints,triggerInfo,spectrumFocus,inspectSpectrumEffect,TRIGGER_BANDS,createSpectrumBank,strongestChannels,multiresPoints,heldSpectrum};

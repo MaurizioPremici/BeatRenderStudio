@@ -40,6 +40,30 @@ const TimelineCore=(()=>{
  function scopedSettings(base,regions,t,visibleId){const settings={...base};for(const r of regions){if(r.settings)settings[r.key]={...base[r.key],on:false}}for(const r of regions){if(t>=r.start&&t<r.end&&r.settings&&(visibleId===undefined||!r.clipId||r.clipId===visibleId))settings[r.key]=r.settings}return settings}
  function fadeAt(clips,t){const end=total(clips),last=locate(clips,Math.max(0,end-.000001))?.clip;if(last&&t>=end&&last.fadeOut>0)return {amount:1,white:last.fadeOutType==='white'?1:0,mode:0};const hit=locate(clips,t);if(!hit)return {amount:0,white:0,mode:0};const c=hit.clip,d=hit.end-hit.start,local=t-hit.start;const fi=Math.min(d,Math.max(0,c.fadeIn||0)),fo=Math.min(d,Math.max(0,c.fadeOut||0));const a=fi?Math.max(0,1-local/fi):0,b=fo?Math.max(0,1-(d-local)/fo):0;const type=a>=b?c.fadeInType:c.fadeOutType;return {amount:Math.max(a,b),white:type==='white'?1:0,mode:({'wipe-left':1,'wipe-right':2,'wipe-up':3})[type]||0}}
  // Internal edit clipboard: copy only model data, never native media or files.
+ function resizeStill(clips,id,edge,delta,assets){
+  const bs=bounds(clips),b=bs.find(x=>x.c.id===id),a=b&&assets.find(x=>x.id===b.c.assetId);
+  if(!b||a?.kind!=='image'||!['left','right'].includes(edge)||!Number.isFinite(delta))throw Error('Invalid still resize');
+  const c=b.c,minimum=Math.max(.04,.04/c.speed),maximum=(a.duration-c.in)/c.speed;
+  if(!Number.isFinite(maximum)||maximum<minimum)throw Error('Invalid still duration');
+  const peers=bs.filter(x=>x.c.id!==id&&track(x.c)===track(c));
+  const left=Math.max(0,...peers.filter(x=>x.end<=b.start+1e-8).map(x=>x.end));
+  const right=Math.min(86400,...peers.filter(x=>x.start>=b.end-1e-8).map(x=>x.start));
+  let start=b.start,end=b.end;
+  if(edge==='left')start=Math.max(left,end-maximum,Math.min(end-minimum,start+delta));
+  else end=Math.min(right,start+maximum,Math.max(start+minimum,end+delta));
+  const d=end-start;
+  return {...c,start,track:track(c),out:Math.min(a.duration,c.in+d*c.speed),fadeIn:Math.min(d,c.fadeIn||0),fadeOut:Math.min(d,c.fadeOut||0)};
+ }
+ function resizeStillRegions(regions,c){const end=c.start+duration(c);return regions.flatMap(r=>{if(r.clipId!==c.id)return [r];const start=Math.max(r.start,c.start),stop=Math.min(r.end,end);return stop-start>=.04-1e-8?[{...r,start,end:stop}]:[]})}
+ // Drop a transition on an actual clip boundary, not an arbitrary frame.
+ // Adjacent clips dip to a colour / wipe; this is not a two-source crossfade.
+ function transitionAtCut(clips,lane,t,type,seconds,tolerance){
+  if(!['black','white','wipe-left','wipe-right','wipe-up'].includes(type)||!Number.isFinite(t)||!Number.isFinite(seconds)||seconds<=0||seconds>60||!Number.isFinite(tolerance)||tolerance<0)throw Error('Invalid transition');
+  const bs=bounds(clips).filter(b=>track(b.c)===lane),edges=bs.flatMap(b=>[{t:b.start,b,key:'in'},{t:b.end,b,key:'out'}]);
+  edges.sort((a,b)=>Math.abs(a.t-t)-Math.abs(b.t-t));const near=edges[0];if(!near||Math.abs(near.t-t)>tolerance)throw Error('Drop a transition near a clip edge or cut');
+  const left=bs.find(b=>Math.abs(b.end-near.t)<1e-6),right=bs.find(b=>Math.abs(b.start-near.t)<1e-6),half=left&&right?seconds/2:seconds;
+  return clips.map(c=>{let n=c;if(left?.c.id===c.id)n={...n,fadeOut:Math.min(duration(c),half),fadeOutType:type};if(right?.c.id===c.id)n={...n,fadeIn:Math.min(duration(c),half),fadeInType:type};return n});
+ }
  function copyItem(kind,id,clips,regions){
   if(kind==='fx'){const r=regions.find(x=>x.id===id);return r?{kind,region:JSON.parse(JSON.stringify(r))}:null}
   if(kind==='clip'){const b=bounds(clips).find(x=>x.c.id===id);if(!b)return null;return {kind,clip:{...b.c},regions:regions.filter(r=>r.clipId===id).map(r=>({...JSON.parse(JSON.stringify(r)),start:r.start-b.start,end:r.end-b.start}))}}
@@ -65,6 +89,6 @@ const TimelineCore=(()=>{
   }
   throw Error('Invalid clipboard item')
  }
- return {layered,track,explicit,visibleClips,nextTrack,place,moveClip,copyItem,pasteItem,bounds,rebaseRegions,scopeRegion,scopedSettings,fadeAt,duration,total,validateClip,locate,split,rangesFor,gate,editRegion,editScopedRegion,splitRegion,regionColor,projectDuration,videoPlan};
+ return {resizeStill,resizeStillRegions,transitionAtCut,layered,track,explicit,visibleClips,nextTrack,place,moveClip,copyItem,pasteItem,bounds,rebaseRegions,scopeRegion,scopedSettings,fadeAt,duration,total,validateClip,locate,split,rangesFor,gate,editRegion,editScopedRegion,splitRegion,regionColor,projectDuration,videoPlan};
 })();
 if(typeof module!=='undefined')module.exports=TimelineCore;
