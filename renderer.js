@@ -127,7 +127,7 @@ class Renderer {
    const target=this.lab.begin(lab);
    this.drawBase(...args,{amount:0,white:0,mode:0},vignette,drop,target);
    this.lab.draw({...lab,time,energy},fade);
-   const error=gl.getError();if(error!==gl.NO_ERROR)throw Error('WebGL error 0x'+error.toString(16));
+   if(!lab.deferErrorCheck){const error=gl.getError();if(error!==gl.NO_ERROR)throw Error('WebGL error 0x'+error.toString(16));}
    this.labError=null;this.labFault=null;
   }catch(e){
    const message='FX LAB: '+e.message;this.labError=message;
@@ -141,7 +141,7 @@ class Renderer {
  draw(time,colors,fx,bands,fit,zoom,x,y,ring,energy,fade={amount:0,white:0},vignette=0,drop={},lab=null){
   this.overlayError=null;this.drawFX(time,colors,fx,bands,fit,zoom,x,y,ring,energy,fade,vignette,drop,lab);
   if(!lab?.spectrumLayers?.length)return;
-  try{if(!this.spectrumOverlay)this.spectrumOverlay=new SpectrumOverlayRenderer(this.gl);this.spectrumOverlay.draw(lab.spectrumLayers,bands,fade,this.canvas.width,this.canvas.height);const e=this.gl.getError();if(e!==this.gl.NO_ERROR)throw Error('WebGL error 0x'+e.toString(16))}catch(e){this.overlayError='Spectrum Visualizer: '+e.message;if(lab.strict||lab.probe)throw Error(this.overlayError)}
+  try{if(!this.spectrumOverlay)this.spectrumOverlay=new SpectrumOverlayRenderer(this.gl);this.spectrumOverlay.draw(lab.spectrumLayers,bands,fade,this.canvas.width,this.canvas.height);if(!lab.deferErrorCheck){const e=this.gl.getError();if(e!==this.gl.NO_ERROR)throw Error('WebGL error 0x'+e.toString(16))}}catch(e){this.overlayError='Spectrum Visualizer: '+e.message;if(lab.strict||lab.probe)throw Error(this.overlayError)}
  }
  prepareLab(ids){if(!ids.length)return 0;if(!this.lab)this.lab=new FXLabRenderer(this.gl,this.canvas);this.labFault=null;this.labError=null;return this.lab.prepare(ids,{retry:true})}
  resetLabHistory(){this.lab?.reset();this.labFault=null;this.labError=null}

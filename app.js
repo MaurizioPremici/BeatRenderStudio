@@ -173,8 +173,8 @@ async function nativeExport(){
    spanRemaining--;
   }
   timings.sourceMs+=performance.now()-stage;stage=performance.now();
-  if(timeline.clips.length&&!hit)renderer.clearBlack();else renderer.draw(t,colors,effects,e.bands.map(v=>applySensitivity(v,sens)),state.fit,state.zoom,state.panX,state.panY,state.ring,energy,TimelineCore.fadeAt(renderClips,t),state.vignette,DropCore.at(performanceRegions(t),t,hit?.clip.id),{effects:visual.lab,spectrumLayers:visual.spectrumLayers,sourceTime:t,sourceKey:songGeneration+':'+(hit?.clip.id??'still'),strict:true});
-  const drawError=gl.getError();if(drawError!==gl.NO_ERROR)throw Error('Export render: WebGL error 0x'+drawError.toString(16));
+  if(timeline.clips.length&&!hit)renderer.clearBlack();else renderer.draw(t,colors,effects,e.bands.map(v=>applySensitivity(v,sens)),state.fit,state.zoom,state.panX,state.panY,state.ring,energy,TimelineCore.fadeAt(renderClips,t),state.vignette,DropCore.at(performanceRegions(t),t,hit?.clip.id),{effects:visual.lab,spectrumLayers:visual.spectrumLayers,sourceTime:t,sourceKey:songGeneration+':'+(hit?.clip.id??'still'),strict:true,deferErrorCheck:true});
+  if(direct){const drawError=gl.getError();if(drawError!==gl.NO_ERROR)throw Error('Export render: WebGL error 0x'+drawError.toString(16));}
   timings.drawSubmitMs+=performance.now()-stage;stage=performance.now();
   if(direct){await writer.submit(canvas,i);timings.transportWaitMs+=performance.now()-stage}
   else {gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,writer.pixels());const error=gl.getError();if(error!==gl.NO_ERROR)throw Error('Export readback: WebGL error 0x'+error.toString(16));timings.readbackMs+=performance.now()-stage;stage=performance.now();const pending=writer.commit();if(pending)await pending;timings.transportWaitMs+=performance.now()-stage}
