@@ -1,0 +1,2724 @@
+{
+  "version": 1,
+  "name": "SPECTRA - Subzero Pulse 210",
+  "controls": {
+    "showVisualizer": false,
+    "softVignette": 0
+  },
+  "colors": {
+    "saturation": 100,
+    "contrast": 100,
+    "brightness": 100,
+    "red": 100,
+    "green": 100,
+    "blue": 100,
+    "gamma": 100,
+    "temperature": 0,
+    "hue": 0
+  },
+  "effects": {
+    "bloom": {
+      "on": false
+    },
+    "burn": {
+      "on": false
+    },
+    "noise": {
+      "on": false
+    },
+    "jitter": {
+      "on": false
+    },
+    "line": {
+      "on": false
+    },
+    "curve": {
+      "on": false
+    },
+    "ambient": {
+      "on": false
+    },
+    "flicker": {
+      "on": false
+    },
+    "sync": {
+      "on": false
+    },
+    "rgb": {
+      "on": false
+    },
+    "frame": {
+      "on": false
+    },
+    "zoom": {
+      "on": false
+    },
+    "shake": {
+      "on": false
+    },
+    "scan": {
+      "on": false
+    },
+    "flash": {
+      "on": false
+    },
+    "spectrum": {
+      "on": false
+    },
+    "particles": {
+      "on": false
+    },
+    "vignette": {
+      "on": false
+    },
+    "blocks": {
+      "on": false
+    },
+    "pixel": {
+      "on": false
+    },
+    "film": {
+      "on": false
+    },
+    "pulse": {
+      "on": false
+    },
+    "wave": {
+      "on": false
+    },
+    "kaleido": {
+      "on": false
+    },
+    "letterbox": {
+      "on": false
+    },
+    "ring": {
+      "on": false
+    },
+    "ringPulse": {
+      "on": false
+    },
+    "ringSparks": {
+      "on": false
+    },
+    "punch": {
+      "on": false
+    },
+    "radialBlur": {
+      "on": false
+    },
+    "glowBurst": {
+      "on": false
+    },
+    "vignettePulse": {
+      "on": false
+    },
+    "sparkle": {
+      "on": false
+    },
+    "rotation": {
+      "on": false
+    },
+    "smear": {
+      "on": false
+    },
+    "lightLeaks": {
+      "on": false
+    }
+  },
+  "fxLab": {
+    "version": 1,
+    "enabled": true,
+    "effects": {}
+  },
+  "director": {
+    "version": 1,
+    "enabled": true,
+    "mode": "manual",
+    "intensity": 100,
+    "cues": [
+      {
+        "label": "01 - Frozen transmission",
+        "start": 0,
+        "end": 2.025,
+        "fadeIn": 0.18,
+        "fadeOut": 0.18,
+        "composition": "replace",
+        "colors": {
+          "saturation": 65,
+          "contrast": 104,
+          "temperature": -17,
+          "blue": 111
+        },
+        "effects": {
+          "film": {
+            "on": true,
+            "value": 13,
+            "mode": "constant",
+            "band": "high"
+          },
+          "vignette": {
+            "on": true,
+            "value": 20,
+            "mode": "constant",
+            "band": "mid"
+          }
+        },
+        "fxLab": {
+          "groundFog": {
+            "on": true,
+            "amount": 24,
+            "mode": "constant",
+            "height": 24,
+            "density": 37,
+            "softness": 70,
+            "drift": 18
+          },
+          "doubleExposure": {
+            "on": true,
+            "amount": 15,
+            "mode": "constant",
+            "offsetX": 53,
+            "offsetY": 46,
+            "ghostOpacity": 24,
+            "blendMode": "screen"
+          }
+        }
+      },
+      {
+        "label": "02 - Violet air",
+        "start": 2.025,
+        "end": 10.995,
+        "fadeIn": 0.32,
+        "fadeOut": 0.28,
+        "composition": "replace",
+        "colors": {
+          "saturation": 99,
+          "contrast": 108,
+          "red": 106,
+          "blue": 119,
+          "temperature": -12
+        },
+        "effects": {
+          "lightLeaks": {
+            "on": true,
+            "value": 22,
+            "mode": "both",
+            "band": "mid"
+          },
+          "bloom": {
+            "on": true,
+            "value": 18,
+            "mode": "both",
+            "band": "high"
+          },
+          "ambient": {
+            "on": true,
+            "value": 6,
+            "mode": "constant",
+            "band": "mid"
+          }
+        },
+        "fxLab": {
+          "volumetricSmoke": {
+            "on": true,
+            "amount": 24,
+            "mode": "constant",
+            "density": 43,
+            "speed": 30,
+            "swirl": 64,
+            "softness": 55,
+            "depth": 65
+          },
+          "cameraOrbit": {
+            "on": true,
+            "amount": 28,
+            "mode": "constant",
+            "orbitRadius": 36,
+            "speed": 23,
+            "perspective": 38,
+            "tilt": 18
+          },
+          "bokeh": {
+            "on": true,
+            "amount": 23,
+            "mode": "both",
+            "radius": 43,
+            "count": 38,
+            "glow": 55,
+            "softness": 66
+          }
+        }
+      },
+      {
+        "label": "03 - Glass melody",
+        "start": 10.995,
+        "end": 17.71,
+        "fadeIn": 0.28,
+        "fadeOut": 0.18,
+        "composition": "replace",
+        "colors": {
+          "saturation": 113,
+          "contrast": 111,
+          "blue": 115,
+          "green": 104
+        },
+        "effects": {
+          "rgb": {
+            "on": true,
+            "value": 18,
+            "mode": "react",
+            "band": "high"
+          },
+          "particles": {
+            "on": true,
+            "value": 24,
+            "mode": "both",
+            "band": "high"
+          },
+          "sparkle": {
+            "on": true,
+            "value": 32,
+            "mode": "both",
+            "band": "high"
+          }
+        },
+        "fxLab": {
+          "prismaticRefraction": {
+            "on": true,
+            "amount": 33,
+            "mode": "both",
+            "dispersion": 43,
+            "warp": 34,
+            "glow": 38,
+            "sharpness": 55
+          },
+          "rainOnGlass": {
+            "on": true,
+            "amount": 24,
+            "mode": "constant",
+            "dropSize": 40,
+            "flowSpeed": 28,
+            "distortion": 35,
+            "blur": 18
+          },
+          "chromaticWaves": {
+            "on": true,
+            "amount": 24,
+            "mode": "both",
+            "waveSize": 44,
+            "speed": 35,
+            "chromaSpread": 43
+          }
+        }
+      },
+      {
+        "label": "04 - Pressure loading",
+        "start": 17.71,
+        "end": 20.597,
+        "fadeIn": 0.2,
+        "fadeOut": 0.08,
+        "composition": "replace",
+        "colors": {
+          "saturation": 84,
+          "contrast": 116,
+          "temperature": 9,
+          "red": 109
+        },
+        "effects": {
+          "zoom": {
+            "on": true,
+            "value": 22,
+            "mode": "both",
+            "band": "mid",
+            "interpolation": "smooth",
+            "keyframes": [
+              [
+                0,
+                8
+              ],
+              [
+                1.443,
+                15
+              ],
+              [
+                2.886,
+                32
+              ]
+            ]
+          },
+          "line": {
+            "on": true,
+            "value": 18,
+            "mode": "react",
+            "band": "high"
+          },
+          "letterbox": {
+            "on": true,
+            "value": 12,
+            "mode": "constant",
+            "band": "mid"
+          }
+        },
+        "fxLab": {
+          "dollyZoom": {
+            "on": true,
+            "amount": 33,
+            "mode": "constant",
+            "speed": 22,
+            "perspectiveStrength": 54,
+            "focusCompensation": 70,
+            "edgeStretch": 26,
+            "interpolation": "smooth",
+            "keyframes": [
+              [
+                0,
+                12
+              ],
+              [
+                1.443,
+                25
+              ],
+              [
+                2.886,
+                48
+              ]
+            ]
+          },
+          "inkDiffusion": {
+            "on": true,
+            "amount": 19,
+            "mode": "constant",
+            "density": 35,
+            "spread": 42,
+            "turbulence": 36,
+            "inkColor": "#3b123a",
+            "softness": 58
+          }
+        }
+      },
+      {
+        "label": "05 - Sub impact I",
+        "start": 20.597,
+        "end": 26.996,
+        "fadeIn": 0.06,
+        "fadeOut": 0.22,
+        "composition": "replace",
+        "colors": {
+          "contrast": 121,
+          "saturation": 116,
+          "red": 110,
+          "blue": 114
+        },
+        "effects": {
+          "punch": {
+            "on": true,
+            "value": 66,
+            "mode": "react",
+            "band": "beat"
+          },
+          "radialBlur": {
+            "on": true,
+            "value": 25,
+            "mode": "react",
+            "band": "beat"
+          },
+          "wave": {
+            "on": true,
+            "value": 26,
+            "mode": "both",
+            "band": "sub"
+          },
+          "vignettePulse": {
+            "on": true,
+            "value": 21,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "liquidDistortion": {
+            "on": true,
+            "amount": 63,
+            "mode": "both",
+            "band": "sub",
+            "speed": 45,
+            "scale": 35,
+            "turbulence": 70,
+            "refraction": 85,
+            "softness": 5,
+            "interpolation": "smooth",
+            "keyframes": [
+              [
+                0,
+                50
+              ],
+              [
+                3.199,
+                68
+              ],
+              [
+                6.398,
+                43
+              ]
+            ]
+          },
+          "shockwave": {
+            "on": true,
+            "amount": 58,
+            "mode": "react",
+            "radius": 70,
+            "width": 23,
+            "speed": 65,
+            "refraction": 70,
+            "glow": 36
+          },
+          "gravityDistortion": {
+            "on": true,
+            "amount": 36,
+            "mode": "both",
+            "pullStrength": 64,
+            "radius": 55,
+            "warp": 33,
+            "curvature": 55
+          }
+        }
+      },
+      {
+        "label": "06 - Copper machine",
+        "start": 26.996,
+        "end": 34.388,
+        "fadeIn": 0.24,
+        "fadeOut": 0.25,
+        "composition": "replace",
+        "colors": {
+          "contrast": 113,
+          "saturation": 99,
+          "temperature": 16,
+          "red": 114,
+          "blue": 91
+        },
+        "effects": {
+          "pulse": {
+            "on": true,
+            "value": 18,
+            "mode": "react",
+            "band": "beat"
+          },
+          "frame": {
+            "on": true,
+            "value": 10,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "zoom": {
+            "on": true,
+            "value": 24,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "liquidMetal": {
+            "on": true,
+            "amount": 34,
+            "mode": "both",
+            "band": "bass",
+            "flow": 47,
+            "reflection": 45,
+            "smoothness": 65,
+            "contrast": 42,
+            "chromeTint": "#dfb28d"
+          },
+          "heatDistortion": {
+            "on": true,
+            "amount": 27,
+            "mode": "both",
+            "band": "bass",
+            "frequency": 42,
+            "speed": 40,
+            "warp": 52,
+            "blur": 12
+          },
+          "neonEdge": {
+            "on": true,
+            "amount": 20,
+            "mode": "both",
+            "color": "#ffc08c",
+            "threshold": 32,
+            "glow": 42
+          }
+        }
+      },
+      {
+        "label": "07 - Broken circuit",
+        "start": 34.388,
+        "end": 45.979,
+        "fadeIn": 0.2,
+        "fadeOut": 0.23,
+        "composition": "replace",
+        "colors": {
+          "contrast": 117,
+          "saturation": 88,
+          "green": 108,
+          "temperature": -8
+        },
+        "effects": {
+          "blocks": {
+            "on": true,
+            "value": 27,
+            "mode": "react",
+            "band": "beat"
+          },
+          "sync": {
+            "on": true,
+            "value": 18,
+            "mode": "react",
+            "band": "beat"
+          },
+          "noise": {
+            "on": true,
+            "value": 8,
+            "mode": "both",
+            "band": "high"
+          },
+          "pixel": {
+            "on": true,
+            "value": 14,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "datamosh": {
+            "on": true,
+            "amount": 32,
+            "mode": "both",
+            "blockSize": 45,
+            "drift": 42,
+            "smear": 45,
+            "compressionFeel": 30,
+            "breakup": 40
+          },
+          "glitchTrails": {
+            "on": true,
+            "amount": 27,
+            "mode": "both",
+            "persistence": 55,
+            "rgbSplit": 35,
+            "blockShift": 32,
+            "echoCount": 45,
+            "fade": 60
+          },
+          "cyberGrid": {
+            "on": true,
+            "amount": 21,
+            "mode": "both",
+            "gridDensity": 38,
+            "perspective": 40,
+            "glow": 45,
+            "scrollSpeed": 33,
+            "opacity": 44
+          }
+        }
+      },
+      {
+        "label": "08 - Ghost portrait",
+        "start": 45.979,
+        "end": 53.18,
+        "fadeIn": 0.32,
+        "fadeOut": 0.3,
+        "composition": "replace",
+        "colors": {
+          "contrast": 105,
+          "saturation": 83,
+          "temperature": -10,
+          "blue": 110
+        },
+        "effects": {
+          "burn": {
+            "on": true,
+            "value": 12,
+            "mode": "both",
+            "band": "mid"
+          },
+          "smear": {
+            "on": true,
+            "value": 16,
+            "mode": "both",
+            "band": "mid"
+          },
+          "vignette": {
+            "on": true,
+            "value": 17,
+            "mode": "constant",
+            "band": "mid"
+          }
+        },
+        "fxLab": {
+          "depthOfField": {
+            "on": true,
+            "amount": 26,
+            "mode": "constant",
+            "focusDistance": 46,
+            "blurRadius": 28,
+            "focusSoftness": 65,
+            "depthStrength": 40
+          },
+          "motionTrails": {
+            "on": true,
+            "amount": 28,
+            "mode": "both",
+            "persistence": 52,
+            "blur": 18,
+            "echoCount": 45,
+            "directionality": 42,
+            "fade": 60
+          },
+          "coloredSmoke": {
+            "on": true,
+            "amount": 21,
+            "mode": "constant",
+            "density": 37,
+            "speed": 25,
+            "colorA": "#234970",
+            "colorB": "#a43a75",
+            "blend": 48
+          }
+        }
+      },
+      {
+        "label": "09 - Ultraviolet lift",
+        "start": 53.18,
+        "end": 59.003,
+        "fadeIn": 0.25,
+        "fadeOut": 0.13,
+        "composition": "replace",
+        "colors": {
+          "contrast": 111,
+          "saturation": 120,
+          "red": 107,
+          "blue": 120
+        },
+        "effects": {
+          "sparkle": {
+            "on": true,
+            "value": 38,
+            "mode": "both",
+            "band": "high"
+          },
+          "rgb": {
+            "on": true,
+            "value": 22,
+            "mode": "react",
+            "band": "high"
+          },
+          "bloom": {
+            "on": true,
+            "value": 22,
+            "mode": "both",
+            "band": "high"
+          }
+        },
+        "fxLab": {
+          "holographicSurface": {
+            "on": true,
+            "amount": 34,
+            "mode": "both",
+            "iridescence": 60,
+            "scanDensity": 28,
+            "reflection": 40,
+            "warp": 24,
+            "rainbowShift": 55
+          },
+          "anamorphicLensFlare": {
+            "on": true,
+            "amount": 28,
+            "mode": "both",
+            "length": 65,
+            "brightness": 58,
+            "streakCount": 35,
+            "colorShift": 72,
+            "threshold": 40
+          },
+          "lightPainting": {
+            "on": true,
+            "amount": 22,
+            "mode": "both",
+            "trailLength": 45,
+            "glow": 42,
+            "speed": 38,
+            "saturation": 60,
+            "persistence": 40
+          }
+        }
+      },
+      {
+        "label": "10 - Sub impact II / chrome",
+        "start": 59.003,
+        "end": 66.395,
+        "fadeIn": 0.07,
+        "fadeOut": 0.17,
+        "composition": "replace",
+        "colors": {
+          "contrast": 123,
+          "saturation": 112,
+          "temperature": -12,
+          "blue": 122
+        },
+        "effects": {
+          "punch": {
+            "on": true,
+            "value": 58,
+            "mode": "react",
+            "band": "beat"
+          },
+          "wave": {
+            "on": true,
+            "value": 32,
+            "mode": "both",
+            "band": "sub"
+          },
+          "rotation": {
+            "on": true,
+            "value": 14,
+            "mode": "react",
+            "band": "beat"
+          },
+          "shake": {
+            "on": true,
+            "value": 14,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "fluidVortex": {
+            "on": true,
+            "amount": 48,
+            "mode": "both",
+            "band": "sub",
+            "rotation": 56,
+            "pull": 50,
+            "radius": 64,
+            "turbulence": 50
+          },
+          "liquidMetal": {
+            "on": true,
+            "amount": 31,
+            "mode": "both",
+            "band": "bass",
+            "flow": 50,
+            "reflection": 48,
+            "chromeTint": "#9cb9ff"
+          },
+          "waterRipples": {
+            "on": true,
+            "amount": 36,
+            "mode": "react",
+            "radius": 62,
+            "frequency": 42,
+            "speed": 56,
+            "damping": 48
+          }
+        }
+      },
+      {
+        "label": "11 - Plasma engine",
+        "start": 66.395,
+        "end": 71.807,
+        "fadeIn": 0.15,
+        "fadeOut": 0.25,
+        "composition": "replace",
+        "colors": {
+          "contrast": 120,
+          "saturation": 117,
+          "temperature": 11,
+          "red": 112
+        },
+        "effects": {
+          "glowBurst": {
+            "on": true,
+            "value": 26,
+            "mode": "react",
+            "band": "beat"
+          },
+          "punch": {
+            "on": true,
+            "value": 49,
+            "mode": "react",
+            "band": "beat"
+          },
+          "radialBlur": {
+            "on": true,
+            "value": 24,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "plasmaField": {
+            "on": true,
+            "amount": 24,
+            "mode": "both",
+            "band": "bass",
+            "turbulence": 55,
+            "flow": 49,
+            "brightness": 43,
+            "colorShift": 18,
+            "softness": 60
+          },
+          "organicMorphing": {
+            "on": true,
+            "amount": 44,
+            "mode": "both",
+            "elasticity": 58,
+            "morphSpeed": 42,
+            "flow": 52,
+            "detail": 44
+          },
+          "electricDischarge": {
+            "on": true,
+            "amount": 26,
+            "mode": "react",
+            "branching": 48,
+            "flicker": 20,
+            "glow": 48,
+            "thickness": 20,
+            "energy": 55
+          }
+        }
+      },
+      {
+        "label": "12 - Cinematic drift",
+        "start": 71.807,
+        "end": 81.58,
+        "fadeIn": 0.35,
+        "fadeOut": 0.3,
+        "composition": "replace",
+        "colors": {
+          "contrast": 108,
+          "saturation": 92,
+          "temperature": -7,
+          "blue": 112
+        },
+        "effects": {
+          "letterbox": {
+            "on": true,
+            "value": 24,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "lightLeaks": {
+            "on": true,
+            "value": 18,
+            "mode": "both",
+            "band": "mid"
+          },
+          "bloom": {
+            "on": true,
+            "value": 15,
+            "mode": "both",
+            "band": "high"
+          }
+        },
+        "fxLab": {
+          "parallax25d": {
+            "on": true,
+            "amount": 36,
+            "mode": "constant",
+            "depthStrength": 60,
+            "layerSeparation": 48,
+            "motionRange": 32,
+            "smoothness": 65,
+            "perspective": 45
+          },
+          "godRays": {
+            "on": true,
+            "amount": 27,
+            "mode": "both",
+            "band": "mid",
+            "length": 55,
+            "density": 40,
+            "exposure": 38,
+            "decay": 45,
+            "direction": 32
+          },
+          "cloudFlow": {
+            "on": true,
+            "amount": 18,
+            "mode": "constant",
+            "coverage": 38,
+            "speed": 28,
+            "scale": 40,
+            "softness": 68,
+            "depth": 50
+          }
+        }
+      },
+      {
+        "label": "13 - Vacuum",
+        "start": 81.58,
+        "end": 84.596,
+        "fadeIn": 0.24,
+        "fadeOut": 0.06,
+        "composition": "replace",
+        "colors": {
+          "contrast": 105,
+          "saturation": 57,
+          "temperature": -18
+        },
+        "effects": {
+          "film": {
+            "on": true,
+            "value": 14,
+            "mode": "constant",
+            "band": "high"
+          },
+          "curve": {
+            "on": true,
+            "value": 8,
+            "mode": "constant",
+            "band": "mid"
+          }
+        },
+        "fxLab": {
+          "infrared": {
+            "on": true,
+            "amount": 24,
+            "mode": "constant",
+            "contrast": 40,
+            "heatBias": 40,
+            "grain": 10,
+            "glow": 18,
+            "range": 50
+          },
+          "doubleExposure": {
+            "on": true,
+            "amount": 25,
+            "mode": "constant",
+            "offsetX": 56,
+            "offsetY": 46,
+            "ghostOpacity": 40,
+            "blur": 12,
+            "blendMode": "screen"
+          }
+        }
+      },
+      {
+        "label": "14 - Vortex return",
+        "start": 84.596,
+        "end": 91.798,
+        "fadeIn": 0.06,
+        "fadeOut": 0.2,
+        "composition": "replace",
+        "colors": {
+          "contrast": 124,
+          "saturation": 111,
+          "red": 111,
+          "blue": 113
+        },
+        "effects": {
+          "punch": {
+            "on": true,
+            "value": 60,
+            "mode": "react",
+            "band": "beat"
+          },
+          "blocks": {
+            "on": true,
+            "value": 30,
+            "mode": "react",
+            "band": "beat"
+          },
+          "zoom": {
+            "on": true,
+            "value": 28,
+            "mode": "react",
+            "band": "beat"
+          },
+          "wave": {
+            "on": true,
+            "value": 30,
+            "mode": "both",
+            "band": "sub"
+          }
+        },
+        "fxLab": {
+          "gravityDistortion": {
+            "on": true,
+            "amount": 51,
+            "mode": "both",
+            "pullStrength": 72,
+            "radius": 65,
+            "warp": 48,
+            "curvature": 50
+          },
+          "infiniteTunnel": {
+            "on": true,
+            "amount": 29,
+            "mode": "both",
+            "speed": 42,
+            "depth": 52,
+            "rotation": 24,
+            "glow": 34,
+            "distortion": 24
+          },
+          "shockwave": {
+            "on": true,
+            "amount": 47,
+            "mode": "react",
+            "radius": 64,
+            "width": 24,
+            "refraction": 66,
+            "glow": 30
+          }
+        }
+      },
+      {
+        "label": "15 - Mercury mirror",
+        "start": 91.798,
+        "end": 97.29,
+        "fadeIn": 0.18,
+        "fadeOut": 0.15,
+        "composition": "replace",
+        "colors": {
+          "contrast": 115,
+          "saturation": 106,
+          "temperature": -16,
+          "blue": 120
+        },
+        "effects": {
+          "kaleido": {
+            "on": true,
+            "value": 18,
+            "mode": "react",
+            "band": "mid"
+          },
+          "rotation": {
+            "on": true,
+            "value": 18,
+            "mode": "react",
+            "band": "beat"
+          },
+          "radialBlur": {
+            "on": true,
+            "value": 24,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "mirrorTunnel": {
+            "on": true,
+            "amount": 33,
+            "mode": "both",
+            "band": "sub",
+            "segments": 35,
+            "depth": 45,
+            "motion": 42,
+            "reflectionStrength": 42,
+            "rotation": 25
+          },
+          "liquidDistortion": {
+            "on": true,
+            "amount": 46,
+            "mode": "both",
+            "speed": 50,
+            "scale": 38,
+            "turbulence": 68,
+            "refraction": 75,
+            "softness": 6
+          },
+          "neonEdge": {
+            "on": true,
+            "amount": 22,
+            "mode": "both",
+            "color": "#8ad9ff",
+            "threshold": 24,
+            "glow": 48
+          }
+        }
+      },
+      {
+        "label": "16 - Gravity cuts out",
+        "start": 97.29,
+        "end": 100.598,
+        "fadeIn": 0.2,
+        "fadeOut": 0.05,
+        "composition": "replace",
+        "colors": {
+          "contrast": 102,
+          "saturation": 69,
+          "temperature": -20,
+          "blue": 108
+        },
+        "effects": {
+          "burn": {
+            "on": true,
+            "value": 14,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "vignette": {
+            "on": true,
+            "value": 24,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "letterbox": {
+            "on": true,
+            "value": 25,
+            "mode": "constant",
+            "band": "mid"
+          }
+        },
+        "fxLab": {
+          "inkDiffusion": {
+            "on": true,
+            "amount": 27,
+            "mode": "constant",
+            "density": 30,
+            "spread": 45,
+            "turbulence": 42,
+            "softness": 65,
+            "inkColor": "#181c35"
+          },
+          "timeEcho": {
+            "on": true,
+            "amount": 24,
+            "mode": "constant",
+            "echoCount": 50,
+            "delay": 46,
+            "fade": 68,
+            "blur": 16,
+            "offsetDrift": 22
+          }
+        }
+      },
+      {
+        "label": "17 - Digital detonation",
+        "start": 100.598,
+        "end": 106.997,
+        "fadeIn": 0.035,
+        "fadeOut": 0.15,
+        "composition": "replace",
+        "colors": {
+          "contrast": 125,
+          "saturation": 120,
+          "temperature": 12,
+          "red": 111
+        },
+        "effects": {
+          "punch": {
+            "on": true,
+            "value": 72,
+            "mode": "react",
+            "band": "beat"
+          },
+          "blocks": {
+            "on": true,
+            "value": 48,
+            "mode": "react",
+            "band": "beat"
+          },
+          "shake": {
+            "on": true,
+            "value": 20,
+            "mode": "react",
+            "band": "beat"
+          },
+          "rgb": {
+            "on": true,
+            "value": 25,
+            "mode": "react",
+            "band": "high"
+          }
+        },
+        "fxLab": {
+          "pixelExplosion": {
+            "on": true,
+            "amount": 36,
+            "mode": "react",
+            "particleCount": 62,
+            "spread": 55,
+            "speed": 58,
+            "size": 45,
+            "fade": 65
+          },
+          "datamosh": {
+            "on": true,
+            "amount": 45,
+            "mode": "both",
+            "blockSize": 50,
+            "drift": 48,
+            "smear": 54,
+            "compressionFeel": 38,
+            "breakup": 48
+          },
+          "shockwave": {
+            "on": true,
+            "amount": 55,
+            "mode": "both",
+            "band": "sub",
+            "radius": 70,
+            "width": 21,
+            "speed": 60,
+            "refraction": 72,
+            "glow": 34
+          }
+        }
+      },
+      {
+        "label": "18 - Fractal reactor",
+        "start": 106.997,
+        "end": 111.668,
+        "fadeIn": 0.15,
+        "fadeOut": 0.14,
+        "composition": "replace",
+        "colors": {
+          "contrast": 118,
+          "saturation": 114,
+          "temperature": -10
+        },
+        "effects": {
+          "rotation": {
+            "on": true,
+            "value": 19,
+            "mode": "react",
+            "band": "beat"
+          },
+          "wave": {
+            "on": true,
+            "value": 34,
+            "mode": "both",
+            "band": "sub"
+          },
+          "zoom": {
+            "on": true,
+            "value": 30,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "fractalZoom": {
+            "on": true,
+            "amount": 36,
+            "mode": "both",
+            "zoomRate": 45,
+            "iterationFeel": 55,
+            "rotation": 35,
+            "detail": 55,
+            "warp": 26
+          },
+          "hypnoticSpiral": {
+            "on": true,
+            "amount": 30,
+            "mode": "both",
+            "band": "bass",
+            "rotationSpeed": 42,
+            "density": 48,
+            "warp": 38,
+            "contrast": 40,
+            "centerPulse": 56
+          },
+          "prismaticRefraction": {
+            "on": true,
+            "amount": 22,
+            "mode": "both",
+            "dispersion": 50,
+            "warp": 28,
+            "glow": 35
+          }
+        }
+      },
+      {
+        "label": "19 - Short breath",
+        "start": 111.668,
+        "end": 113.392,
+        "fadeIn": 0.1,
+        "fadeOut": 0.08,
+        "composition": "replace",
+        "colors": {
+          "contrast": 106,
+          "saturation": 80,
+          "temperature": -12
+        },
+        "effects": {
+          "vignette": {
+            "on": true,
+            "value": 18,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "ambient": {
+            "on": true,
+            "value": 6,
+            "mode": "constant",
+            "band": "mid"
+          }
+        },
+        "fxLab": {
+          "groundFog": {
+            "on": true,
+            "amount": 22,
+            "mode": "constant",
+            "height": 30,
+            "density": 38,
+            "softness": 60
+          },
+          "depthPulse": {
+            "on": true,
+            "amount": 26,
+            "mode": "constant",
+            "pulseStrength": 42,
+            "frequency": 28,
+            "blur": 18,
+            "depthSpread": 52
+          }
+        }
+      },
+      {
+        "label": "20 - Reactor online",
+        "start": 113.392,
+        "end": 121.996,
+        "fadeIn": 0.08,
+        "fadeOut": 0.2,
+        "composition": "replace",
+        "colors": {
+          "contrast": 120,
+          "saturation": 114,
+          "red": 112,
+          "blue": 110
+        },
+        "effects": {
+          "punch": {
+            "on": true,
+            "value": 60,
+            "mode": "react",
+            "band": "beat"
+          },
+          "glowBurst": {
+            "on": true,
+            "value": 24,
+            "mode": "react",
+            "band": "beat"
+          },
+          "wave": {
+            "on": true,
+            "value": 33,
+            "mode": "both",
+            "band": "sub"
+          },
+          "vignettePulse": {
+            "on": true,
+            "value": 22,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "melting": {
+            "on": true,
+            "amount": 36,
+            "mode": "both",
+            "dripLength": 50,
+            "viscosity": 58,
+            "speed": 37,
+            "stretch": 45,
+            "edgeBlur": 14
+          },
+          "feedbackLoop": {
+            "on": true,
+            "amount": 30,
+            "mode": "both",
+            "persistence": 60,
+            "scaleDrift": 36,
+            "rotationDrift": 46,
+            "blur": 20,
+            "echoCount": 43
+          },
+          "organicMorphing": {
+            "on": true,
+            "amount": 36,
+            "mode": "both",
+            "elasticity": 54,
+            "flow": 50,
+            "detail": 45
+          }
+        }
+      },
+      {
+        "label": "21 - Prism drive",
+        "start": 121.996,
+        "end": 127.579,
+        "fadeIn": 0.2,
+        "fadeOut": 0.25,
+        "composition": "replace",
+        "colors": {
+          "contrast": 113,
+          "saturation": 118,
+          "blue": 116,
+          "green": 105
+        },
+        "effects": {
+          "rgb": {
+            "on": true,
+            "value": 23,
+            "mode": "react",
+            "band": "high"
+          },
+          "particles": {
+            "on": true,
+            "value": 27,
+            "mode": "both",
+            "band": "high"
+          },
+          "sparkle": {
+            "on": true,
+            "value": 30,
+            "mode": "both",
+            "band": "high"
+          }
+        },
+        "fxLab": {
+          "chromaticWaves": {
+            "on": true,
+            "amount": 31,
+            "mode": "both",
+            "waveSize": 45,
+            "speed": 43,
+            "phase": 38,
+            "chromaSpread": 55,
+            "softness": 32
+          },
+          "holographicSurface": {
+            "on": true,
+            "amount": 25,
+            "mode": "both",
+            "iridescence": 56,
+            "scanDensity": 30,
+            "reflection": 35,
+            "warp": 30,
+            "rainbowShift": 62
+          },
+          "bokeh": {
+            "on": true,
+            "amount": 20,
+            "mode": "both",
+            "radius": 42,
+            "count": 43,
+            "glow": 55,
+            "softness": 62
+          }
+        }
+      },
+      {
+        "label": "22 - Underwater silence",
+        "start": 127.579,
+        "end": 132,
+        "fadeIn": 0.3,
+        "fadeOut": 0.15,
+        "composition": "replace",
+        "colors": {
+          "contrast": 104,
+          "saturation": 81,
+          "temperature": -18,
+          "blue": 115
+        },
+        "effects": {
+          "smear": {
+            "on": true,
+            "value": 12,
+            "mode": "both",
+            "band": "mid"
+          },
+          "lightLeaks": {
+            "on": true,
+            "value": 17,
+            "mode": "both",
+            "band": "mid"
+          },
+          "vignette": {
+            "on": true,
+            "value": 17,
+            "mode": "constant",
+            "band": "mid"
+          }
+        },
+        "fxLab": {
+          "volumetricSmoke": {
+            "on": true,
+            "amount": 24,
+            "mode": "constant",
+            "density": 38,
+            "speed": 28,
+            "swirl": 62,
+            "softness": 60,
+            "depth": 65
+          },
+          "rainOnGlass": {
+            "on": true,
+            "amount": 26,
+            "mode": "constant",
+            "dropSize": 44,
+            "flowSpeed": 25,
+            "distortion": 40,
+            "blur": 20,
+            "streakLength": 50
+          },
+          "cameraOrbit": {
+            "on": true,
+            "amount": 25,
+            "mode": "constant",
+            "orbitRadius": 30,
+            "speed": 20,
+            "perspective": 38,
+            "tilt": 20
+          }
+        }
+      },
+      {
+        "label": "23 - Pressure wave A",
+        "start": 132,
+        "end": 135.782,
+        "fadeIn": 0.1,
+        "fadeOut": 0.25,
+        "composition": "replace",
+        "colors": {
+          "contrast": 119,
+          "saturation": 90,
+          "temperature": -8,
+          "blue": 116
+        },
+        "effects": {
+          "wave": {
+            "on": true,
+            "value": 35,
+            "mode": "both",
+            "band": "sub"
+          },
+          "zoom": {
+            "on": true,
+            "value": 18,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "gravityDistortion": {
+            "on": true,
+            "amount": 48,
+            "mode": "both",
+            "pullStrength": 68,
+            "radius": 64,
+            "warp": 35,
+            "interpolation": "smooth",
+            "keyframes": [
+              [
+                0,
+                43
+              ],
+              [
+                1.89,
+                58
+              ],
+              [
+                3.781,
+                18
+              ]
+            ]
+          },
+          "waterRipples": {
+            "on": true,
+            "amount": 35,
+            "mode": "both",
+            "band": "sub",
+            "radius": 55,
+            "frequency": 38,
+            "speed": 40,
+            "damping": 48
+          },
+          "groundFog": {
+            "on": true,
+            "amount": 14,
+            "mode": "constant",
+            "height": 24,
+            "density": 32
+          }
+        }
+      },
+      {
+        "label": "24 - Pressure wave B",
+        "start": 135.782,
+        "end": 138.984,
+        "fadeIn": 0.06,
+        "fadeOut": 0.17,
+        "composition": "replace",
+        "colors": {
+          "contrast": 120,
+          "saturation": 108,
+          "red": 113,
+          "temperature": 12
+        },
+        "effects": {
+          "punch": {
+            "on": true,
+            "value": 42,
+            "mode": "react",
+            "band": "beat"
+          },
+          "vignettePulse": {
+            "on": true,
+            "value": 21,
+            "mode": "both",
+            "band": "sub"
+          }
+        },
+        "fxLab": {
+          "liquidDistortion": {
+            "on": true,
+            "amount": 58,
+            "mode": "both",
+            "band": "sub",
+            "speed": 40,
+            "scale": 32,
+            "turbulence": 74,
+            "refraction": 78,
+            "softness": 6,
+            "interpolation": "smooth",
+            "keyframes": [
+              [
+                0,
+                60
+              ],
+              [
+                1.6,
+                42
+              ],
+              [
+                3.201,
+                18
+              ]
+            ]
+          },
+          "shockwave": {
+            "on": true,
+            "amount": 41,
+            "mode": "both",
+            "band": "sub",
+            "radius": 65,
+            "width": 25,
+            "speed": 48,
+            "refraction": 64,
+            "glow": 30
+          }
+        }
+      },
+      {
+        "label": "25 - Pressure wave C",
+        "start": 138.984,
+        "end": 141.75,
+        "fadeIn": 0.06,
+        "fadeOut": 0.25,
+        "composition": "replace",
+        "colors": {
+          "contrast": 115,
+          "saturation": 91,
+          "temperature": -6,
+          "blue": 117
+        },
+        "effects": {
+          "radialBlur": {
+            "on": true,
+            "value": 19,
+            "mode": "both",
+            "band": "sub"
+          },
+          "curve": {
+            "on": true,
+            "value": 15,
+            "mode": "both",
+            "band": "sub"
+          }
+        },
+        "fxLab": {
+          "thermalVision": {
+            "on": true,
+            "amount": 34,
+            "mode": "both",
+            "band": "sub",
+            "heatMapStrength": 48,
+            "edgeBoost": 22,
+            "contrast": 42,
+            "noise": 10,
+            "paletteShift": 35,
+            "interpolation": "smooth",
+            "keyframes": [
+              [
+                0,
+                28
+              ],
+              [
+                1.382,
+                40
+              ],
+              [
+                2.765,
+                12
+              ]
+            ]
+          },
+          "dollyZoom": {
+            "on": true,
+            "amount": 32,
+            "mode": "both",
+            "band": "sub",
+            "speed": 26,
+            "perspectiveStrength": 54,
+            "focusCompensation": 60,
+            "edgeStretch": 22
+          }
+        }
+      },
+      {
+        "label": "26 - Pressure wave D",
+        "start": 141.75,
+        "end": 145.374,
+        "fadeIn": 0.1,
+        "fadeOut": 0.06,
+        "composition": "replace",
+        "colors": {
+          "contrast": 114,
+          "saturation": 108,
+          "temperature": 7,
+          "red": 110
+        },
+        "effects": {
+          "lightLeaks": {
+            "on": true,
+            "value": 17,
+            "mode": "both",
+            "band": "mid"
+          },
+          "pulse": {
+            "on": true,
+            "value": 15,
+            "mode": "both",
+            "band": "sub"
+          },
+          "zoom": {
+            "on": true,
+            "value": 18,
+            "mode": "both",
+            "band": "sub"
+          }
+        },
+        "fxLab": {
+          "fluidVortex": {
+            "on": true,
+            "amount": 45,
+            "mode": "both",
+            "band": "sub",
+            "rotation": 52,
+            "pull": 45,
+            "radius": 62,
+            "turbulence": 46,
+            "interpolation": "smooth",
+            "keyframes": [
+              [
+                0,
+                25
+              ],
+              [
+                1.811,
+                50
+              ],
+              [
+                3.623,
+                36
+              ]
+            ]
+          },
+          "acidColors": {
+            "on": true,
+            "amount": 23,
+            "mode": "both",
+            "band": "sub",
+            "saturation": 55,
+            "hueDrift": 25,
+            "contrast": 38,
+            "glow": 25,
+            "pulse": 40
+          },
+          "neonEdge": {
+            "on": true,
+            "amount": 22,
+            "mode": "constant",
+            "color": "#fda875",
+            "threshold": 29,
+            "glow": 43
+          }
+        }
+      },
+      {
+        "label": "27 - Furnace return",
+        "start": 145.374,
+        "end": 151.688,
+        "fadeIn": 0.045,
+        "fadeOut": 0.18,
+        "composition": "replace",
+        "colors": {
+          "contrast": 123,
+          "saturation": 117,
+          "red": 114,
+          "temperature": 18
+        },
+        "effects": {
+          "punch": {
+            "on": true,
+            "value": 68,
+            "mode": "react",
+            "band": "beat"
+          },
+          "blocks": {
+            "on": true,
+            "value": 38,
+            "mode": "react",
+            "band": "beat"
+          },
+          "glowBurst": {
+            "on": true,
+            "value": 25,
+            "mode": "react",
+            "band": "beat"
+          },
+          "shake": {
+            "on": true,
+            "value": 19,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "fire": {
+            "on": true,
+            "amount": 34,
+            "mode": "both",
+            "flameHeight": 45,
+            "turbulence": 55,
+            "flicker": 20,
+            "heat": 60,
+            "colorBias": 20
+          },
+          "embers": {
+            "on": true,
+            "amount": 31,
+            "mode": "both",
+            "count": 48,
+            "speed": 48,
+            "glow": 62,
+            "spread": 55,
+            "lifetime": 54
+          },
+          "heatDistortion": {
+            "on": true,
+            "amount": 29,
+            "mode": "both",
+            "band": "bass",
+            "frequency": 40,
+            "speed": 45,
+            "warp": 62,
+            "blur": 12
+          },
+          "electricDischarge": {
+            "on": true,
+            "amount": 28,
+            "mode": "react",
+            "branching": 48,
+            "flicker": 20,
+            "glow": 52,
+            "thickness": 18,
+            "energy": 60
+          }
+        }
+      },
+      {
+        "label": "28 - Industrial haze",
+        "start": 151.688,
+        "end": 159.175,
+        "fadeIn": 0.28,
+        "fadeOut": 0.25,
+        "composition": "replace",
+        "colors": {
+          "contrast": 112,
+          "saturation": 86,
+          "temperature": 5,
+          "red": 106,
+          "blue": 103
+        },
+        "effects": {
+          "film": {
+            "on": true,
+            "value": 14,
+            "mode": "constant",
+            "band": "high"
+          },
+          "scan": {
+            "on": true,
+            "value": 10,
+            "mode": "constant",
+            "band": "high"
+          },
+          "burn": {
+            "on": true,
+            "value": 12,
+            "mode": "both",
+            "band": "mid"
+          }
+        },
+        "fxLab": {
+          "dustStorm": {
+            "on": true,
+            "amount": 20,
+            "mode": "both",
+            "density": 38,
+            "wind": 42,
+            "grain": 35,
+            "motionBlur": 42,
+            "opacity": 45
+          },
+          "cloudFlow": {
+            "on": true,
+            "amount": 19,
+            "mode": "constant",
+            "coverage": 40,
+            "speed": 25,
+            "scale": 40,
+            "softness": 65
+          },
+          "motionTrails": {
+            "on": true,
+            "amount": 27,
+            "mode": "both",
+            "persistence": 55,
+            "blur": 19,
+            "echoCount": 50,
+            "fade": 57
+          }
+        }
+      },
+      {
+        "label": "29 - Rising neon",
+        "start": 159.175,
+        "end": 164.587,
+        "fadeIn": 0.25,
+        "fadeOut": 0.1,
+        "composition": "replace",
+        "colors": {
+          "contrast": 118,
+          "saturation": 116,
+          "blue": 115,
+          "red": 109
+        },
+        "effects": {
+          "rgb": {
+            "on": true,
+            "value": 21,
+            "mode": "react",
+            "band": "high"
+          },
+          "sparkle": {
+            "on": true,
+            "value": 35,
+            "mode": "both",
+            "band": "high"
+          },
+          "zoom": {
+            "on": true,
+            "value": 22,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "wireframeOverlay": {
+            "on": true,
+            "amount": 19,
+            "mode": "both",
+            "density": 38,
+            "lineWidth": 20,
+            "perspective": 40,
+            "glow": 45,
+            "opacity": 43
+          },
+          "anamorphicLensFlare": {
+            "on": true,
+            "amount": 26,
+            "mode": "both",
+            "length": 62,
+            "brightness": 56,
+            "streakCount": 38,
+            "colorShift": 68,
+            "threshold": 40
+          },
+          "digitalDissolve": {
+            "on": true,
+            "amount": 22,
+            "mode": "react",
+            "cellSize": 43,
+            "spread": 42,
+            "edgeGlow": 42,
+            "noise": 35,
+            "fade": 40
+          }
+        }
+      },
+      {
+        "label": "30 - Sub pressure without beat",
+        "start": 164.587,
+        "end": 167.785,
+        "fadeIn": 0.1,
+        "fadeOut": 0.1,
+        "composition": "replace",
+        "colors": {
+          "contrast": 119,
+          "saturation": 98,
+          "temperature": -9
+        },
+        "effects": {
+          "wave": {
+            "on": true,
+            "value": 38,
+            "mode": "both",
+            "band": "sub"
+          },
+          "vignettePulse": {
+            "on": true,
+            "value": 17,
+            "mode": "both",
+            "band": "sub"
+          }
+        },
+        "fxLab": {
+          "parallax25d": {
+            "on": true,
+            "amount": 35,
+            "mode": "both",
+            "depthStrength": 65,
+            "layerSeparation": 50,
+            "motionRange": 40,
+            "smoothness": 65
+          },
+          "liquidMetal": {
+            "on": true,
+            "amount": 31,
+            "mode": "both",
+            "band": "sub",
+            "flow": 48,
+            "reflection": 40,
+            "chromeTint": "#adc3ef"
+          },
+          "waterRipples": {
+            "on": true,
+            "amount": 39,
+            "mode": "both",
+            "band": "sub",
+            "radius": 58,
+            "frequency": 40,
+            "speed": 44
+          }
+        }
+      },
+      {
+        "label": "31 - Before the peak",
+        "start": 167.785,
+        "end": 170.987,
+        "fadeIn": 0.07,
+        "fadeOut": 0.08,
+        "composition": "replace",
+        "colors": {
+          "contrast": 118,
+          "saturation": 115,
+          "red": 109,
+          "blue": 115
+        },
+        "effects": {
+          "punch": {
+            "on": true,
+            "value": 43,
+            "mode": "react",
+            "band": "beat"
+          },
+          "radialBlur": {
+            "on": true,
+            "value": 24,
+            "mode": "react",
+            "band": "beat"
+          },
+          "bloom": {
+            "on": true,
+            "value": 18,
+            "mode": "both",
+            "band": "high"
+          }
+        },
+        "fxLab": {
+          "hypnoticSpiral": {
+            "on": true,
+            "amount": 31,
+            "mode": "both",
+            "band": "sub",
+            "rotationSpeed": 44,
+            "density": 45,
+            "warp": 35,
+            "centerPulse": 55,
+            "interpolation": "smooth",
+            "keyframes": [
+              [
+                0,
+                20
+              ],
+              [
+                1.6,
+                37
+              ],
+              [
+                3.201,
+                42
+              ]
+            ]
+          },
+          "plasmaField": {
+            "on": true,
+            "amount": 23,
+            "mode": "both",
+            "band": "mid",
+            "flow": 42,
+            "brightness": 42,
+            "colorShift": 58,
+            "softness": 60
+          },
+          "shockwave": {
+            "on": true,
+            "amount": 45,
+            "mode": "react",
+            "radius": 65,
+            "width": 23,
+            "refraction": 66,
+            "glow": 30
+          }
+        }
+      },
+      {
+        "label": "32 - Main peak / cold gravity",
+        "start": 170.987,
+        "end": 177.797,
+        "fadeIn": 0.035,
+        "fadeOut": 0.14,
+        "composition": "replace",
+        "colors": {
+          "contrast": 128,
+          "saturation": 116,
+          "blue": 122,
+          "red": 109,
+          "temperature": -12
+        },
+        "effects": {
+          "punch": {
+            "on": true,
+            "value": 72,
+            "mode": "react",
+            "band": "beat"
+          },
+          "wave": {
+            "on": true,
+            "value": 42,
+            "mode": "both",
+            "band": "sub"
+          },
+          "radialBlur": {
+            "on": true,
+            "value": 34,
+            "mode": "react",
+            "band": "beat"
+          },
+          "zoom": {
+            "on": true,
+            "value": 32,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "gravityDistortion": {
+            "on": true,
+            "amount": 58,
+            "mode": "both",
+            "pullStrength": 74,
+            "radius": 65,
+            "warp": 45,
+            "curvature": 55
+          },
+          "liquidDistortion": {
+            "on": true,
+            "amount": 58,
+            "mode": "both",
+            "speed": 48,
+            "scale": 35,
+            "turbulence": 76,
+            "refraction": 82,
+            "softness": 5,
+            "interpolation": "smooth",
+            "keyframes": [
+              [
+                0,
+                55
+              ],
+              [
+                3.404,
+                66
+              ],
+              [
+                6.808,
+                47
+              ]
+            ]
+          },
+          "shockwave": {
+            "on": true,
+            "amount": 58,
+            "mode": "react",
+            "radius": 70,
+            "width": 22,
+            "speed": 65,
+            "refraction": 74,
+            "glow": 35
+          }
+        }
+      },
+      {
+        "label": "33 - Main peak / acid engine",
+        "start": 177.797,
+        "end": 182.373,
+        "fadeIn": 0.15,
+        "fadeOut": 0.12,
+        "composition": "replace",
+        "colors": {
+          "contrast": 122,
+          "saturation": 123,
+          "red": 111,
+          "blue": 115
+        },
+        "effects": {
+          "kaleido": {
+            "on": true,
+            "value": 24,
+            "mode": "react",
+            "band": "mid"
+          },
+          "rotation": {
+            "on": true,
+            "value": 21,
+            "mode": "react",
+            "band": "beat"
+          },
+          "rgb": {
+            "on": true,
+            "value": 26,
+            "mode": "react",
+            "band": "high"
+          },
+          "glowBurst": {
+            "on": true,
+            "value": 22,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "mirrorTunnel": {
+            "on": true,
+            "amount": 36,
+            "mode": "both",
+            "band": "sub",
+            "segments": 40,
+            "depth": 50,
+            "motion": 42,
+            "reflectionStrength": 48,
+            "rotation": 30
+          },
+          "acidColors": {
+            "on": true,
+            "amount": 34,
+            "mode": "both",
+            "band": "sub",
+            "saturation": 64,
+            "hueDrift": 38,
+            "contrast": 44,
+            "glow": 32,
+            "pulse": 55
+          },
+          "fractalZoom": {
+            "on": true,
+            "amount": 30,
+            "mode": "both",
+            "zoomRate": 48,
+            "iterationFeel": 55,
+            "rotation": 30,
+            "detail": 45,
+            "warp": 28
+          }
+        }
+      },
+      {
+        "label": "34 - Fragments suspended",
+        "start": 182.373,
+        "end": 184.783,
+        "fadeIn": 0.18,
+        "fadeOut": 0.07,
+        "composition": "replace",
+        "colors": {
+          "contrast": 107,
+          "saturation": 76,
+          "temperature": -18
+        },
+        "effects": {
+          "letterbox": {
+            "on": true,
+            "value": 24,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "vignette": {
+            "on": true,
+            "value": 18,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "film": {
+            "on": true,
+            "value": 11,
+            "mode": "constant",
+            "band": "high"
+          }
+        },
+        "fxLab": {
+          "doubleExposure": {
+            "on": true,
+            "amount": 28,
+            "mode": "constant",
+            "offsetX": 57,
+            "offsetY": 45,
+            "ghostOpacity": 45,
+            "blur": 15,
+            "blendMode": "screen"
+          },
+          "timeEcho": {
+            "on": true,
+            "amount": 24,
+            "mode": "constant",
+            "echoCount": 55,
+            "delay": 48,
+            "fade": 60,
+            "blur": 15,
+            "offsetDrift": 25
+          }
+        }
+      },
+      {
+        "label": "35 - Final circuit rupture",
+        "start": 184.783,
+        "end": 195.352,
+        "fadeIn": 0.06,
+        "fadeOut": 0.2,
+        "composition": "replace",
+        "colors": {
+          "contrast": 127,
+          "saturation": 114,
+          "green": 105,
+          "temperature": -5
+        },
+        "effects": {
+          "blocks": {
+            "on": true,
+            "value": 45,
+            "mode": "react",
+            "band": "beat"
+          },
+          "punch": {
+            "on": true,
+            "value": 69,
+            "mode": "react",
+            "band": "beat"
+          },
+          "sync": {
+            "on": true,
+            "value": 21,
+            "mode": "react",
+            "band": "beat"
+          },
+          "jitter": {
+            "on": true,
+            "value": 18,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "glitchTrails": {
+            "on": true,
+            "amount": 41,
+            "mode": "both",
+            "persistence": 65,
+            "rgbSplit": 48,
+            "blockShift": 44,
+            "echoCount": 60,
+            "fade": 48
+          },
+          "pixelExplosion": {
+            "on": true,
+            "amount": 35,
+            "mode": "react",
+            "particleCount": 62,
+            "spread": 55,
+            "speed": 54,
+            "size": 40,
+            "fade": 60
+          },
+          "electricDischarge": {
+            "on": true,
+            "amount": 31,
+            "mode": "react",
+            "branching": 55,
+            "flicker": 22,
+            "glow": 58,
+            "thickness": 23,
+            "energy": 65
+          },
+          "neonEdge": {
+            "on": true,
+            "amount": 25,
+            "mode": "both",
+            "color": "#70e8f4",
+            "threshold": 27,
+            "glow": 56
+          }
+        }
+      },
+      {
+        "label": "36 - Slow heavy breath",
+        "start": 195.352,
+        "end": 198.78,
+        "fadeIn": 0.17,
+        "fadeOut": 0.08,
+        "composition": "replace",
+        "colors": {
+          "contrast": 119,
+          "saturation": 94,
+          "temperature": 13,
+          "red": 113
+        },
+        "effects": {
+          "wave": {
+            "on": true,
+            "value": 31,
+            "mode": "both",
+            "band": "sub"
+          },
+          "radialBlur": {
+            "on": true,
+            "value": 18,
+            "mode": "both",
+            "band": "sub"
+          }
+        },
+        "fxLab": {
+          "melting": {
+            "on": true,
+            "amount": 43,
+            "mode": "both",
+            "dripLength": 52,
+            "viscosity": 62,
+            "speed": 35,
+            "stretch": 50,
+            "edgeBlur": 12
+          },
+          "depthPulse": {
+            "on": true,
+            "amount": 32,
+            "mode": "both",
+            "band": "sub",
+            "pulseStrength": 60,
+            "frequency": 30,
+            "focusShift": 45,
+            "blur": 15,
+            "depthSpread": 58
+          },
+          "coloredSmoke": {
+            "on": true,
+            "amount": 21,
+            "mode": "constant",
+            "density": 39,
+            "speed": 28,
+            "colorA": "#491b5d",
+            "colorB": "#f08a4d",
+            "blend": 55
+          }
+        }
+      },
+      {
+        "label": "37 - Maximum sub pressure",
+        "start": 198.78,
+        "end": 208.567,
+        "fadeIn": 0.045,
+        "fadeOut": 0.3,
+        "composition": "replace",
+        "colors": {
+          "contrast": 130,
+          "saturation": 117,
+          "blue": 118,
+          "red": 113
+        },
+        "effects": {
+          "punch": {
+            "on": true,
+            "value": 76,
+            "mode": "react",
+            "band": "beat"
+          },
+          "wave": {
+            "on": true,
+            "value": 46,
+            "mode": "both",
+            "band": "sub"
+          },
+          "glowBurst": {
+            "on": true,
+            "value": 28,
+            "mode": "react",
+            "band": "beat"
+          },
+          "vignettePulse": {
+            "on": true,
+            "value": 24,
+            "mode": "react",
+            "band": "beat"
+          }
+        },
+        "fxLab": {
+          "fluidVortex": {
+            "on": true,
+            "amount": 51,
+            "mode": "both",
+            "band": "sub",
+            "rotation": 62,
+            "pull": 52,
+            "radius": 68,
+            "turbulence": 56
+          },
+          "organicMorphing": {
+            "on": true,
+            "amount": 48,
+            "mode": "both",
+            "morphSpeed": 48,
+            "elasticity": 70,
+            "flow": 58,
+            "detail": 48,
+            "randomness": 42
+          },
+          "waterRipples": {
+            "on": true,
+            "amount": 38,
+            "mode": "both",
+            "band": "sub",
+            "radius": 70,
+            "frequency": 45,
+            "speed": 52,
+            "damping": 48
+          },
+          "shockwave": {
+            "on": true,
+            "amount": 60,
+            "mode": "react",
+            "radius": 72,
+            "width": 25,
+            "speed": 65,
+            "refraction": 78,
+            "glow": 35,
+            "interpolation": "smooth",
+            "keyframes": [
+              [
+                0,
+                56
+              ],
+              [
+                3.262,
+                66
+              ],
+              [
+                6.524,
+                50
+              ],
+              [
+                9.786,
+                25
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "label": "38 - Residual light",
+        "start": 208.567,
+        "end": 210,
+        "fadeIn": 0.08,
+        "fadeOut": 1.15,
+        "composition": "replace",
+        "colors": {
+          "contrast": 101,
+          "saturation": 77,
+          "brightness": 97,
+          "temperature": -13
+        },
+        "effects": {
+          "film": {
+            "on": true,
+            "value": 10,
+            "mode": "constant",
+            "band": "high"
+          },
+          "vignette": {
+            "on": true,
+            "value": 18,
+            "mode": "constant",
+            "band": "mid"
+          }
+        },
+        "fxLab": {
+          "volumetricSmoke": {
+            "on": true,
+            "amount": 19,
+            "mode": "constant",
+            "density": 32,
+            "speed": 24,
+            "swirl": 50,
+            "softness": 65,
+            "depth": 50
+          },
+          "inkDiffusion": {
+            "on": true,
+            "amount": 15,
+            "mode": "constant",
+            "density": 26,
+            "spread": 40,
+            "turbulence": 35,
+            "softness": 70,
+            "inkColor": "#222737"
+          }
+        }
+      }
+    ]
+  }
+}
