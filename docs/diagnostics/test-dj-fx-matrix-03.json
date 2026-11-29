@@ -1,0 +1,648 @@
+{
+  "version": 1,
+  "type": "beatrender-diagnostic",
+  "name": "BR089 DJ FX Matrix 03",
+  "steps": [
+    {
+      "op": "click",
+      "id": "djResetAll"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "DJ visual reference",
+        "controls": {
+          "audioDriver": "hybrid",
+          "sensitivity": 600,
+          "beatMode": "transient",
+          "prismAttack": 5,
+          "prismHold": 18,
+          "prismDecay": 85,
+          "beatOffset": 0,
+          "showVisualizer": true,
+          "ringMode": "elastic",
+          "elasticAmount": 100,
+          "kickImpact": 135,
+          "subGain": 85,
+          "shapeDistortion": 100,
+          "coreOpacity": 100,
+          "orbitSpeed": 100,
+          "ringColor": "#398cff",
+          "ringSize": 23,
+          "ringWidth": 3,
+          "ringResponse": 200,
+          "ringGlow": 135,
+          "ringX": 50,
+          "ringY": 50,
+          "softVignette": 0,
+          "bassBoost": 0,
+          "kickBoost": 0,
+          "masterVolume": 100,
+          "format": "0",
+          "fit": "cover",
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "colors": {
+          "saturation": 100,
+          "contrast": 100,
+          "brightness": 100,
+          "red": 100,
+          "green": 100,
+          "blue": 100,
+          "gamma": 100,
+          "temperature": 0,
+          "hue": 0
+        },
+        "effects": {
+          "bloom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "burn": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "noise": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "jitter": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "line": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "curve": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "sub"
+          },
+          "ambient": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "flicker": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "sync": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "rgb": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "frame": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "zoom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "shake": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "scan": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "flash": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "spectrum": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "particles": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "vignette": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "blocks": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "pixel": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "film": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "pulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "wave": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "sub"
+          },
+          "kaleido": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "letterbox": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "ring": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ringPulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "ringSparks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "punch": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "radialBlur": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "glowBurst": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "vignettePulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "sparkle": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "rotation": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "smear": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "lightLeaks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "DJ / bypass"
+    },
+    {
+      "op": "set",
+      "path": "dj.enabled",
+      "value": true
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "DJ / neutral ON"
+    },
+    {
+      "op": "set",
+      "path": "dj.color",
+      "value": 70
+    },
+    {
+      "op": "set",
+      "path": "dj.colorFx",
+      "value": "space"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "COLOR / space"
+    },
+    {
+      "op": "set",
+      "path": "dj.colorFx",
+      "value": "dubEcho"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "COLOR / dubEcho"
+    },
+    {
+      "op": "set",
+      "path": "dj.colorFx",
+      "value": "sweep"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "COLOR / sweep"
+    },
+    {
+      "op": "set",
+      "path": "dj.colorFx",
+      "value": "noise"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "COLOR / noise"
+    },
+    {
+      "op": "set",
+      "path": "dj.colorFx",
+      "value": "crush"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "COLOR / crush"
+    },
+    {
+      "op": "set",
+      "path": "dj.colorFx",
+      "value": "filter"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "COLOR / filter"
+    },
+    {
+      "op": "set",
+      "path": "dj.colorFx",
+      "value": "off"
+    },
+    {
+      "op": "set",
+      "path": "dj.depth",
+      "value": 65
+    },
+    {
+      "op": "set",
+      "path": "dj.timeMs",
+      "value": 250
+    },
+    {
+      "op": "set",
+      "path": "dj.beatOn",
+      "value": true
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "delay"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / delay"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "echo"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / echo"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "pingPong"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / pingPong"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "spiral"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / spiral"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "helix"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / helix"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "reverb"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / reverb"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "flanger"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / flanger"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "phaser"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / phaser"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "filter"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / filter"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "tripletFilter"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / tripletFilter"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "trans"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / trans"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "roll"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / roll"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "tripletRoll"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / tripletRoll"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatFx",
+      "value": "mobius"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BEAT / mobius"
+    },
+    {
+      "op": "set",
+      "path": "dj.beatOn",
+      "value": false
+    },
+    {
+      "op": "set",
+      "path": "dj.fader",
+      "value": 0
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "DJ / fader 0"
+    },
+    {
+      "op": "set",
+      "path": "dj.fader",
+      "value": 50
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "DJ / fader 50"
+    },
+    {
+      "op": "set",
+      "path": "dj.fader",
+      "value": 100
+    },
+    {
+      "op": "set",
+      "path": "dj.low",
+      "value": -12
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "DJ / low -12 dB"
+    },
+    {
+      "op": "set",
+      "path": "dj.low",
+      "value": 0
+    },
+    {
+      "op": "set",
+      "path": "dj.mid",
+      "value": -12
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "DJ / mid -12 dB"
+    },
+    {
+      "op": "set",
+      "path": "dj.mid",
+      "value": 0
+    },
+    {
+      "op": "set",
+      "path": "dj.hi",
+      "value": -12
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "DJ / hi -12 dB"
+    },
+    {
+      "op": "set",
+      "path": "dj.hi",
+      "value": 0
+    },
+    {
+      "op": "set",
+      "path": "dj.trim",
+      "value": -12
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "DJ / trim -12 dB"
+    },
+    {
+      "op": "set",
+      "path": "dj.trim",
+      "value": 0
+    },
+    {
+      "op": "click",
+      "id": "djResetAll"
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "DJ / reset bypass"
+    }
+  ]
+}
