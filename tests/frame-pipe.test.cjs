@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {createFramePipe}=require('../desktop/frame-pipe.cjs');
+(async()=>{
+ let n=0,sent=0,received=[],release=null;const eq=(a,b)=>{assert.deepStrictEqual(a,b);n++};
+ const pipe=createFramePipe(),opts={frameBytes:4,maxBatch:3,total:7,write:async(bytes,count)=>{received.push([...bytes]);sent+=count;return {submittedFrames:sent,pipeWriteMs:.1}}};
+ const ep=pipe.open(opts),req=(seq,count,bytes,extra={})=>new Request(ep.url+'/'+seq+'/'+count,{method:'POST',body:Uint8Array.from(bytes),...extra});
+ eq((await pipe.handle(new Request(ep.url+'/0/1'))).status,405);
+ eq((await pipe.handle(new Request('beatframes://stream/00000000-0000-0000-0000-000000000000/0/1',{method:'POST',body:new Uint8Array(4)}))).status,404);
+ eq((await pipe.handle(req(1,1,[1,2,3,4]))).status,409);
+ eq((await pipe.handle(req(0,4,new Uint8Array(16)))).status,409);
+ eq((await pipe.handle(req(0,1,[1,2,3,4],{headers:{'content-length':'5'}}))).status,400);
+ const a=await pipe.handle(req(0,2,[1,2,3,4,5,6,7,8]));eq(a.status,200);const ack=await a.json();eq(ack.submittedFrames,2);eq(ack.sequence,0);eq(received[0],[1,2,3,4,5,6,7,8]);
+ eq((await pipe.handle(req(0,1,[1,2,3,4]))).status,409);
+ eq((await pipe.handle(req(1,1,[1,2,3]))).status,400);eq((await pipe.handle(req(1,1,[1,2,3,4]))).status,409);eq(sent,2);
+ ep.close();eq((await pipe.handle(req(1,1,[1,2,3,4]))).status,404);
+ const gate=new Promise(r=>release=r),second=pipe.open({...opts,total:2,write:async(bytes,count)=>{await gate;return {submittedFrames:count}}});
+ const request=(seq,count)=>new Request(second.url+'/'+seq+'/'+count,{method:'POST',body:new Uint8Array(count*4)});
+ const p=pipe.handle(request(0,1));await new Promise(r=>setImmediate(r));eq((await pipe.handle(request(0,1))).status,409);release();eq((await p).status,200);
+ eq((await pipe.handle(request(1,2))).status,409);eq((await pipe.handle(request(1,1))).status,200);eq((await pipe.handle(request(2,1))).status,409);second.close();
+ const third=pipe.open({...opts,write:async()=>{throw Error('encoder stopped')}});eq((await pipe.handle(new Request(third.url+'/0/1',{method:'POST',body:new Uint8Array(4)}))).status,400);third.close();
+ console.log(n+' native frame pipe checks passed (Node Request/Response; not Electron protocol)');
+})().catch(e=>{console.error(e);process.exitCode=1});

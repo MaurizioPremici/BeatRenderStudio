@@ -1,5 +1,29 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## STATO CORRENTE — 0.9.8 candidato di validazione, NON CONSEGNATO (30/11/2026)
+
+**Branch candidato:** `experiment/0.9.8-validation`. Ramo di distribuzione precedente `experiment/0.9.1-spectra` resta 0.9.7; main invariato.
+**Base/rollback:** `9c8f7ef3f7bd4103d6e657ed1acd1b0c29a4b96d` (0.9.7, report M1 e richieste), `a1d2bf405ea083cdc998b36be5a518d68df0686e` applicazione 0.9.7.
+**Stato:** NO-GO ZIP/rilascio. Utente chiede un unico aggiornamento e nessuna consegna prima di verificare il margine residuo di ottimizzazione. Non dichiarare optimum assoluto. L'ambiente corrente Linux x86_64 non dispone di Electron né VideoToolbox/M1 fisico.
+
+### Correzioni implementate nel candidato
+- Risolto il conflitto schema workspace: si normalizzano soltanto left/right/preview dalle preferenze locali. Confermato nel sorgente storico 0.8.9/0.9.0/main il campo mediaOpen; il progetto schema 1 può migrare quel solo campo in panels.mediaPanel (vince l'esplicito stato panels), senza alterare dati artistici; campi sconosciuti nel progetto restano rifiutati.
+- Default aperti Soft vignette, Spectrum Analyzer, Timeline. Sempre richiudibili; ripristino esplicito da file progetto.
+- Obsidian unica skin nell'UI; restano Brightness e Accent Color. Le definizioni legacy rimangono nel reader per convalidare vecchi progetti e convertirne esclusivamente il tema, conservando luminosità/accento. Non cambiare schema versione 1.
+- Export: 0.9.7 M1 osservato 97.9914 s per 6615 frame, readback 3.0031 s, transportWait 85.4064 s. 0.9.8 confronta i soli renderer/pixel format ammessi dal gate, su export >=600 frame, attraverso vero FFmpeg MP4 temporaneo con frame sintetici e argomenti FX del progetto, stesso bitrate/risoluzione/FPS/encoder, audio sintetico. Prove a 24/48 frame, due giri alternati, budget tra prove 8–24 s e watchdog nativo 30 s per prova. Confronta IPC normale e nuovo endpoint locale beatframes (token privato, POST con sequenza/contatore/dimensioni, batch limitato, nessun listener di rete). Stream non è zero-copy: ricompone un batch. Se la nuova route non è misurata/affidabile resta la scelta precedente (gate GPU o compatibilità). Cache limitata alla sessione e stessi parametri/campioni per confronti completati; niente rimozione gate. Se il codec cambia fra prova e produzione, la misura non dimostra performance sul codec finale. Non cambiare FPS, timing, bitrate o effetti.
+- Report distingue RTT batch, attesa callback stdin nativa, ricezione endpoint, trasporto effettivo e verifica MP4. ffprobe verifica frame dichiarati/packet fallback, fps, dimensioni, H264/AAC 48k, start e durate A/V entro tolleranza; rename finale solo dopo esito valido. Non equivale a verifica di tutti i pixel o sync percettivo sul Mac.
+
+### Evidenze effettive di questo ciclo
+- V8 con shim assert/DOM: 42 modello progetto, 514 tema, 17 workspace/UI, 81 selezione/sender/orchestrazione trial, 523 export controller/progress preesistenti (renderer/IPC simulati), 36 PBO lifecycle simulato. Sintassi script modificati verificata. Non full npm/Electron suite.
+- Node 22.16.0 / FFmpeg 7.1.5 su Linux x86_64: 20 test endpoint Request/Response; 140 test pipeline, encoder reale CPU libx264 e ffprobe, 8 prove reali MP4 temporanee (1920×1080 30 e 1080×1080 60, RGBA/RGB24, IPC simulata/Request stream), 4 export aggiuntivi, hash RGB interi decodificati e PCM uguali nelle coppie di formato, cancellazione e output precedente preservato. I test su disco sono eseguiti con blob esatti verificati da git hash-object: encode a43759c3d1445094caa43c820f9c08ffdd87fd71; frame-pipe 237f662d9db1417432a39872a5c15b95b246939b; export-probe 7038258b6b822d8816a21d8e0a03591e46e83fa5. Test 5394d6f4d95eac310eebab379671e2c7e485b36c e f8dfa0528fb64f79e07e9b32fb91ebbc22f02d51.
+- Tempi di prova CPU 12 frame (ms), un solo run per combinazione, non benchmark Mac/Electron: 1920x1080 30 RGBA IPC 624.734/stream 659.584; RGB24 IPC 515.288/stream 728.030. 1080x1080 60 RGBA IPC 374.375/stream 405.660; RGB24 IPC 335.626/stream 333.029. Il nuovo stream non è universalmente più rapido, quindi scelta misurata e fallback obbligatori.
+- Non verificati: reale handler protocollo Electron 40 con upload, prestazione Apple VideoToolbox, pieno roundtrip GUI progetto sul M1, tutti gli effetti/frame reali. Nessun nuovo ZIP. Il bug workspace è riprodotto logicamente e testato con preferenze legacy simulate, non ispezionato localStorage utente.
+
+### Gate unico prima della consegna
+Eseguire su Mac ARM64 locale con app chiusa/nessun progetto non salvato, preferibilmente tramite agente locale/Codex: test:project, test:pipeline, test:export-core, test:export-stream, test:encode, test:video e suite applicativa; GUI salva/riapre con preferenze legacy mediaOpen e media reali; portabilità e tema; un export automatico lungo sul workload 6615 frame, raccogliere report con calibration e verifica MP4, valutare vantaggio netto includendo overhead. Verificare file reale, A/V sync e parità campionata visiva. Se il tempo resta assorbito dal percorso verso encoder, separare le copie IPC, conversione swscale e VideoToolbox; investigare GPU→IOSurface/Metal→VideoToolbox solo con prova su hardware e parità colore/orientamento/timing. La nuova route non è una pipeline zero-copy e rimane margine potenziale. Non consegnare sulla base di un contatore o di un benchmark sintetico Linux. Nessun agente in esecuzione asincrona.
+
+---
+
 ## STATO CORRENTE — 0.9.7 Portable Project + Export (30/11/2026)
 
 **Branch:** `experiment/0.9.1-spectra`

@@ -1,3 +1,9 @@
+## Schema-1 compatibility update (0.9.8 candidate)
+
+Retired workspace.mediaOpen is migrated into panels.mediaPanel if that panel field is absent. Only left/right/preview dimensions are captured from local preferences; unknown project fields remain errors. The UI now uses only Obsidian; old theme IDs remain valid input and migrate the skin to Obsidian while preserving saved brightness/accent and all artistic data. Default open panels apply to a new session, not an override of saved panel state. Candidate validation pending on Electron/Mac.
+
+---
+
 # BeatRender portable project format
 
 ## Use

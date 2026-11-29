@@ -1,3 +1,10 @@
+# 0.9.8 — Candidato di validazione (NO-GO consegna)
+
+- Migrazione workspace legacy mediaOpen e salvataggio dimensioni esplicite; schema 1 invariato.
+- Soft vignette, Spectrum Analyzer e Timeline aperti di default; Obsidian unica skin UI, luminosità e accento conservati anche da file legacy.
+- Calibrazione end-to-end MP4 su percorsi ammessi, endpoint binario locale opzionale, fallback IPC, diagnostica trasporto e verifica finale ffprobe.
+- Verifiche Node/FFmpeg CPU e simulazioni passate; collaudo Electron/M1 e margine prestazioni ancora aperti. Nessun ZIP.
+
 # 0.9.7 — Portable Project + Export
 
 - Open, Save, Save As, scorciatoie e recupero dello stato editabile in un unico file .beatrender con media incorporati.

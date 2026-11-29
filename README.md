@@ -1,3 +1,9 @@
+# BeatRender Studio 0.9.8 — validation candidate (not a release)
+
+[Native pipeline validation](docs/EXPORT-098.md), [portable project schema](docs/PROJECT-FORMAT.md). Development branch experiment/0.9.8-validation, not the distribution branch. Save migration and Obsidian-only UI; actual native MP4 calibration with verified files and optional private binary transport. Mac/Electron acceptance and maximum-performance decision are pending. Do not distribute this candidate as final.
+
+---
+
 # BeatRender Studio 0.9.7
 
 Portable editable projects: Open, Save, Save As and a single .beatrender file including original media, timeline, effects and controls. [Project format and compatibility](docs/PROJECT-FORMAT.md). Project schema version is independent of the app release; retain older readers/migrations. Unknown schemas/features fail safely.

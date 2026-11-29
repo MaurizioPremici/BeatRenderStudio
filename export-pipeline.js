@@ -33,10 +33,10 @@ const ExportPipeline=(()=>{
    candidates.push({key,path:all[0].path,transport:all[0].transport,encoder,meanMsPerFrame:mean,rangeMs:[Math.min(...all.map(x=>x.msPerFrame)),Math.max(...all.map(x=>x.msPerFrame))]})}
   const base=candidates.find(x=>x.key==='sync-rgba/ipc');if(!base||candidates.length<2)return null;
   candidates.sort((a,b)=>a.meanMsPerFrame-b.meanMsPerFrame);
-  const fastest=candidates[0];
+  const fastest=candidates.find(x=>x.key!==base.key&&x.meanMsPerFrame<=base.meanMsPerFrame*.97&&x.rangeMs[1]<=base.rangeMs[1]*1.03);
   // Prefer proven speed, not an arbitrary preference for new transports.
   // A small noisy win is not sufficient to change the stable baseline.
-  const chosen=fastest.meanMsPerFrame<=base.meanMsPerFrame*.97&&fastest.rangeMs[1]<=base.rangeMs[1]*1.03?fastest:base;
+  const chosen=fastest??base;
   return {chosen,baseline:base,candidates,projectedSavingMs:Number.isFinite(total)?Math.max(0,(base.meanMsPerFrame-chosen.meanMsPerFrame)*total-probeMs):null}
  }
  function create({api,w,h,fps,mb,total,signature='',canceled=()=>false}){
