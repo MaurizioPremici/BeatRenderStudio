@@ -41,7 +41,7 @@ const DiagnosticUI=(()=>{
  function start(plan=null){
   if(cap)throw Error('Stop previous diagnostics first');if(exporting||timeline.importing||(typeof SpectraUI!=='undefined'&&SpectraUI.running()))throw Error('Stop export/import/Spectra before recording diagnostics');
   startWall=performance.now();lastStateWall=-Infinity;lastPixelWall=-Infinity;probeIndex=0;segment=null;analysis=[];onsets=[];epoch=0;
-  const meta={appVersion:'0.9.7',schema:1,startedAt:new Date().toISOString(),userAgent:navigator.userAgent,source:{duration:getDuration(),sampleRate:decodedAudio?.sampleRate??null,channels:decodedAudio?.numberOfChannels??null,samples:decodedAudio?.length??null,songGeneration,assets:timeline.assets.map(a=>({id:a.id,kind:a.kind,duration:a.duration,width:a.width??null,height:a.height??null}))},fxOrder:FX.map(x=>x[0]),fxLabOrder:FXLabCore.ids,pixelProbe:by('diagPixels').checked,plan};
+  const meta={appVersion:'0.9.8',schema:1,startedAt:new Date().toISOString(),userAgent:navigator.userAgent,source:{duration:getDuration(),sampleRate:decodedAudio?.sampleRate??null,channels:decodedAudio?.numberOfChannels??null,samples:decodedAudio?.length??null,songGeneration,assets:timeline.assets.map(a=>({id:a.id,kind:a.kind,duration:a.duration,width:a.width??null,height:a.height??null}))},fxOrder:FX.map(x=>x[0]),fxLabOrder:FXLabCore.ids,pixelProbe:by('diagPixels').checked,plan};
   cap=new D.Capture(meta,state());cap.register(inventory());collectOnsets();lastReport=null;DJMixer.telemetry(true);
   by('diagToggle').textContent='Diagnostics ON';by('diagToggle').setAttribute('aria-pressed','true');by('diagStop').disabled=false;by('diagSave').disabled=true;status('Capturing local diagnostics…');
  }

@@ -134,7 +134,7 @@ $('preset').value='Elastic Phonk Extreme';reset('Elastic Phonk Extreme');preview
 
 async function nativeExport(){
  let started=false,decoderStarted=false,writer=null,accelerator=null,sourceTransfers=0,renderedFrames=0,progressStarted=false,outcome='failed',detail='',stageName='preparing';
- const timings={modelMs:0,sourceMs:0,drawSubmitMs:0,readbackMs:0,readbackSubmitMs:0,gpuWaitMs:0,transportWaitMs:0,drainMs:0,finalizeMs:0,probeMs:0};
+ const timings={modelMs:0,sourceMs:0,drawSubmitMs:0,readbackMs:0,readbackSubmitMs:0,gpuWaitMs:0,transportWaitMs:0,nativePipeMs:0,transportRoundTripMs:0,transportReceiveMs:0,drainMs:0,finalizeMs:0,probeMs:0};
  const phase=(name,message='')=>{stageName=name;ExportUI.phase(name,message)};
  try{
   const [start,end]=segment($('start').value,$('end').value,audio.duration),[,w,h,b]=format(),fps=Number($('fps').value),mb=$('quality').checked?b*(fps===60?1.5:1):Number($('bitrate').value),codec='mp4';
@@ -152,18 +152,21 @@ async function nativeExport(){
   let probe={path:'sync-rgba',pixelFormat:'rgba',reason:fastExportRejectedReason??'Compatibility path',probeMs:0,measurements:{},parity:{}};
   if(!fastExportRejectedReason&&window.nativeRender.fastExportVersion===1&&typeof window.nativeRender.frames==='function'&&typeof ExportAccelerator!=='undefined'&&timeline.clips.length&&total>=60&&(!renderer.hasLogo||renderer.logoSource)){
    phase('gpu-check','Selecting the fastest verified GPU readback');const indices=[0,Math.floor((total-1)/3),Math.floor((total-1)*2/3),total-1],samples=indices.map(i=>frameModel(start+i/fps).args);
-   accelerator=await ExportAccelerator.prepare({w,h,samples,logo:renderer.logoSource??null,canceled:()=>nativeCancelled});probe=accelerator.report;
+   const pipeline=typeof ExportPipeline!=='undefined'?ExportPipeline.create({api:window.nativeRender,w,h,fps,mb,total,canceled:()=>nativeCancelled}):null;
+   accelerator=await ExportAccelerator.prepare({w,h,samples,logo:renderer.logoSource??null,canceled:()=>nativeCancelled,pipeline});probe=accelerator.report;
   }
   timings.probeMs=probe.probeMs??0;ExportUI.acceleration?.(probe);
   if(nativeCancelled){outcome='canceled';detail='No output file saved';return}
   const pixelFormat=probe.pixelFormat,bytesPerPixel=pixelFormat==='rgb24'?3:4,size=w*h*bytesPerPixel;let result;
-  nativePreparing=true;phase('destination');try{result=await window.nativeRender.start({w,h,fps,mb,codec,start,end,exportId,encoderMode:'auto',transport:'raw',pixelFormat,clean:$('clean').checked,...performanceAudioSettings()},file,nativeSongId);started=!!result;ExportUI.selection(result)}finally{nativePreparing=false}
+  nativePreparing=true;phase('destination');try{result=await window.nativeRender.start({w,h,fps,mb,codec,start,end,exportId,encoderMode:'auto',transport:'raw',pixelFormat,...(probe.frameTransport?{frameTransport:probe.frameTransport}:{}),clean:$('clean').checked,...performanceAudioSettings()},file,nativeSongId);started=!!result;ExportUI.selection(result)}finally{nativePreparing=false}
   if(!started||nativeCancelled){outcome='canceled';detail='No output file saved';return}
   if((result?.pixelFormat??'rgba')!==pixelFormat)throw Error('Native encoder pixel format mismatch');
   const activeRenderer=accelerator?.renderer??renderer,reader=accelerator?.reader??null,pack=accelerator?.pack??null;
   activeRenderer.resetLabHistory();if(!accelerator?.renderer){canvas.width=w;canvas.height=h}
   const gl=activeRenderer.gl,batch=typeof window.nativeRender.frames==='function'?ExportCore.batchLimit(w,h,bytesPerPixel):1;
-  writer=ExportCore.createBatchWriter(size,batch,(bytes,count)=>typeof window.nativeRender.frames==='function'?window.nativeRender.frames(bytes,count):window.nativeRender.frame(bytes));
+  const ipcSend=(bytes,count)=>typeof window.nativeRender.frames==='function'?window.nativeRender.frames(bytes,count):window.nativeRender.frame(bytes);
+  const send=window.nativeRender.pipelineVersion&&typeof ExportPipeline!=='undefined'?ExportPipeline.sender(result,ipcSend,{canceled:()=>nativeCancelled,onBatch:x=>{timings.nativePipeMs+=x.pipeWriteMs;timings.transportRoundTripMs+=x.roundTripMs;timings.transportReceiveMs+=x.receiveMs}}):ipcSend;
+  writer=ExportCore.createBatchWriter(size,batch,send);
   let spanRemaining=0;
   phase('decoding');
   if(timeline.clips.length&&!renderClips.length)activeRenderer.rawImage(1,1,new Uint8Array([0,0,0,255]));

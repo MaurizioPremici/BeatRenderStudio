@@ -27,4 +27,8 @@ const take=P.envelope(state,'0.9.7');take.state.take={version:1,start:1,end:9,ke
 assert.deepStrictEqual(P.validate(take,deps),take);n++;
 const invalid=copy(take);invalid.state.take.keys[0].state.ring.tint[0]=10;reject(invalid,'invalid recorded parameters');
 assert.throws(()=>validatePreset({version:1,name:'strict',controls:{zoom:1.123}},base,COLORS,FX));n++;
+const legacy=P.envelope(state,'0.9.7');legacy.state.workspace.mediaOpen=true;delete legacy.state.panels.mediaPanel;
+const migrated=P.validate(legacy,deps);check(migrated.state.panels.mediaPanel===true,'legacy panel migrated');check(!Object.hasOwn(migrated.state.workspace,'mediaOpen'),'retired preference removed');check(legacy.state.workspace.mediaOpen===true,'source file unchanged');assert.deepStrictEqual(migrated.state.timeline,state.timeline);n++;
+legacy.state.panels.mediaPanel=false;check(P.validate(legacy,deps).state.panels.mediaPanel===false,'explicit panel state wins');
+const future=copy(legacy);future.state.workspace.futureFeature=true;reject(future,'unknown workspace field');legacy.state.workspace.mediaOpen='false';reject(legacy,'malformed legacy field');
 console.log(n+' portable project model assertions passed');
