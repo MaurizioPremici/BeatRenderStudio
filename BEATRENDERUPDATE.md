@@ -18,6 +18,11 @@ Verifiche di questo ciclo: 35 asserzioni modello progetto in V8 con sorgenti rea
 
 Prossimo gate unico: Mac, progetto rappresentativo con musica/foto/video, regioni FX/cue/Director/DJ/take, Save e Save As, chiusura/riapertura verificando timeline/stato, copia del progetto in altra directory senza dipendenza dai sorgenti; export stesso progetto e impostazioni benchmark precedenti, Copy performance report e controllo file/audio/sync. Non aggirare i gate di qualità. Prima di ogni sviluppo successivo rileggere questo checkpoint; non richiedere collaudi intermedi superflui.
 
+## Colloquio utente — raccolta correzioni 0.9.7 (30/11/2026)
+
+- **Blocker Save/Open da correggere:** l'utente segnala "unsupported workspace field" (messaggio riportato con refuso). Verificato il sorgente: le versioni storiche (main, 0.8.9, 0.9.0) persistono `mediaOpen` nel localStorage `BeatRender.workspace.v1`. Nella 0.9.7 WorkspaceProject.snapshot() esporta l'intero oggetto stored, ma project-core.js ammette solamente left/right/preview in workspace. Il campo storico è quindi un candidato concreto che riproduce logicamente il rifiuto; il localStorage del Mac dell'utente non è stato ispezionato. Correzione prevista: proiettare esplicitamente le tre dimensioni, migrare preferenze storiche e conservare lo stato mediaPanel nella sezione panels; distinguere preferenze locali dallo schema progetto. Non allentare la validazione della timeline, né cancellare indiscriminatamente localStorage. Aggiungere regressione su workspace legacy, campo mediaOpen, preferenze malformate e roundtrip. Nessuna correzione applicativa o test nuovo eseguito in questo passaggio.
+- L'utente chiede di aspettare prima di consegnare un altro ZIP perché ha altre correzioni da comunicare. Fase raccolta: accumulare i difetti e le richieste, non generare pacchetti intermedi; consegnare un solo aggiornamento quando il batch è completo. Conservare schema .beatrender indipendente da appVersion e rollback. Non chiudere/ravviare l'app con lavoro non salvato senza avvertimento.
+
 ---
 
 ## STATO CORRENTE — 0.9.6 Single automatic MP4 Export (29/11/2026)
