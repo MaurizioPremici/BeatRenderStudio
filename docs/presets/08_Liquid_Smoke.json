@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "name": "Liquid Smoke",
+  "controls": {
+    "audioDriver": "hybrid",
+    "sensitivity": 400,
+    "beatMode": "transient",
+    "prismAttack": 14,
+    "prismHold": 25,
+    "prismDecay": 190,
+    "beatOffset": 0,
+    "showVisualizer": false,
+    "softVignette": 12,
+    "zoom": 1.04,
+    "panX": 0,
+    "panY": 0
+  },
+  "colors": {
+    "saturation": 67,
+    "contrast": 94,
+    "brightness": 92,
+    "red": 85,
+    "green": 105,
+    "blue": 118,
+    "gamma": 115,
+    "temperature": -20,
+    "hue": 0
+  },
+  "curves": {
+    "rgb": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "red": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "green": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "blue": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "effects": {
+    "bloom": {
+      "on": true,
+      "value": 36,
+      "mode": "both",
+      "band": "mid"
+    },
+    "burn": {
+      "on": true,
+      "value": 24,
+      "mode": "both",
+      "band": "bass"
+    },
+    "noise": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "jitter": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "line": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "curve": {
+      "on": true,
+      "value": 18,
+      "mode": "both",
+      "band": "sub"
+    },
+    "ambient": {
+      "on": true,
+      "value": 9,
+      "mode": "constant",
+      "band": "mid"
+    },
+    "flicker": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "sync": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "rgb": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "frame": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "zoom": {
+      "on": true,
+      "value": 18,
+      "mode": "react",
+      "band": "beat"
+    },
+    "shake": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "scan": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "flash": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "spectrum": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "particles": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "vignette": {
+      "on": true,
+      "value": 24,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "blocks": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "pixel": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "film": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "pulse": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "wave": {
+      "on": true,
+      "value": 62,
+      "mode": "both",
+      "band": "sub"
+    },
+    "kaleido": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "letterbox": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "ring": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "ringPulse": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "ringSparks": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "punch": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "radialBlur": {
+      "on": true,
+      "value": 28,
+      "mode": "both",
+      "band": "bass"
+    },
+    "glowBurst": {
+      "on": true,
+      "value": 16,
+      "mode": "react",
+      "band": "beat"
+    },
+    "vignettePulse": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "sparkle": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "rotation": {
+      "on": false,
+      "value": 0,
+      "mode": "constant",
+      "band": "bass"
+    },
+    "smear": {
+      "on": true,
+      "value": 38,
+      "mode": "both",
+      "band": "bass"
+    },
+    "lightLeaks": {
+      "on": true,
+      "value": 24,
+      "mode": "both",
+      "band": "mid"
+    }
+  }
+}
