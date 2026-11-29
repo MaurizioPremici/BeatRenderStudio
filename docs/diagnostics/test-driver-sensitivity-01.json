@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "type": "beatrender-diagnostic",
+  "name": "BR089 Driver Sensitivity Test 01",
+  "steps": [
+    {
+      "op": "click",
+      "id": "reset"
+    },
+    {
+      "op": "set",
+      "path": "dj.enabled",
+      "value": false
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "Diagnostic Glitch and Ring",
+        "controls": {
+          "audioDriver": "hybrid",
+          "sensitivity": 0,
+          "beatMode": "transient",
+          "kickAttack": 5,
+          "kickDecay": 85,
+          "prismAttack": 5,
+          "prismHold": 18,
+          "prismDecay": 85,
+          "beatOffset": 0,
+          "showVisualizer": true,
+          "ringMode": "elastic",
+          "softVignette": 0,
+          "bassBoost": 0,
+          "kickBoost": 0,
+          "masterVolume": 100
+        },
+        "effects": {
+          "blocks": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "ring": {
+            "on": true,
+            "value": 90,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "ringPulse": {
+            "on": true,
+            "value": 100,
+            "mode": "react",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "Hybrid 0"
+    },
+    {
+      "op": "set",
+      "path": "controls.sensitivity",
+      "value": 100
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "Hybrid 100"
+    },
+    {
+      "op": "set",
+      "path": "controls.sensitivity",
+      "value": 600
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "Hybrid 600"
+    },
+    {
+      "op": "set",
+      "path": "controls.sensitivity",
+      "value": 1200
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "Hybrid 1200"
+    },
+    {
+      "op": "set",
+      "path": "controls.sensitivity",
+      "value": 600
+    },
+    {
+      "op": "set",
+      "path": "controls.audioDriver",
+      "value": "classic"
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "Classic 600"
+    },
+    {
+      "op": "set",
+      "path": "controls.audioDriver",
+      "value": "prism"
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "PRISM 600"
+    },
+    {
+      "op": "set",
+      "path": "effects.blocks.mode",
+      "value": "constant"
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 3,
+      "label": "Glitch constant 80 control"
+    }
+  ]
+}
