@@ -17,7 +17,7 @@
     "mcp": "node mcp/server.cjs",
     "test:director": "node tests/director.test.cjs && node tests/director-mcp.test.cjs",
     "test:update089": "node tests/update089.test.cjs && node tests/dj.test.cjs",
-    "test:adaptive": "node tests/adaptive-fx.test.cjs"
+    "test:adaptive": "node tests/adaptive-fx.test.cjs && node tests/adaptive-fx-integration.test.cjs"
   },
   "devDependencies": {
     "electron": "^40.0.0"

@@ -2,7 +2,7 @@
 // Diagnostics are local and opt-in. JSON plans contain validated data, never code.
 const DiagnosticUI=(()=>{
  const D=DiagnosticCore,by=id=>document.getElementById(id),copy=x=>JSON.parse(JSON.stringify(x));
- const safeUI=new Set(['preset','performanceEffect','performanceDuration','performanceIntensity','cueSnap','cueTolerance','cueTime','cueColor','cueName','audioVolume','timelineZoom','transitionDuration','fadeIn','fadeOut','fadeInType','fadeOutType','trimIn','trimOut','clipSpeed','dropPreset','dropDuration','dropIntensity','dropProfile',...DropCore.channels.map(x=>'drop-'+x[0])]);
+ const safeUI=new Set(['preset','adaptiveEnabled','adaptiveMode','adaptiveIntensity','adaptiveHold','adaptiveTransition','performanceEffect','performanceDuration','performanceIntensity','cueSnap','cueTolerance','cueTime','cueColor','cueName','audioVolume','timelineZoom','transitionDuration','fadeIn','fadeOut','fadeInType','fadeOutType','trimIn','trimOut','clipSpeed','dropPreset','dropDuration','dropIntensity','dropProfile',...DropCore.channels.map(x=>'drop-'+x[0])]);
  const safeClicks=new Set(['cueAdd','cueApply','cueDelete','cueUndo','cueRedo','cuePrev','cueNext','cueFold','performancePad','markIn','markOut','clearLoop','loopSelection','prevFrame','nextFrame','jumpIn','jumpOut','muteAudio','reset','undoTimeline','redoTimeline','splitClip','applyTrim','applyFade','razorFX','dropInsert','dropReadSelected','dropUpdate','djResetAll','djBeatPrev','djBeatNext','djSync','djTap']);
  let cap=null,lastReport=null,armed=null,runner=null,canceled=false,startWall=0,lastStateWall=-Infinity,lastPixelWall=-Infinity,probeIndex=0,segment=null,generation=0,deadline=0,analysis=[],onsets=[],epoch=0;
  const status=t=>{by('diagStatus').textContent=t};

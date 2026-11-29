@@ -20,11 +20,12 @@ const AdaptiveFX=(()=>{
   function settings(raw,duration=null,partial=false){
    obj(raw,fxKeys,'effects');const out={};
    for(const [k,s] of Object.entries(raw)){
-    obj(s,['on','value','mode','band',...(duration!==null?['keyframes']:[])],k);const e={};
+    obj(s,['on','value','mode','band',...(duration!==null?['keyframes','interpolation']:[])],k);const e={};
     if(!partial||own(s,'on'))e.on=bool(own(s,'on')?s.on:true,k+'.on');
     if(!partial||own(s,'value'))e.value=number(own(s,'value')?s.value:100,0,100,k+'.value');
     if(!partial||own(s,'mode'))e.mode=choice(own(s,'mode')?s.mode:'react',modes,k+'.mode');
     if(!partial||own(s,'band'))e.band=choice(own(s,'band')?s.band:'beat',bands,k+'.band');
+    if(own(s,'interpolation'))e.interpolation=choice(s.interpolation,['linear','smooth','step'],k+'.interpolation');
     if(own(s,'keyframes')){
      if(!Array.isArray(s.keyframes)||!s.keyframes.length||s.keyframes.length>limits.keysPerEffect)fail(k+' keyframe count');
      let last=-1;keyCount+=s.keyframes.length;if(keyCount>limits.totalKeys)fail('total keyframe limit');
@@ -103,7 +104,7 @@ const AdaptiveFX=(()=>{
  function valueAt(s,t){
   const keys=s.keyframes;if(!keys?.length)return s.value;
   const i=before(keys,t,0);if(i<0)return keys[0][1];if(i===keys.length-1)return keys[i][1];
-  const [a,x]=keys[i],[b,y]=keys[i+1];return mix(x,y,clamp((t-a)/(b-a)));
+  const [a,x]=keys[i],[b,y]=keys[i+1],w=clamp((t-a)/(b-a));return s.interpolation==='step'?x:mix(x,y,s.interpolation==='smooth'?smooth(w):w);
  }
  function level(s,e,t){if(!s?.on)return 0;const g=clamp(Number(e[s.band])||0),v=valueAt(s,t)/100;return v*(s.mode==='constant'?1:s.mode==='react'?g:.35+.65*g)}
  function materialize(scene,fx,colors,energy,base,local=0,overlay=false){
@@ -147,7 +148,7 @@ const AdaptiveFX=(()=>{
    quiet:{label:'Atmosphere',effects:{vignette:E(24,'constant'),ambient:E(6,'constant'),lightLeaks:E(8,'both','mid')},colors:{saturation:85,contrast:98}}
   },cues:[],accent:{glowBurst:E(10,'react','beat')}};
  }
- function schema(){return {version:1,modes:['manual','adaptive','hybrid'],classes,limits,scene:{label:'string',effects:{'<fx-id>':{on:true,value:50,mode:'react',band:'beat'}},colors:{contrast:110}},cue:{label:'string',start:10,end:20,scene:'optional scene ID',composition:'replace or overlay',fadeIn:.25,fadeOut:.25,effects:{wave:{value:60,mode:'both',band:'sub',keyframes:[[0,10],[5,80],[10,20]]}},colors:{temperature:-15}},auto:starter().auto,note:'Times in seconds. Cues override automatic scenes in hybrid mode. Effects omitted by replace are off; overlay preserves unspecified levels. Manual keyframes use seconds relative to cue start.'}}
+ function schema(){return {version:1,modes:['manual','adaptive','hybrid'],classes,limits,scene:{label:'string',effects:{'<fx-id>':{on:true,value:50,mode:'react',band:'beat'}},colors:{contrast:110}},cue:{label:'string',start:10,end:20,scene:'optional scene ID',composition:'replace or overlay',fadeIn:.25,fadeOut:.25,effects:{wave:{value:60,mode:'both',band:'sub',interpolation:'smooth',keyframes:[[0,10],[5,80],[10,20]]}},colors:{temperature:-15}},auto:starter().auto,note:'Times in seconds. Cues override automatic scenes in hybrid mode. Effects omitted by replace are off; overlay preserves unspecified levels. Manual keyframes use seconds relative to cue start. Interpolation linear (default), smooth or step.'}}
  return {validate,compile,evaluate,starter,schema,classify,valueAt,limits};
 })();
 if(typeof module!=='undefined')module.exports=AdaptiveFX;

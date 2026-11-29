@@ -1,0 +1,1206 @@
+{
+  "version": 1,
+  "type": "beatrender-diagnostic",
+  "name": "BR090 Adaptive Director 04",
+  "steps": [
+    {
+      "op": "set",
+      "path": "dj.enabled",
+      "value": false
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "Manual matrix",
+        "controls": {
+          "audioDriver": "hybrid",
+          "sensitivity": 400,
+          "beatMode": "transient",
+          "showVisualizer": false,
+          "softVignette": 0,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "colors": {
+          "saturation": 100,
+          "contrast": 100,
+          "brightness": 100,
+          "red": 100,
+          "green": 100,
+          "blue": 100,
+          "gamma": 100,
+          "temperature": 0,
+          "hue": 0
+        },
+        "effects": {
+          "bloom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "burn": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "noise": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "jitter": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "line": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "curve": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ambient": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "flicker": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "sync": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "rgb": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "frame": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "zoom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "shake": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "scan": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "flash": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "spectrum": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "particles": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "vignette": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "blocks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "pixel": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "film": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "pulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "wave": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "kaleido": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "letterbox": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ring": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ringPulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ringSparks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "punch": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "radialBlur": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "glowBurst": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "vignettePulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "sparkle": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "rotation": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "smear": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "lightLeaks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          }
+        },
+        "director": {
+          "version": 1,
+          "mode": "manual",
+          "intensity": 100,
+          "enabled": true,
+          "cues": [
+            {
+              "start": 0,
+              "end": 2,
+              "label": "A / 10 FX",
+              "fadeIn": 0,
+              "fadeOut": 0,
+              "effects": {
+                "bloom": {
+                  "on": true,
+                  "value": 10,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "burn": {
+                  "on": true,
+                  "value": 18,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "noise": {
+                  "on": true,
+                  "value": 26,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "jitter": {
+                  "on": true,
+                  "value": 34,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "line": {
+                  "on": true,
+                  "value": 42,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "curve": {
+                  "on": true,
+                  "value": 50,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "ambient": {
+                  "on": true,
+                  "value": 58,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "rgb": {
+                  "on": true,
+                  "value": 66,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "zoom": {
+                  "on": true,
+                  "value": 74,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "wave": {
+                  "on": true,
+                  "value": 82,
+                  "mode": "constant",
+                  "band": "beat"
+                }
+              }
+            },
+            {
+              "start": 2,
+              "end": 4,
+              "label": "B / animation",
+              "fadeIn": 0.2,
+              "fadeOut": 0.2,
+              "effects": {
+                "wave": {
+                  "on": true,
+                  "value": 80,
+                  "mode": "constant",
+                  "band": "sub",
+                  "keyframes": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      80
+                    ],
+                    [
+                      2,
+                      0
+                    ]
+                  ],
+                  "interpolation": "linear"
+                },
+                "punch": {
+                  "on": true,
+                  "value": 45,
+                  "mode": "react",
+                  "band": "beat"
+                },
+                "sparkle": {
+                  "on": true,
+                  "value": 34,
+                  "mode": "both",
+                  "band": "high"
+                }
+              },
+              "colors": {
+                "contrast": 130,
+                "temperature": 20
+              }
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "label": "C / empty",
+              "composition": "replace",
+              "effects": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "Manual full pass 1"
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "Manual full pass 2"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "Auto matrix",
+        "director": {
+          "version": 1,
+          "enabled": true,
+          "mode": "adaptive",
+          "intensity": 100,
+          "auto": {
+            "window": 0.7,
+            "minHold": 1.8,
+            "confirm": 0.35,
+            "margin": 0.12,
+            "quiet": 0.12,
+            "transition": 0.35,
+            "mapping": {
+              "bass": "bass",
+              "mid": "mid",
+              "high": "high",
+              "balanced": "balanced",
+              "quiet": "quiet"
+            }
+          },
+          "scenes": {
+            "bass": {
+              "label": "Liquid pressure",
+              "effects": {
+                "wave": {
+                  "on": true,
+                  "value": 65,
+                  "mode": "both",
+                  "band": "sub"
+                },
+                "punch": {
+                  "on": true,
+                  "value": 58,
+                  "mode": "react",
+                  "band": "beat"
+                },
+                "radialBlur": {
+                  "on": true,
+                  "value": 25,
+                  "mode": "react",
+                  "band": "beat"
+                },
+                "vignette": {
+                  "on": true,
+                  "value": 30,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "bloom": {
+                  "on": true,
+                  "value": 20,
+                  "mode": "both",
+                  "band": "bass"
+                }
+              },
+              "colors": {
+                "contrast": 115,
+                "temperature": -12,
+                "blue": 112
+              }
+            },
+            "mid": {
+              "label": "Soft motion",
+              "effects": {
+                "burn": {
+                  "on": true,
+                  "value": 24,
+                  "mode": "both",
+                  "band": "mid"
+                },
+                "smear": {
+                  "on": true,
+                  "value": 36,
+                  "mode": "both",
+                  "band": "mid"
+                },
+                "wave": {
+                  "on": true,
+                  "value": 32,
+                  "mode": "both",
+                  "band": "mid"
+                },
+                "lightLeaks": {
+                  "on": true,
+                  "value": 28,
+                  "mode": "both",
+                  "band": "mid"
+                },
+                "vignette": {
+                  "on": true,
+                  "value": 20,
+                  "mode": "constant",
+                  "band": "beat"
+                }
+              },
+              "colors": {
+                "contrast": 98,
+                "temperature": 12,
+                "red": 109
+              }
+            },
+            "high": {
+              "label": "Crystal",
+              "effects": {
+                "rgb": {
+                  "on": true,
+                  "value": 28,
+                  "mode": "react",
+                  "band": "high"
+                },
+                "particles": {
+                  "on": true,
+                  "value": 58,
+                  "mode": "both",
+                  "band": "high"
+                },
+                "sparkle": {
+                  "on": true,
+                  "value": 48,
+                  "mode": "both",
+                  "band": "high"
+                },
+                "bloom": {
+                  "on": true,
+                  "value": 35,
+                  "mode": "both",
+                  "band": "high"
+                },
+                "glowBurst": {
+                  "on": true,
+                  "value": 18,
+                  "mode": "react",
+                  "band": "beat"
+                }
+              },
+              "colors": {
+                "saturation": 115,
+                "blue": 115
+              }
+            },
+            "balanced": {
+              "label": "Flow",
+              "effects": {
+                "wave": {
+                  "on": true,
+                  "value": 20,
+                  "mode": "both",
+                  "band": "sub"
+                },
+                "zoom": {
+                  "on": true,
+                  "value": 20,
+                  "mode": "react",
+                  "band": "beat"
+                },
+                "bloom": {
+                  "on": true,
+                  "value": 18,
+                  "mode": "both",
+                  "band": "mid"
+                },
+                "vignette": {
+                  "on": true,
+                  "value": 20,
+                  "mode": "constant",
+                  "band": "beat"
+                }
+              }
+            },
+            "quiet": {
+              "label": "Atmosphere",
+              "effects": {
+                "vignette": {
+                  "on": true,
+                  "value": 24,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "ambient": {
+                  "on": true,
+                  "value": 6,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "lightLeaks": {
+                  "on": true,
+                  "value": 8,
+                  "mode": "both",
+                  "band": "mid"
+                }
+              },
+              "colors": {
+                "saturation": 85,
+                "contrast": 98
+              }
+            }
+          },
+          "cues": [],
+          "accent": {
+            "glowBurst": {
+              "on": true,
+              "value": 10,
+              "mode": "react",
+              "band": "beat"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "Auto pass 1"
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "Auto pass 2"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "Hybrid matrix",
+        "director": {
+          "version": 1,
+          "enabled": true,
+          "mode": "hybrid",
+          "intensity": 100,
+          "auto": {
+            "window": 0.7,
+            "minHold": 1.8,
+            "confirm": 0.35,
+            "margin": 0.12,
+            "quiet": 0.12,
+            "transition": 0.35,
+            "mapping": {
+              "bass": "bass",
+              "mid": "mid",
+              "high": "high",
+              "balanced": "balanced",
+              "quiet": "quiet"
+            }
+          },
+          "scenes": {
+            "bass": {
+              "label": "Liquid pressure",
+              "effects": {
+                "wave": {
+                  "on": true,
+                  "value": 65,
+                  "mode": "both",
+                  "band": "sub"
+                },
+                "punch": {
+                  "on": true,
+                  "value": 58,
+                  "mode": "react",
+                  "band": "beat"
+                },
+                "radialBlur": {
+                  "on": true,
+                  "value": 25,
+                  "mode": "react",
+                  "band": "beat"
+                },
+                "vignette": {
+                  "on": true,
+                  "value": 30,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "bloom": {
+                  "on": true,
+                  "value": 20,
+                  "mode": "both",
+                  "band": "bass"
+                }
+              },
+              "colors": {
+                "contrast": 115,
+                "temperature": -12,
+                "blue": 112
+              }
+            },
+            "mid": {
+              "label": "Soft motion",
+              "effects": {
+                "burn": {
+                  "on": true,
+                  "value": 24,
+                  "mode": "both",
+                  "band": "mid"
+                },
+                "smear": {
+                  "on": true,
+                  "value": 36,
+                  "mode": "both",
+                  "band": "mid"
+                },
+                "wave": {
+                  "on": true,
+                  "value": 32,
+                  "mode": "both",
+                  "band": "mid"
+                },
+                "lightLeaks": {
+                  "on": true,
+                  "value": 28,
+                  "mode": "both",
+                  "band": "mid"
+                },
+                "vignette": {
+                  "on": true,
+                  "value": 20,
+                  "mode": "constant",
+                  "band": "beat"
+                }
+              },
+              "colors": {
+                "contrast": 98,
+                "temperature": 12,
+                "red": 109
+              }
+            },
+            "high": {
+              "label": "Crystal",
+              "effects": {
+                "rgb": {
+                  "on": true,
+                  "value": 28,
+                  "mode": "react",
+                  "band": "high"
+                },
+                "particles": {
+                  "on": true,
+                  "value": 58,
+                  "mode": "both",
+                  "band": "high"
+                },
+                "sparkle": {
+                  "on": true,
+                  "value": 48,
+                  "mode": "both",
+                  "band": "high"
+                },
+                "bloom": {
+                  "on": true,
+                  "value": 35,
+                  "mode": "both",
+                  "band": "high"
+                },
+                "glowBurst": {
+                  "on": true,
+                  "value": 18,
+                  "mode": "react",
+                  "band": "beat"
+                }
+              },
+              "colors": {
+                "saturation": 115,
+                "blue": 115
+              }
+            },
+            "balanced": {
+              "label": "Flow",
+              "effects": {
+                "wave": {
+                  "on": true,
+                  "value": 20,
+                  "mode": "both",
+                  "band": "sub"
+                },
+                "zoom": {
+                  "on": true,
+                  "value": 20,
+                  "mode": "react",
+                  "band": "beat"
+                },
+                "bloom": {
+                  "on": true,
+                  "value": 18,
+                  "mode": "both",
+                  "band": "mid"
+                },
+                "vignette": {
+                  "on": true,
+                  "value": 20,
+                  "mode": "constant",
+                  "band": "beat"
+                }
+              }
+            },
+            "quiet": {
+              "label": "Atmosphere",
+              "effects": {
+                "vignette": {
+                  "on": true,
+                  "value": 24,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "ambient": {
+                  "on": true,
+                  "value": 6,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "lightLeaks": {
+                  "on": true,
+                  "value": 8,
+                  "mode": "both",
+                  "band": "mid"
+                }
+              },
+              "colors": {
+                "saturation": 85,
+                "contrast": 98
+              }
+            }
+          },
+          "cues": [
+            {
+              "start": 0,
+              "end": 2,
+              "label": "A / 10 FX",
+              "fadeIn": 0,
+              "fadeOut": 0,
+              "effects": {
+                "bloom": {
+                  "on": true,
+                  "value": 10,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "burn": {
+                  "on": true,
+                  "value": 18,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "noise": {
+                  "on": true,
+                  "value": 26,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "jitter": {
+                  "on": true,
+                  "value": 34,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "line": {
+                  "on": true,
+                  "value": 42,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "curve": {
+                  "on": true,
+                  "value": 50,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "ambient": {
+                  "on": true,
+                  "value": 58,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "rgb": {
+                  "on": true,
+                  "value": 66,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "zoom": {
+                  "on": true,
+                  "value": 74,
+                  "mode": "constant",
+                  "band": "beat"
+                },
+                "wave": {
+                  "on": true,
+                  "value": 82,
+                  "mode": "constant",
+                  "band": "beat"
+                }
+              }
+            },
+            {
+              "start": 2,
+              "end": 4,
+              "label": "B / animation",
+              "fadeIn": 0.2,
+              "fadeOut": 0.2,
+              "effects": {
+                "wave": {
+                  "on": true,
+                  "value": 80,
+                  "mode": "constant",
+                  "band": "sub",
+                  "keyframes": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      80
+                    ],
+                    [
+                      2,
+                      0
+                    ]
+                  ],
+                  "interpolation": "linear"
+                },
+                "punch": {
+                  "on": true,
+                  "value": 45,
+                  "mode": "react",
+                  "band": "beat"
+                },
+                "sparkle": {
+                  "on": true,
+                  "value": 34,
+                  "mode": "both",
+                  "band": "high"
+                }
+              },
+              "colors": {
+                "contrast": 130,
+                "temperature": 20
+              }
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "label": "C / empty",
+              "composition": "replace",
+              "effects": {}
+            }
+          ],
+          "accent": {
+            "glowBurst": {
+              "on": true,
+              "value": 10,
+              "mode": "react",
+              "band": "beat"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "Hybrid pass 1"
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 8,
+      "label": "Hybrid pass 2"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "Legacy control",
+        "effects": {
+          "bloom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "burn": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "noise": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "jitter": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "line": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "curve": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ambient": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "flicker": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "sync": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "rgb": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "frame": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "zoom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "shake": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "scan": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "flash": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "spectrum": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "particles": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "vignette": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "blocks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "pixel": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "film": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "pulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "wave": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "kaleido": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "letterbox": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ring": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ringPulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ringSparks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "punch": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "radialBlur": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "glowBurst": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "vignettePulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "sparkle": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "rotation": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "smear": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "lightLeaks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 0,
+      "end": 2,
+      "label": "Legacy director absent"
+    }
+  ]
+}

@@ -17,7 +17,7 @@ const AdaptiveUI=(()=>{
   for(const id of ['adaptiveHold','adaptiveTransition'])by(id).disabled=busy||!config?.auto||config.mode==='manual';
   by('adaptiveStarter').disabled=busy;by('adaptiveEdit').disabled=busy||!config;
   by('adaptiveIntensityValue').textContent=String(config?.intensity??100)+'%';
-  by('adaptiveConfigInfo').textContent=config?Object.keys(config.scenes).length+' scenes · '+config.cues.length+' timed cues':'Load a starter or paste a director preset';
+  by('adaptiveConfigInfo').textContent=config?Object.keys(config.scenes).length+' scenes · '+config.cues.length+' timed cues'+rangeWarning():'Load a starter or paste a director preset';
   if(!isEnabled()){lastStatus='';by('adaptiveStatus').textContent=config?'OFF · static preset':'OFF · no director preset'}
  }
  function set(next){assertAvailable(next);config=next;lastStatus='';refresh()}
@@ -40,7 +40,7 @@ const AdaptiveUI=(()=>{
   try{
    if(exporting||timeline.importing||performanceIsRecording()||performanceReplay())throw Error('Stop REC/replay/import/export first');
    const raw=snapshot()||AdaptiveFX.starter();mutator(raw);
-   const next=AdaptiveFX.validate(raw,FX,COLORS);set(next);enabled();readJSON();
+   const next=AdaptiveFX.validate(raw,FX,COLORS);set(next);$('preset').value='Custom';enabled();readJSON();
    presetMessage('Adaptive FX settings applied'+rangeWarning());
   }catch(e){refresh();presetMessage(e.message);say(e.message)}
  }
