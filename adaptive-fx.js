@@ -1,5 +1,6 @@
 'use strict';
 // Adaptive FX Director: bounded data, deterministic source time, no playback history.
+const adaptiveSpectrum=typeof module!=='undefined'?require('./spectrum-overlay'):SpectrumOverlayCore;
 const adaptiveLab=typeof module!=='undefined'?require('./fx-lab'):FXLabCore;
 const AdaptiveFX=(()=>{
  const classes=['bass','mid','high','balanced','quiet'], modes=['constant','react','both'],bands=['sub','bass','mid','high','beat'];
@@ -47,8 +48,8 @@ const AdaptiveFX=(()=>{
   const scenes={};
   for(const [id,s] of Object.entries(source)){
    if(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/.test(id)||['constructor','prototype','__proto__'].includes(id))fail('invalid scene ID');
-   obj(s,['label','effects','colors','fxLab'],'scene '+id);
-   scenes[id]={label:name(s.label??id,'scene label'),effects:settings(s.effects??{}),colors:grade(s.colors??{}),...(own(s,'fxLab')?{fxLab:labBlock(s.fxLab)}:{})};
+   obj(s,['label','effects','colors','fxLab','spectrumOverlay'],'scene '+id);
+   scenes[id]={label:name(s.label??id,'scene label'),effects:settings(s.effects??{}),colors:grade(s.colors??{}),...(own(s,'fxLab')?{fxLab:labBlock(s.fxLab)}:{}),...(own(s,'spectrumOverlay')?{spectrumOverlay:adaptiveSpectrum.validate(s.spectrumOverlay,{global:false,partial:true})}:{})};
   }
   const ref=(x,label)=>{if(typeof x!=='string'||!own(scenes,x))fail('unknown scene '+label);return x};
   let auto=null;
@@ -60,12 +61,12 @@ const AdaptiveFX=(()=>{
   if(mode!=='manual'&&!auto)fail('adaptive/hybrid needs auto mapping');
   const cues=input.cues??[];if(!Array.isArray(cues)||cues.length>limits.cues)fail('cue count');
   const normalized=cues.map((s,i)=>{
-   obj(s,['label','start','end','scene','effects','colors','fxLab','fadeIn','fadeOut','composition'],'cue '+i);
+   obj(s,['label','start','end','scene','effects','colors','fxLab','spectrumOverlay','fadeIn','fadeOut','composition'],'cue '+i);
    const start=number(s.start,0,limits.seconds,'cue start'),end=number(s.end,0,limits.seconds,'cue end'),d=end-start;
    if(d<.02)fail('cue must last at least 0.02 seconds');
    const fadeIn=number(s.fadeIn??0,0,d,'fadeIn'),fadeOut=number(s.fadeOut??0,0,d,'fadeOut');
    if(fadeIn+fadeOut>d+1e-8)fail('cue fades exceed duration');
-   return {label:name(s.label??'Cue '+(i+1),'cue label'),start,end,scene:s.scene==null?null:ref(s.scene,'cue'),composition:choice(s.composition??'replace',['replace','overlay'],'composition'),fadeIn,fadeOut,effects:settings(s.effects??{},d,true),colors:grade(s.colors??{}),...(own(s,'fxLab')?{fxLab:labBlock(s.fxLab,d,true)}:{})};
+   return {label:name(s.label??'Cue '+(i+1),'cue label'),start,end,scene:s.scene==null?null:ref(s.scene,'cue'),composition:choice(s.composition??'replace',['replace','overlay'],'composition'),fadeIn,fadeOut,effects:settings(s.effects??{},d,true),colors:grade(s.colors??{}),...(own(s,'fxLab')?{fxLab:labBlock(s.fxLab,d,true)}:{}),...(own(s,'spectrumOverlay')?{spectrumOverlay:adaptiveSpectrum.validate(s.spectrumOverlay,{global:false,partial:true})}:{})};
   }).sort((a,b)=>a.start-b.start);
   for(let i=1;i<normalized.length;i++)if(normalized[i].start<normalized[i-1].end)fail('overlapping cues; use one cue with independent FX keyframes');
   let overrides=null;if(input.overrides!=null){
@@ -116,9 +117,9 @@ const AdaptiveFX=(()=>{
  function level(s,e,t){if(!s?.on)return 0;const g=clamp(Number(e[s.band])||0),v=valueAt(s,t)/100;return v*(s.mode==='constant'?1:s.mode==='react'?g:.35+.65*g)}
  function materialize(scene,fx,colors,energy,base,local=0,overlay=false){
   return {effects:fx.map(([k],i)=>own(scene.effects,k)?level(scene.effects[k],energy,local):overlay?base.effects[i]:0),
-   colors:colors.map(([k],i)=>own(scene.colors,k)?scene.colors[k]/(k==='hue'?1:100):base.colors[i]),...(own(scene,'fxLab')||own(base,'lab')?{lab:own(scene,'fxLab')?adaptiveLab.resolve(scene.fxLab,energy,local,base.lab??{},overlay):base.lab??{}}:{})};
+   colors:colors.map(([k],i)=>own(scene.colors,k)?scene.colors[k]/(k==='hue'?1:100):base.colors[i]),...(own(scene,'fxLab')||own(base,'lab')?{lab:own(scene,'fxLab')?adaptiveLab.resolve(scene.fxLab,energy,local,base.lab??{},overlay):base.lab??{}}:{}),...(own(scene,'spectrumOverlay')||own(base,'spectrumLayers')?{spectrumLayers:own(scene,'spectrumOverlay')?adaptiveSpectrum.scene(scene.spectrumOverlay):base.spectrumLayers??[]}: {})};
  }
- function blend(a,b,w){return {effects:a.effects.map((v,i)=>mix(v,b.effects[i],w)),colors:a.colors.map((v,i)=>mix(v,b.colors[i],w)),...(own(a,'lab')||own(b,'lab')?{lab:adaptiveLab.blend(a.lab??{},b.lab??{},w)}:{})}}
+ function blend(a,b,w){return {effects:a.effects.map((v,i)=>mix(v,b.effects[i],w)),colors:a.colors.map((v,i)=>mix(v,b.colors[i],w)),...(own(a,'lab')||own(b,'lab')?{lab:adaptiveLab.blend(a.lab??{},b.lab??{},w)}:{}),...(own(a,'spectrumLayers')||own(b,'spectrumLayers')?{spectrumLayers:adaptiveSpectrum.blend(a.spectrumLayers??[],b.spectrumLayers??[],w)}:{})}}
  const effectDefaults={on:true,value:100,mode:'react',band:'beat'};
  function evaluate(config,spectrum,t,energy,base,fx,colors){
   if(!config?.enabled||!Number.isFinite(t))return {...base,info:null};
@@ -139,7 +140,8 @@ const AdaptiveFX=(()=>{
     const from=cue.scene?config.scenes[cue.scene]:{effects:{},colors:{}},effects={...from.effects};
     for(const [k,v] of Object.entries(cue.effects))effects[k]={...effectDefaults,...effects[k],...v};
     const lab=own(from,'fxLab')||own(cue,'fxLab')?{fxLab:adaptiveLab.merge(from.fxLab,cue.fxLab)}:{};
-    const target=materialize({effects,colors:{...from.colors,...cue.colors},...lab},fx,colors,energy,out,t-cue.start,cue.composition==='overlay');
+    const spectrumOverlay=own(from,'spectrumOverlay')||own(cue,'spectrumOverlay')?{spectrumOverlay:{...from.spectrumOverlay,...cue.spectrumOverlay}}:{};
+    const target=materialize({effects,colors:{...from.colors,...cue.colors},...lab,...spectrumOverlay},fx,colors,energy,out,t-cue.start,cue.composition==='overlay');
     const w=smooth(Math.min(cue.fadeIn?(t-cue.start)/cue.fadeIn:1,cue.fadeOut?(cue.end-t)/cue.fadeOut:1));
     out=blend(out,target,w);info={...info,cue:cue.label,cueWeight:w,cueStart:cue.start,cueEnd:cue.end,scene:cue.scene??'inline'};
    }
@@ -164,7 +166,7 @@ const AdaptiveFX=(()=>{
    quiet:{label:'Atmosphere',effects:{vignette:E(24,'constant'),ambient:E(6,'constant'),lightLeaks:E(8,'both','mid')},colors:{saturation:85,contrast:98}}
   },cues:[],accent:{glowBurst:E(10,'react','beat')}};
  }
- function schema(){return {version:1,modes:['manual','adaptive','hybrid'],classes,limits,scene:{label:'string',effects:{'<fx-id>':{on:true,value:50,mode:'react',band:'beat'}},colors:{contrast:110}},cue:{label:'string',start:10,end:20,scene:'optional scene ID',composition:'replace or overlay',fadeIn:.25,fadeOut:.25,effects:{wave:{value:60,mode:'both',band:'sub',interpolation:'smooth',keyframes:[[0,10],[5,80],[10,20]]}},colors:{temperature:-15}},auto:starter().auto,fxLabSchema:adaptiveLab.schema(),overrides:{effects:{wave:{on:true,value:55,mode:'both',band:'sub'}},colors:{contrast:120}},note:'Times in seconds. Cues override automatic scenes in hybrid mode. Effects omitted by replace are off; overlay preserves unspecified levels. Manual keyframes use seconds relative to cue start. Interpolation linear (default), smooth or step.'}}
+ function schema(){return {version:1,modes:['manual','adaptive','hybrid'],classes,limits,scene:{label:'string',effects:{'<fx-id>':{on:true,value:50,mode:'react',band:'beat'}},colors:{contrast:110}},cue:{label:'string',start:10,end:20,scene:'optional scene ID',composition:'replace or overlay',fadeIn:.25,fadeOut:.25,effects:{wave:{value:60,mode:'both',band:'sub',interpolation:'smooth',keyframes:[[0,10],[5,80],[10,20]]}},colors:{temperature:-15}},auto:starter().auto,fxLabSchema:adaptiveLab.schema(),spectrumOverlaySchema:adaptiveSpectrum.schema(),overrides:{effects:{wave:{on:true,value:55,mode:'both',band:'sub'}},colors:{contrast:120}},note:'Times in seconds. Cues override automatic scenes in hybrid mode. Effects omitted by replace are off; overlay preserves unspecified levels. Manual keyframes use seconds relative to cue start. Interpolation linear (default), smooth or step.'}}
  return {validate,compile,evaluate,starter,schema,classify,valueAt,limits};
 })();
 if(typeof module!=='undefined')module.exports=AdaptiveFX;

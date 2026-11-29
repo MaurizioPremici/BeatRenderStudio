@@ -1,5 +1,6 @@
 'use strict';
 const presetAdaptive=typeof module!=='undefined'?require('./adaptive-fx'):AdaptiveFX;
+const presetSpectrum=typeof module!=='undefined'?require('./spectrum-overlay'):SpectrumOverlayCore;
 const presetLab=typeof module!=='undefined'?require('./fx-lab'):FXLabCore;
 const presetCurves=typeof module!=='undefined'?require('./curves').validateCurves:validateCurves;
 // Versioned, data-only presets. Unknown keys and invalid types fail atomically.
@@ -10,7 +11,7 @@ function validatePreset(input,current,colors,fx){
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const keys=(o,allowed,p)=>{for(const k of Object.keys(obj(o,p)))if(!allowed.includes(k))fail(p+'.'+k+': unknown parameter')};
  const numeric=(v,min,max,step,p)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max||Math.abs((v-min)/step-Math.round((v-min)/step))>1e-6)fail(p+': value outside range or invalid step');return v};
- keys(input,['version','name','controls','colors','curves','effects','director','fxLab'],'preset');
+ keys(input,['version','name','controls','colors','curves','effects','director','fxLab','spectrumOverlay'],'preset');
  if(input.version!==1)fail('version must be 1');
  if(typeof input.name!=='string'||!input.name.trim()||input.name.length>100)fail('Invalid name');
  const next=JSON.parse(JSON.stringify(current));next.name=input.name.trim();next.version=1;
@@ -20,6 +21,7 @@ function validatePreset(input,current,colors,fx){
  if(own(input,'effects')){keys(input.effects,fx.map(x=>x[0]),'effects');for(const [k,v] of Object.entries(input.effects)){keys(v,['on','value','mode','band'],'effects.'+k);for(const [p,a] of Object.entries(v)){if(p==='on'&&typeof a!=='boolean')fail(k+'.on: boolean required');if(p==='value')numeric(a,0,100,1,k+'.value');if(p==='mode'&&!['constant','react','both'].includes(a))fail(k+'.mode invalid');if(p==='band'&&!['bass','sub','beat','mid','high'].includes(a))fail(k+'.band invalid');next.effects[k][p]=a}}}
  if(own(input,'director')){const director=presetAdaptive.validate(input.director,fx,colors);if(director)next.director=director;else delete next.director}else delete next.director;
  if(own(input,'fxLab')){const v=presetLab.validate(input.fxLab);if(v)next.fxLab=v;else delete next.fxLab}
+ if(own(input,'spectrumOverlay'))next.spectrumOverlay=presetSpectrum.validate(input.spectrumOverlay);
  if(next.controls.end!==0&&next.controls.end-next.controls.start<.1-1e-8)fail('Invalid export range');return next;
 }
 function effectLevels(fx,values,energy){return fx.map(([k])=>{const s=values[k],e=energy[s.band]||0;return s.on?s.value/100*(s.mode==='constant'?1:s.mode==='react'?e:.35+.65*e):0})}

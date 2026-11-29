@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict'),S=require('../spectrum-overlay'),P=require('../preset'),A=require('../adaptive-fx'),{FX,COLORS}=require('../core');
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=(a,m)=>{assert.ok(a,m);n++},reject=f=>{assert.throws(f);n++};
+eq(S.styles.length,10);eq(new Set(S.styles.map(x=>x[0])).size,10);eq(S.layers(S.defaults),[]);
+for(const [style] of S.styles){const v=S.validate({enabled:true,style});eq(S.validate(v),v);eq(S.layers(v).length,1);eq(S.layers({...v,opacity:0}),[]);eq(S.layers({...v,gain:0}),[])}
+const a=S.scene({enabled:true,style:'bars',opacity:80,x:25,y:90,width:60,height:15,scale:150});
+ok(S.rectangle(a[0]).every((v,i)=>Math.abs(v-[.25,.1,.9,.225][i])<1e-10));eq(S.blend([],a,.5)[0].opacity,40);eq(S.blend(a,a,.5)[0].opacity,80);eq(S.scene({enabled:false}),[]);
+const b=S.scene({enabled:true,style:'ring',opacity:60});eq(S.blend(a,b,.5).map(x=>x.opacity),[40,30]);eq(S.bands([.25,2,-1,NaN],200).slice(0,4),[.5,1,0,0]);
+for(const raw of [{width:0},{height:101},{opacity:-1},{x:101},{style:'unknown'},{colorA:'x'},{gain:NaN},{extra:1},{enabled:1}])reject(()=>S.validate(raw));
+reject(()=>S.validate({followDirector:false},{global:false,partial:true}));
+const base={version:1,name:'Base',controls:Object.fromEntries(Object.entries(P.PRESET_CONTROLS).map(([k,s])=>[k,s==='boolean'?false:s==='hex'?'#398cff':s[0]])),colors:Object.fromEntries(COLORS.map(([k,,,,v])=>[k,v])),effects:Object.fromEntries(FX.map(([k])=>[k,{on:false,value:0,mode:'constant',band:'bass'}])),spectrumOverlay:{...S.defaults}};base.controls.end=0;
+const e={version:1,name:'Test',spectrumOverlay:{enabled:true,style:'bars',opacity:80},director:{version:1,mode:'manual',cues:[{start:0,end:5,spectrumOverlay:{enabled:true,style:'ring',opacity:60},fadeIn:1,fadeOut:1},{start:5,end:10,spectrumOverlay:{enabled:false}}]}};
+const v=P.validatePreset(e,base,COLORS,FX),f={effects:FX.map(()=>0),colors:COLORS.map(([k,,,,n])=>k==='hue'?n:n/100),lab:{},spectrumLayers:S.layers(v.spectrumOverlay)};
+const at=t=>A.evaluate(v.director,null,t,{beat:.5,sub:.6},f,FX,COLORS).spectrumLayers;
+eq(at(2)[0].style,'ring');eq(at(7),[]);eq(at(11)[0].style,'bars');eq(at(.5).map(x=>x.opacity),[40,30]);eq(P.validatePreset(v,base,COLORS,FX),v);
+eq(P.validatePreset({version:1,name:'Old'},v,COLORS,FX).spectrumOverlay,v.spectrumOverlay);
+reject(()=>P.validatePreset({...e,spectrumOverlay:{width:101}},base,COLORS,FX));
+reject(()=>A.validate({version:1,mode:'manual',cues:[{start:0,end:5,spectrumOverlay:{style:'no'}}]},FX,COLORS));
+const scene=A.validate({version:1,mode:'manual',scenes:{r:{spectrumOverlay:{style:'ring',opacity:55,width:30,height:50}}},cues:[{start:0,end:5,scene:'r',spectrumOverlay:{x:12}}]},FX,COLORS);
+const layer=A.evaluate(scene,null,2,{},f,FX,COLORS).spectrumLayers[0];eq(layer.style,'ring');eq(layer.x,12);eq(layer.width,30);eq(layer.opacity,55);
+console.log(n+' Spectrum Overlay assertions passed');
