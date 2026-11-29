@@ -268,3 +268,7 @@ Richiesta utente: ricercare tecniche di creator YouTube e fornire preset JSON di
 ## Preset Solar Prism
 
 Richiesta: nuovo preset completamente diverso da Acid Night Drive, JSON in chat. Creato [07_Solar_Prism.json](docs/presets/07_Solar_Prism.json), visualizer astratto caleidoscopico, grading caldo oro/magenta, wave, zoom e rotazione reattivi, glow e light leaks. Nessun ring, blocks, shake o RGB shift. Tutti i 36 FX impostati esplicitamente, 10 attivi; calibrazione autonoma Hybrid 400%, Attack/Hold/Decay 8/20/140 ms e offset 0. Valori creativi, estetica e dinamica da collaudare in GUI. Validato con preset.js effettivo in V8 e riletto dal repo. Non modifica DJ, master volume o export; nessuna modifica applicativa.
+
+## Preset Liquid Smoke
+
+Creato [08_Liquid_Smoke.json](docs/presets/08_Liquid_Smoke.json), preset originale di approssimazione ottica liquido/fumo con wave, curve, smear, radialBlur, burn, bloom e luce; non contiene simulazione fluida né fumo procedurale reale. 36 FX espliciti, 11 attivi, ring off; Hybrid 400%, Attack/Hold/Decay 14/25/190 ms. Nessuna modifica DJ, master o export. Validato con il sorgente preset.js in V8 e riletto dal repo; resa estetica non collaudata. Nessuna modifica applicativa.
