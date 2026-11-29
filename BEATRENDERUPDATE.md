@@ -1,5 +1,22 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## STATO CORRENTE — 0.9.3 Spectrum Visualizer (29/11/2026)
+
+**Branch:** `experiment/0.9.1-spectra`
+**Commit applicativo:** `b2f0d845cea706f89a5214938371de6b6abc900c`
+**Tree applicativo:** `ea5ed5bee499a7410249c0d69f866430e91e941d`
+**Rollback applicativo 0.9.2:** df4cca59165ba6fc32f22993d79c2e0a1b46505f; rollback 0.9.0 f787ede36e0d14324fd4e2bce4981be84178e9f9.
+
+Nuova richiesta utente: inserire visualizzatore delle frequenze nel video, dieci stili diversi, opacity/XY/scale/width regolabili. Nuovo pannello Spectrum Visualizer (chiuso all'avvio), 10 stili bars/mirror/led/line/ribbon/dots/ring/spokes/radialDots/twinLine; width e height indipendenti, scale, posizione, due colori, gain/thickness, follow Director, reset e copia preset completo. Renderer WebGL 1 overlay indipendente dopo FX LAB, stessa pipeline preview/export; 16 bande visuali calibrate, nessuna modifica audio. Vecchio ring e Spectrum Analyzer invariati. Nuovo blocco spectrumOverlay in preset e scene/cue, manual takeover dalla configurazione visibile, MCP set_spectrum_overlay con revision, get_state/schema aggiornati: 19 tool. Diagnostic Lab cattura layer e probe pixel, rollback confronta configurazione. Il prompt Codex permanente docs/CODEX-SPECTRA-DIRECTOR.md pubblicato a13f9b9, aggiornato per visualizer.
+
+Evidenze: 71 assertion overlay, 47 Adaptive, 268 FX LAB e 23 preset legacy V8. 49 assertion reali Chromium Linux ANGLE/SwiftShader/Xvfb su foto reale, 30 stili/formati, bypass esatto, opacity 80→40 delta .00773993→.00387000, width 35→70 box 130→262 px senza cambio altezza, height 22→44 box 42→83 senza cambio larghezza, XY/scale/color/gain/Liquid coesistenza/fade totale positive. Sorgenti esatti FNV 54d9134d/5b0bf9ad/aaf0a04f, fixture LAB ridotto per Liquid. Validazione schema MCP 1 accettazione/6 rifiuti. Vedi docs/SPECTRUM-VISUALIZER.md e tests/spectrum-overlay-webgl.html. Il nuovo harness sintetico è aggiunto per riproducibilità; risultati citati ottenuti con harness foto reale separato. No suite npm/Electron completa, Mac GPU/MP4 e MCP live da verificare. REC/replay non supporta overlay manuale attivo; i fade intermedi overlay attenuati sono approssimazione compositing; niente keyframe per parametro overlay in questo candidato. GO collaudo privato, NO-GO release definitiva.
+
+---
+
+## STORICO (non prevale sullo stato corrente)
+
+# BEATRENDERUPDATE — checkpoint operativo
+
 ## STATO CORRENTE — 0.9.2 hotfix foto e skin (29/11/2026)
 
 **Branch:** `experiment/0.9.1-spectra`

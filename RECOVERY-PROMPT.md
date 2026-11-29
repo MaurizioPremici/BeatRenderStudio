@@ -1,3 +1,9 @@
+## Recupero corrente 0.9.3
+
+Leggi BEATRENDERUPDATE.md e docs/SPECTRUM-VISUALIZER.md sul branch experiment/0.9.1-spectra. Per regia usa docs/CODEX-SPECTRA-DIRECTOR.md. Versioni precedenti sono storico.
+
+---
+
 # Regia musicale Spectra — istruzione prioritaria
 
 Per preset, regia, stress test artistico o montaggio sul progetto aperto leggi integralmente [docs/CODEX-SPECTRA-DIRECTOR.md](docs/CODEX-SPECTRA-DIRECTOR.md). Usa Spectra, media reali, MCP e verifica frame; non riscrivere il programma. La versione e i comandi correnti prevalgono su sezioni storiche. Sviluppo separato segue BEATRENDERUPDATE.md.

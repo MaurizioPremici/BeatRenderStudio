@@ -1,3 +1,9 @@
+# 0.9.3 — Spectrum Visualizer
+
+- 10 stili nel canvas effettivo, pannello richiudibile, posizione X/Y, opacità, scale, width/height, gradient colors, gain, thickness.
+- Regia temporale spectrumOverlay nelle scene/cue, override manuale, copia preset completo, MCP 19° comando, diagnostica e rollback.
+- Verificati 30 casi stile/formato e 49 check WebGL reali su Linux, 71 core. Mac/FFmpeg ancora da collaudare.
+
 # 0.9.2 — Correzione compositor foto e skin
 
 - Corretto errore WebGL 1282 nella copia del framebuffer opaco in RGBA, verificato con foto reale su Chromium/SwiftShader. Direct FBO e fallback foto originale.

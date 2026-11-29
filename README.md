@@ -1,3 +1,9 @@
+# BeatRender Studio 0.9.3
+
+[ Spectrum Visualizer — 10 styles, positions, independent width/height, opacity, colors and Director/MCP ](docs/SPECTRUM-VISUALIZER.md). [Codex prompt](docs/CODEX-SPECTRA-DIRECTOR.md). 49 real WebGL checks on Linux and 71 core assertions. Mac native export and full GUI validation pending.
+
+---
+
 # BeatRender Studio 0.9.2
 
 [Prompt operativo Codex / Spectra Visual Director](docs/CODEX-SPECTRA-DIRECTOR.md).

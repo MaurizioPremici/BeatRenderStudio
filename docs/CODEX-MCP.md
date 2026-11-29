@@ -1,3 +1,9 @@
+# 0.9.3 — Spectrum Visualizer MCP
+
+Il 19° comando set_spectrum_overlay accetta revision e settings parziali, schema in [guida overlay](SPECTRUM-VISUALIZER.md). spectra_director_schema espone il nuovo catalogo, get_state include impostazioni e spectra_apply_director accetta overlay nei cue. Per la regia segui [prompt corrente](CODEX-SPECTRA-DIRECTOR.md).
+
+---
+
 # Guida corrente — regia Spectra
 
 Segui [CODEX-SPECTRA-DIRECTOR.md](CODEX-SPECTRA-DIRECTOR.md) per Spectra e regia FX. Le istruzioni storiche PRISM rimangono per montaggio/registrazione MCP, non prevalgono sul prompt corrente.
