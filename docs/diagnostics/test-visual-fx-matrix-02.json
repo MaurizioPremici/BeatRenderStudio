@@ -1,0 +1,2279 @@
+{
+  "version": 1,
+  "type": "beatrender-diagnostic",
+  "name": "BR089 Visual FX Matrix 02",
+  "steps": [
+    {
+      "op": "set",
+      "path": "dj.enabled",
+      "value": false
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "Clean baseline",
+        "controls": {
+          "audioDriver": "hybrid",
+          "sensitivity": 600,
+          "beatMode": "transient",
+          "prismAttack": 5,
+          "prismHold": 18,
+          "prismDecay": 85,
+          "beatOffset": 0,
+          "showVisualizer": true,
+          "ringMode": "elastic",
+          "elasticAmount": 100,
+          "kickImpact": 135,
+          "subGain": 85,
+          "shapeDistortion": 100,
+          "coreOpacity": 100,
+          "orbitSpeed": 100,
+          "ringColor": "#398cff",
+          "ringSize": 23,
+          "ringWidth": 3,
+          "ringResponse": 200,
+          "ringGlow": 135,
+          "ringX": 50,
+          "ringY": 50,
+          "softVignette": 0,
+          "bassBoost": 0,
+          "kickBoost": 0,
+          "masterVolume": 100,
+          "format": "0",
+          "fit": "cover",
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "colors": {
+          "saturation": 100,
+          "contrast": 100,
+          "brightness": 100,
+          "red": 100,
+          "green": 100,
+          "blue": 100,
+          "gamma": 100,
+          "temperature": 0,
+          "hue": 0
+        },
+        "effects": {
+          "bloom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "burn": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "noise": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "jitter": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "line": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "curve": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "sub"
+          },
+          "ambient": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "flicker": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "sync": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "rgb": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "frame": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "zoom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "shake": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "scan": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "flash": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "spectrum": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "particles": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "vignette": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "blocks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "pixel": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "film": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "pulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "wave": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "sub"
+          },
+          "kaleido": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "letterbox": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "ring": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ringPulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "ringSparks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "punch": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "radialBlur": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "glowBurst": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "vignettePulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "sparkle": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "rotation": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "smear": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "lightLeaks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "BASE / no FX"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / bloom",
+        "effects": {
+          "bloom": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / bloom"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / burn",
+        "effects": {
+          "bloom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "burn": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / burn"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / noise",
+        "effects": {
+          "burn": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "noise": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "high"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / noise"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / jitter",
+        "effects": {
+          "noise": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "jitter": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / jitter"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / line",
+        "effects": {
+          "jitter": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "line": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "mid"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / line"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / curve",
+        "effects": {
+          "line": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "curve": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "sub"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / curve"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / ambient",
+        "effects": {
+          "curve": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "sub"
+          },
+          "ambient": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "mid"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / ambient"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / flicker",
+        "effects": {
+          "ambient": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "flicker": {
+            "on": true,
+            "value": 25,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / flicker"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / sync",
+        "effects": {
+          "flicker": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "sync": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / sync"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / rgb",
+        "effects": {
+          "sync": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "rgb": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "high"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / rgb"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / frame",
+        "effects": {
+          "rgb": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "frame": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "mid"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / frame"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / zoom",
+        "effects": {
+          "frame": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "zoom": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / zoom"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / shake",
+        "effects": {
+          "zoom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "shake": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / shake"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / scan",
+        "effects": {
+          "shake": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "scan": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "high"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / scan"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / flash",
+        "effects": {
+          "scan": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "flash": {
+            "on": true,
+            "value": 25,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / flash"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / spectrum",
+        "effects": {
+          "flash": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "spectrum": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / spectrum"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / particles",
+        "effects": {
+          "spectrum": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "particles": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "high"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / particles"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / vignette",
+        "effects": {
+          "particles": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "vignette": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / vignette"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / blocks",
+        "effects": {
+          "vignette": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "blocks": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / blocks"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / pixel",
+        "effects": {
+          "blocks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "pixel": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "mid"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / pixel"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / film",
+        "effects": {
+          "pixel": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "film": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "high"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / film"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / pulse",
+        "effects": {
+          "film": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "pulse": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / pulse"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / wave",
+        "effects": {
+          "pulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "wave": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "sub"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / wave"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / kaleido",
+        "effects": {
+          "wave": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "sub"
+          },
+          "kaleido": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "mid"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / kaleido"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / letterbox",
+        "effects": {
+          "kaleido": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "letterbox": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "mid"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / letterbox"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / ring",
+        "effects": {
+          "letterbox": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "ring": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / ring"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / ringPulse",
+        "effects": {
+          "ring": {
+            "on": true,
+            "value": 70,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ringPulse": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / ringPulse"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / ringSparks",
+        "effects": {
+          "ringPulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "ring": {
+            "on": true,
+            "value": 70,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ringSparks": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / ringSparks"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / punch",
+        "effects": {
+          "ring": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ringSparks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "punch": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / punch"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / radialBlur",
+        "effects": {
+          "punch": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "radialBlur": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / radialBlur"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / glowBurst",
+        "effects": {
+          "radialBlur": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "glowBurst": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / glowBurst"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / vignettePulse",
+        "effects": {
+          "glowBurst": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "vignettePulse": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / vignettePulse"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / sparkle",
+        "effects": {
+          "vignettePulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "sparkle": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "high"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / sparkle"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / rotation",
+        "effects": {
+          "sparkle": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "rotation": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / rotation"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / smear",
+        "effects": {
+          "rotation": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "smear": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / smear"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "C / lightLeaks",
+        "effects": {
+          "smear": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "lightLeaks": {
+            "on": true,
+            "value": 80,
+            "mode": "constant",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 6,
+      "label": "C / lightLeaks"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "R / 01",
+        "effects": {
+          "lightLeaks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "bloom": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "bass"
+          },
+          "burn": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "bass"
+          },
+          "noise": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "high"
+          },
+          "jitter": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "line": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "mid"
+          },
+          "curve": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "sub"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "R / 01"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "R / 02",
+        "effects": {
+          "bloom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "burn": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "noise": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "jitter": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "line": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "curve": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "sub"
+          },
+          "ambient": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "mid"
+          },
+          "flicker": {
+            "on": true,
+            "value": 25,
+            "mode": "react",
+            "band": "beat"
+          },
+          "sync": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "rgb": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "high"
+          },
+          "frame": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "mid"
+          },
+          "zoom": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "R / 02"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "R / 03",
+        "effects": {
+          "ambient": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "flicker": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "sync": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "rgb": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "frame": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "zoom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "shake": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "scan": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "high"
+          },
+          "flash": {
+            "on": true,
+            "value": 25,
+            "mode": "react",
+            "band": "beat"
+          },
+          "spectrum": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "bass"
+          },
+          "particles": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "high"
+          },
+          "vignette": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "R / 03"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "R / 04",
+        "effects": {
+          "shake": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "scan": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "flash": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "spectrum": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "particles": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "vignette": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "blocks": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "pixel": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "mid"
+          },
+          "film": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "high"
+          },
+          "pulse": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "wave": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "sub"
+          },
+          "kaleido": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "mid"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "R / 04"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "R / 05",
+        "effects": {
+          "blocks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "pixel": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "film": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "pulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "wave": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "sub"
+          },
+          "kaleido": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "letterbox": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "mid"
+          },
+          "ring": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "bass"
+          },
+          "ringPulse": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "ringSparks": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "punch": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "radialBlur": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "R / 05"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "R / 06",
+        "effects": {
+          "letterbox": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "ring": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ringPulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "ringSparks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "punch": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "radialBlur": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "glowBurst": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "vignettePulse": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "sparkle": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "high"
+          },
+          "rotation": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "smear": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "beat"
+          },
+          "lightLeaks": {
+            "on": true,
+            "value": 80,
+            "mode": "react",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "R / 06"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "M / 01",
+        "effects": {
+          "glowBurst": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "vignettePulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "sparkle": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "rotation": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "smear": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "lightLeaks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "bloom": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "bass"
+          },
+          "burn": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "bass"
+          },
+          "noise": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "high"
+          },
+          "jitter": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "line": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "mid"
+          },
+          "curve": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "sub"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "M / 01"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "M / 02",
+        "effects": {
+          "bloom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "burn": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "noise": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "jitter": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "line": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "curve": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "sub"
+          },
+          "ambient": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "mid"
+          },
+          "flicker": {
+            "on": true,
+            "value": 25,
+            "mode": "both",
+            "band": "beat"
+          },
+          "sync": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "rgb": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "high"
+          },
+          "frame": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "mid"
+          },
+          "zoom": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "M / 02"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "M / 03",
+        "effects": {
+          "ambient": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "flicker": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "sync": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "rgb": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "frame": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "zoom": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "shake": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "scan": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "high"
+          },
+          "flash": {
+            "on": true,
+            "value": 25,
+            "mode": "both",
+            "band": "beat"
+          },
+          "spectrum": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "bass"
+          },
+          "particles": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "high"
+          },
+          "vignette": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "M / 03"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "M / 04",
+        "effects": {
+          "shake": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "scan": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "flash": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "spectrum": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "particles": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "vignette": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "blocks": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "pixel": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "mid"
+          },
+          "film": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "high"
+          },
+          "pulse": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "wave": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "sub"
+          },
+          "kaleido": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "mid"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "M / 04"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "M / 05",
+        "effects": {
+          "blocks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "pixel": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "film": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "high"
+          },
+          "pulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "wave": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "sub"
+          },
+          "kaleido": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "letterbox": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "mid"
+          },
+          "ring": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "bass"
+          },
+          "ringPulse": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "ringSparks": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "punch": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "radialBlur": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "M / 05"
+    },
+    {
+      "op": "preset",
+      "preset": {
+        "version": 1,
+        "name": "M / 06",
+        "effects": {
+          "letterbox": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "mid"
+          },
+          "ring": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "bass"
+          },
+          "ringPulse": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "ringSparks": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "punch": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "radialBlur": {
+            "on": false,
+            "value": 0,
+            "mode": "constant",
+            "band": "beat"
+          },
+          "glowBurst": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "vignettePulse": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "sparkle": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "high"
+          },
+          "rotation": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "smear": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "beat"
+          },
+          "lightLeaks": {
+            "on": true,
+            "value": 80,
+            "mode": "both",
+            "band": "bass"
+          }
+        }
+      }
+    },
+    {
+      "op": "segment",
+      "start": 3,
+      "end": 7,
+      "label": "M / 06"
+    }
+  ]
+}
