@@ -1,5 +1,7 @@
 # Prompt permanente di recupero BeatRender Studio
 
+> **Aggiornamento 29/11/2026:** il branch operativo candidato è ora [`experiment/0.8.9`](https://github.com/MaurizioPremici/BeatRenderStudio/tree/experiment/0.8.9). Per riprendere il lavoro leggere il suo [BEATRENDERUPDATE.md](https://github.com/MaurizioPremici/BeatRenderStudio/blob/experiment/0.8.9/BEATRENDERUPDATE.md) e il suo [RECOVERY-PROMPT.md](https://github.com/MaurizioPremici/BeatRenderStudio/blob/experiment/0.8.9/RECOVERY-PROMPT.md). Questo ramo 0.8.8 rimane il rollback.
+
 Riprendi il progetto BeatRender Studio esattamente dall'ultimo stato pubblicato su GitHub, senza ricominciare da zero.
 
 Repository: https://github.com/MaurizioPremici/BeatRenderStudio
