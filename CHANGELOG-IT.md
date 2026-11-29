@@ -1,3 +1,10 @@
+# 0.9.2 — Correzione compositor foto e skin
+
+- Corretto errore WebGL 1282 nella copia del framebuffer opaco in RGBA, verificato con foto reale su Chromium/SwiftShader. Direct FBO e fallback foto originale.
+- Sospesi rendering onerosi durante import; aggiornamento media bin senza ricostruzione completa della timeline; rimossa scrittura nera ridondante. Nessun benchmark Mac ancora.
+- Dieci skin scure, luminosità UI 65–145%, accent picker, copia JSON palette e persistenza. Media bin con ellissi e pulsanti sempre contenuti.
+- Tre shader provati su contesto WebGL reale, 503 assertion temi, harness locale per regressione. FX LAB completo e export Mac ancora da collaudare.
+
 # 0.9.0 — Adaptive FX Director (candidato sperimentale)
 
 - Regia automatica basata su attività spettrale relativa, manuale a intervalli, Hybrid con priorità cue.

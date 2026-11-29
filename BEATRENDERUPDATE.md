@@ -1,5 +1,29 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## STATO CORRENTE — 0.9.2 hotfix foto e skin (29/11/2026)
+
+**Branch:** `experiment/0.9.1-spectra`
+**Commit applicativo verificato:** `df4cca59165ba6fc32f22993d79c2e0a1b46505f`
+**Tree applicativo:** `dc16d9ddc8de24519e50f6fd1f0516a592d81609`
+**Rollback collaudato del vecchio motore:** `experiment/0.9.0`, f787ede36e0d14324fd4e2bce4981be84178e9f9. Main e 0.9.0 non modificati.
+
+Richieste utente: effetti FX LAB su foto risultavano solamente fumo sopra nero; import più lento; 10 skin scure, picker, luminosità interfaccia e copia esatta dei settings; screenshot con righe media oltre larghezza pannello. Bug riprodotto realmente: copia default framebuffer alpha:false → RGBA genera GL_INVALID_OPERATION 1282, texture nera. Commit 982d26e corregge con render diretto in FBO RGBA e fallback foto originale su errore, native export strict. Import: sospese draw pesanti durante timeline.importing; eliminate ricostruzioni timeline/controls per import foto; eliminato upload nero ridondante quando still già pronto. Nessuna misurazione tempi Mac. Commit df4cca5 aggiunge 10 skin, luminosità 65–145%, accent picker e Copy Theme JSON (258 token CSS), persistenza locale e layout media bin minmax/ellipsis. Versione 0.9.2. Color & Effects originali e export non alterati dai temi. 503 assertion palette.
+
+**Prova effettiva:** Chromium 144 Linux ANGLE/SwiftShader con Xvfb. FNV sorgenti renderer.js fd7b415e, fx-lab-renderer.js 8ec0d8f7; shader Liquid f12e5378, Smoke 3259ab5e, Time Echo 2b005ae0. Foto reale decodificata in 384×216, Liquid 65 Constant / Smoke 25 Constant. Base texture esatta, zero delta bypass e fallback, delta Liquid .0392436, Smoke .0240743, combinati .0540962; animazione .0536878. Reimport, resize, fade completo, strict reject, history 3/probe 3/seek 0 positivi. Nessun errore WebGL nel percorso corretto. Test su tre shader esatti con registro ridotto di fixture, non all-50 né Mac. I file sorgente della foto utente non sono pubblicati. Aggiunto harness locale tests/fx-lab-webgl.html, da eseguire sul Mac; compilazione opzionale di tutti i 50. Guida docs/HOTFIX-092.md.
+
+### Funzionalità 0.9.1 ereditate
+Spectra v0.1.2: 19 bande FFT / 6 gruppi, PCM 20 ms, multiresolution, FFT stereo accoppiata, decimazione anti-alias, RMS/peak dBFS, onset, tempo stimato con confronto detector Classic/PRISM/Spectra, centroid/bandwidth/rolloff/flatness, chroma approssimata, correlazione stereo, sezioni e candidati drop/build/break con score euristico, JSON Director/full/CSV, worker cancellabile e cache per brano. 85 assertion core. Benchmark precedente v0.1.1 fixture 30s stereo 44.1k 17.592→8.027s in V8 (2.19×, non M1). MCP 5 strumenti spectra_extract/get_map/cancel/director_schema/apply_director, paginazione e stale revision/analysisId; socket privato. 16 schema e 10 worker/protocol assertions precedenti; Mac bridge live non verificato.
+
+FX LAB: 50 shader separati WebGL 1 + 36 legacy, 6 categorie, 250 parametri specifici, 24 quick looks, intensity/mode/band, bypass/solo, JSON blocco e salvataggio, automazioni amount/parametri, scene/cue fxLab nel Director, diagnosi livelli e pixel. 268 registry assertions; manual overrides (effetti legacy e colori e FX LAB) salvabili, rilascio singolo/globale; 47 Adaptive core + 32 integrazione + 23 preset regressioni in V8. Temporal history dipende da frame e seek; fumo/liquidi/2.5D/depth/thermal sono shader stilizzati, non simulazioni fisiche vere. Performance REC/replay incompatibili con Director/FX LAB attivi. Export nativo previsto, non FFmpeg end-to-end collaudato. Non dichiarare 50 shader certificati. 21 pannelli preesistenti chiusi all'avvio, Skin aggiunto chiuso. L'utente deve poter modificare Color/Effects anche durante preset; manual override ha priorità.
+
+**Prossimo collaudo:** usare 0.9.2; ripetere preset Liquid Smoke Cinematic sullo stesso still; testare bypass, reimport e misurare import sul Mac; verificare larghezza media bin, skin picker/copy, poi Compile bank e harness WebGL. Se effetti o errori persistono, raccogliere diagnostica e non cambiare soltanto intensità. Priorità real-world GPU e export, non aggiungere effetti prima di stabilizzare. GO collaudo mirato, NO-GO release definitiva.
+
+---
+
+## STORICO (non prevale sullo stato corrente)
+
+# BEATRENDERUPDATE — checkpoint operativo
+
 ## STATO CORRENTE — candidato 0.9.0 Adaptive FX Director (29/11/2026)
 
 **Branch operativo:** `experiment/0.9.0`

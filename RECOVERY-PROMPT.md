@@ -1,3 +1,9 @@
+## Current recovery — 0.9.2
+
+Resume [experiment/0.9.1-spectra](https://github.com/MaurizioPremici/BeatRenderStudio/tree/experiment/0.9.1-spectra). Read BEATRENDERUPDATE.md, docs/HOTFIX-092.md, actual source and regression tests; preserve rollback experiment/0.9.0. Latest state supersedes older embedded instructions.
+
+---
+
 # Prompt permanente di recupero BeatRender Studio
 
 Riprendi il progetto BeatRender Studio esattamente dall'ultimo stato pubblicato su GitHub, senza ricominciare da zero.

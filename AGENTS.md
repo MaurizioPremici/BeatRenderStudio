@@ -1,3 +1,9 @@
+# CURRENT CHECKPOINT — 0.9.2
+
+Read BEATRENDERUPDATE.md and docs/HOTFIX-092.md first. Branch experiment/0.9.1-spectra is current, 0.9.0 is rollback. Preserve direct RGBA FBO and user source; no opaque framebuffer RGBA copy. Test on actual Mac GPU and export before claiming production-ready. Themes only affect UI CSS. Spectra/FX LAB/manual overrides are already implemented; do not rebuild blindly.
+
+---
+
 # BeatRender Studio — Instructions for Codex
 
 For development handoff and continuation, read [BEATRENDERUPDATE.md](BEATRENDERUPDATE.md) first. The current candidate is 0.9.0 on experiment/0.9.0. Read docs/ADAPTIVE-FX.md and test-adaptive-director-04.json; keep 0.8.9 as rollback. Director + Performance REC/replay are intentionally exclusive until validated. Do not claim semantic music understanding or true smoke/liquid shaders. Validate Cue Markers, per-control resets, Diagnostic Lab and DJ Mixer on macOS; do not claim hardware MIDI or full release acceptance. Read docs/DJ-MIXER.md and docs/DIAGNOSTICS.md for the new controls and limits. MCP acceptance is deferred. Preserve the upstream unprocessed visual-analysis signal and the existing dry visual REC policy. Use the validated local JSON diagnostic plans, not MCP, for the current manual test workflow. For a live editing request, follow the MCP workflow below.
