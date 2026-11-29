@@ -1,3 +1,9 @@
+# 0.9.6 — Single MP4 export
+
+[EXPORT-096.md](EXPORT-096.md). One automatic MP4 exporter; open_export only opens its panel. Do not change format/FPS/bitrate without request. User chooses destination and starts export. No new MCP tools.
+
+---
+
 # 0.9.5 — Turbo Export
 
 See [EXPORT-095.md](EXPORT-095.md). User chooses Auto/Turbo/Software and initiates export; open_export is unchanged. No claim of verified Apple Silicon hardware throughput. Preserve existing project and native output settings.

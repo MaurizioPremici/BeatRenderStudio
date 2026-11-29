@@ -1,3 +1,9 @@
+## Recupero 0.9.6
+
+Ramo experiment/0.9.1-spectra. Leggi BEATRENDERUPDATE.md e docs/EXPORT-096.md. Turbo ritirato; singolo exporter MP4 automatico. Benchmark M1 0.9.5 nel checkpoint; nuovo benchmark da acquisire.
+
+---
+
 ## Recupero corrente 0.9.5
 
 Ramo experiment/0.9.1-spectra; leggi BEATRENDERUPDATE.md e docs/EXPORT-095.md prima dello sviluppo. Default Auto; Turbo sperimentale; misurare report Mac e preservare rollback 0.9.4. Le sezioni storiche non prevalgono.

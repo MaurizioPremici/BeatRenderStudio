@@ -1,3 +1,9 @@
+# BeatRender Studio 0.9.6
+
+[Single automatic MP4 export](docs/EXPORT-096.md): VideoToolbox, isolated GPU framebuffer, asynchronous PBO and lossless RGB24 when the local parity/throughput probe approves. Real 0.9.5 M1 Auto benchmark successful; Turbo failed and is removed. New Mac path and throughput still need local measurement.
+
+---
+
 # BeatRender Studio 0.9.5
 
 [Turbo Export](docs/EXPORT-095.md): shared renderer fast paths, opt-in canvas/WebCodecs AVC and compressed stream copy, measured performance report. Linux real GPU parity and FFmpeg mux checks passed; Apple Silicon direct encoder and actual throughput pending. Default Auto remains the existing path.

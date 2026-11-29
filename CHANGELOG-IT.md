@@ -1,3 +1,9 @@
+# 0.9.6 — Single MP4 Export
+
+- Un solo export MP4, scelta encoder automatica, rimosso Turbo; preset WebM migrati a MP4.
+- FBO/WebGL2 PBO e packing RGB24 lossless selezionati con test locale, fallback compatibility, diagnostica failure e tempi GPU/readback.
+- 184 confronti GPU, 36 nuovi test FFmpeg, 67 regressioni stream, 496 simulazioni controller. Mac prestazioni da misurare.
+
 # 0.9.5 — Turbo Export
 
 - Ridotte letture texture inattive, FBO riusati, pass finale stateless diretto, texSubImage2D e check GL concentrati.

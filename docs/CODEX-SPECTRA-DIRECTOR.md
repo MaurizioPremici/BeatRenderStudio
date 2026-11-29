@@ -1,3 +1,9 @@
+# Aggiornamento operativo 0.9.6 — Export
+
+Leggi [EXPORT-096.md](EXPORT-096.md). Singolo MP4 automatico; Turbo ritirato. Preserva regia, audio e timestamp, nessun cambio parametri export senza richiesta. Non dichiarare speedup M1 finché non misurato. open_export apre soltanto pannello; utente avvia esportazione.
+
+---
+
 # Aggiornamento operativo 0.9.5 — Turbo Export
 
 Leggi [EXPORT-095.md](EXPORT-095.md). Regia e timestamp restano invariati. Default Auto e Turbo sperimentale con probe e fallback; non cambiare modalità export senza richiesta. Usa report per misurare prestazioni; l'utente avvia export. 19 strumenti invariati.

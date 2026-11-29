@@ -1,3 +1,9 @@
+# CURRENT CHECKPOINT — 0.9.6 Single MP4 exporter
+
+Read BEATRENDERUPDATE.md and docs/EXPORT-096.md. Auto selects VideoToolbox and verified internal GPU readback; no Turbo or codec selector. Do not claim Mac speedup before report. Preserve frame count and audio timing. Creative editing follows docs/CODEX-SPECTRA-DIRECTOR.md.
+
+---
+
 # CURRENT CHECKPOINT — 0.9.5 Turbo Export
 
 Read BEATRENDERUPDATE.md and docs/EXPORT-095.md. Turbo direct AVC is opt-in and preflight-gated; preserve strict timestamps, source span, frame count, actual audio and cleanup. Default Auto remains stable path. Do not claim hardware, zero-copy, Mac throughput or commercial acceptance until measured. Creative editing follows docs/CODEX-SPECTRA-DIRECTOR.md.

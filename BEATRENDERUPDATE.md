@@ -1,5 +1,25 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## STATO CORRENTE — 0.9.6 Single automatic MP4 Export (29/11/2026)
+
+**Branch:** `experiment/0.9.1-spectra`
+**Commit applicativo:** f7061556337e71c59ce1d759fb4242c09404d3a1
+**Test integrati fino a:** `f993bd229dbc39abb7be47b5ce854f288ebb70ee`
+**Tree con test:** `53a96e1bebaf844007dde50bb67c05b106d84000`
+**Rollback:** cf15a3bfe8d33f2e1699fffe7f494d01d2c9d021 (0.9.5), 5858a562f537a9f7a9d1f07d86a031ff3f7965ca (0.9.4). Main invariato.
+
+Secondo report reale M1: Turbo 6615/6615, status failed, 116330.9 ms, 212182228 B AVC, 217666948 B file temporaneo riportato, 4 source uploads, 6615 output calls, readback 0, transportWait 103908.9 ms, model 1011.9, source 310.5, drawSubmit 3096.4, drain 204.3, finalize 0. Auto precedente done 123592.1 ms, raw 54867456000 B, 1654 output calls, h264_videotoolbox. Il vecchio report non includeva errore finale, causa non dimostrata; riduzione traffico 258.6x non equivale a speedup, Turbo NO-GO. Utente chiede un solo exporter, massimo velocità.
+
+0.9.6: un solo MP4 H264/AAC nel desktop editor, Auto VideoToolbox con fallback libx264, eliminato Turbo e scelta codec/encoder UI e bridge; preset WebM migrato. Upstream PRISM Lab non toccato, helper encoder WebM storico conservato per regressioni. Nuovo renderer export WebGL2 separato con FBO, PBO ring 2–6 ordinato con fence, RGB24 lossless packing opzionale, batch fino 8/32 MiB. Selezione automatica su 4 campioni impostazioni reali con texture sintetica, confronto RGB e doppio probe throughput; fallback sync se non approvato. No cambio fps/risoluzione/timestamp/effetti, limitata tolleranza rasterizzazione esplicitata. Fallimento path accelerato interrompe e disabilita nuova path per sessione; report con failure e timings anche finalizzazione fallita.
+
+Evidenze: 184 GPU A/B reali Linux (174 esatti, 7 max1/255, 3 noise sparse max21, tutti gate; packing exact 168/168 e PBO vs sync GL2 16/16). Microbenchmark locale sceglie correttamente sync (16.508 vs 18.058/17.808 ms/frame), nessuna prova speedup M1. Scartata modifica shader guard più lenta. 36 FFmpeg reali RGB24/RGBA 1080 quadrato 30/60, decoded RGB samples/audio identici; 67 export stream reali regressione, 496 controller/DOM/IPC simulati, 36 asynchronous readback / RGB parity assertions passed (simulated GL lifecycle). Preset legacy migrazione verificata. Dettagli [EXPORT-096.md](docs/EXPORT-096.md). No collaudo M1 nuovo path, no full suite Electron, no limite fisico dimostrato. GO collaudo privato; NO-GO release definitiva fino a prova reale.
+
+---
+
+## STORICO (non prevale sullo stato corrente)
+
+# BEATRENDERUPDATE — checkpoint operativo
+
 ## STATO CORRENTE — 0.9.5 Turbo Export (29/11/2026)
 
 **Branch:** `experiment/0.9.1-spectra`
