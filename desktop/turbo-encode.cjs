@@ -21,8 +21,8 @@ function muxArgs(o,audio,out,audioStart=o.start){
 }
 async function verifyMP4(file,o,signal){
  const {stdout}=await exec(ffprobePath(),['-v','error','-show_entries','stream=codec_type,codec_name,width,height,has_b_frames,avg_frame_rate,time_base,start_time,duration,nb_frames','-of','json',file],{timeout:15000,maxBuffer:256*1024,signal});
- const streams=JSON.parse(stdout).streams??[],v=streams.find(s=>s.codec_type==='video'),a=streams.find(s=>s.codec_type==='audio'),total=frameCount(o),[num,den]=String(v?.avg_frame_rate).split('/').map(Number);
- if(v?.codec_name!=='h264'||v.width!==o.w||v.height!==o.h||v.has_b_frames!==0||Number(v.nb_frames)!==total||num/den!==o.fps||v.time_base!=='1/60000'||Math.abs(Number(v.start_time))>1e-6||Math.abs(Number(v.duration)-total/o.fps)>2e-6||a?.codec_name!=='aac')throw Error('Turbo output failed frame count, timing or stream verification; retry with Auto encoder');
+ const streams=JSON.parse(stdout).streams??[],v=streams.find(s=>s.codec_type==='video'),a=streams.find(s=>s.codec_type==='audio'),total=frameCount(o),[num,den]=String(v?.avg_frame_rate).split('/').map(Number),vs=Number(v?.start_time),vd=Number(v?.duration),as=Number(a?.start_time),ad=Number(a?.duration);
+ if(v?.codec_name!=='h264'||v.width!==o.w||v.height!==o.h||v.has_b_frames!==0||Number(v.nb_frames)!==total||num/den!==o.fps||v.time_base!=='1/60000'||!Number.isFinite(vs)||Math.abs(vs)>1e-6||!Number.isFinite(vd)||Math.abs(vd-total/o.fps)>2e-6||a?.codec_name!=='aac'||!Number.isFinite(as)||Math.abs(as)>.025||!Number.isFinite(ad)||Math.abs(ad-total/o.fps)>.1)throw Error('Turbo output failed frame count, timing or stream verification; retry with Auto encoder');
  return {frames:total,fps:o.fps,duration:total/o.fps};
 }
 function openTurboEncoder(o,audio,out,audioStart=o.start,{onProgress=()=>{}}={}){

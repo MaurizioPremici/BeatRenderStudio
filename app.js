@@ -151,7 +151,7 @@ async function nativeExport(){
  nativePreparing=true;try{result=await window.nativeRender.start({w,h,fps,mb,codec,start,end,exportId,encoderMode:requestedMode==='software'?'software':'auto',transport:turboConfig?'avc':'raw',clean:$('clean').checked,...performanceAudioSettings()},file,nativeSongId);started=!!result;direct=result?.transport==='avc';ExportUI.selection(turboReason&&started?{...result,note:'Turbo unavailable: '+turboReason+' · '+(result.note??'Auto encoder')}:result)}finally{nativePreparing=false}
  if(!started||nativeCancelled){outcome='canceled';detail='No output file saved';return}
  renderer.resetLabHistory();canvas.width=w;canvas.height=h;const gl=renderer.gl,size=w*h*4,batch=typeof window.nativeRender.frames==='function'?ExportCore.batchLimit(w,h):1;
- if(direct){if(!turboConfig)throw Error('Missing Turbo preflight configuration');writer=TurboExport.createWriter(turboConfig,total,(data,index,ts,key)=>window.nativeRender.encoded(data,index,ts,key));nativeTurboWriter=writer;}
+ if(direct){if(!turboConfig)throw Error('Missing Turbo preflight configuration');writer=TurboExport.createWriter(turboConfig,total,(data,index,ts,key)=>window.nativeRender.encoded(data,index,ts,key),{queueLimit:Math.max(3,Math.min(12,Math.floor(96*1024*1024/size)))});nativeTurboWriter=writer;}
  else writer=ExportCore.createBatchWriter(size,batch,(bytes,count)=>typeof window.nativeRender.frames==='function'?window.nativeRender.frames(bytes,count):window.nativeRender.frame(bytes));
  const renderClips=tlVisibleClips(),spanAPI=typeof window.nativeMedia?.nextSpan==='function';let spanRemaining=0;
  ExportUI.phase('decoding');
