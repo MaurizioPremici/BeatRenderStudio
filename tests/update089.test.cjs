@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict'), C=require('../cue-core'), D=require('../diagnostic-core');
+const c=(id,time)=>({id,time,name:id,color:'#ff0000'});
+let cues=C.add([],c('a',.1),5);cues=C.add(cues,c('b',.11),5);cues=C.add(cues,c('c',.11),5);
+assert.equal(cues.length,3);assert.throws(()=>C.add(cues,c('a',1),5));assert.throws(()=>C.add(cues,c('d',6),5));assert.throws(()=>C.edit(cues,'a',{color:'bad'},5));
+assert.equal(C.edit(cues,'a',{time:2},5).at(-1).id,'a');assert.equal(C.remove(cues,'b').length,2);assert.equal(C.adjacent(cues,.1,1).time,.11);assert.equal(C.adjacent(cues,.11,-1).id,'a');
+let used=new Set(),s=C.snap(cues,.115,used,0,.08);assert.equal(s.time,.11);used.add(s.id);s=C.snap(cues,.116,used,.11,.08);assert.equal(s.time,.11);used.add(s.id);assert.equal(C.snap(cues,.117,used,.11,.08).time,.117);assert.equal(C.snap(cues,.05,new Set(),0,.08).id,null);assert.equal(C.snap(cues,.5,new Set(),0,.08).id,null);
+const ctx={duration:10,validateSet:(k,v)=>{if(k!=='controls.sensitivity'||typeof v!=='number'||v<0||v>1200)throw Error('invalid set')},validatePreset:p=>{if(p?.version!==1)throw Error('invalid preset')},canClick:id=>id==='cueAdd'};
+const plan={version:1,type:'beatrender-diagnostic',name:'test',steps:[{op:'set',path:'controls.sensitivity',value:600},{op:'segment',start:1,end:3},{op:'click',id:'cueAdd'}]};
+assert.equal(D.validatePlan(plan,ctx).steps.length,3);assert.throws(()=>D.validatePlan({...plan,steps:[{op:'click',id:'export'}]},ctx));assert.throws(()=>D.validatePlan({...plan,steps:[{op:'set',path:'controls.sensitivity',value:1201}]},ctx));assert.throws(()=>D.validatePlan({...plan,steps:[{op:'segment',start:1,end:11}]},ctx));assert.throws(()=>D.validatePlan({...plan,steps:[{op:'play',script:'x'}]},ctx));assert.throws(()=>D.validatePlan({...plan,steps:[{op:'constructor'}]},ctx));
+const black=Uint8Array.of(0,0,0,255,0,0,0,255),white=Uint8Array.of(255,255,255,255,0,0,0,255);
+const p=D.pixelDelta(black,white);assert.equal(p.meanAbs,.5);assert.equal(p.changedFraction,.5);assert.equal(p.maxAbs,1);assert.equal(D.pixelDelta(black,black).meanAbs,0);assert.throws(()=>D.pixelDelta(black,white.subarray(0,4)));
+const r=new D.Capture({version:'test'},{x:1});r.register(['sensitivity','unseen']);r.event({id:'sensitivity'});assert.equal(r.state({wall:1},{x:2})[0].before,1);assert.equal(r.state({wall:2},{x:2}).length,0);
+r.frame({requested:'hybrid',effective:'hybrid',gain:6,playing:true,drawn:true,wall:0,media:1,energy:{beat:.5},effects:[.4]});r.frame({requested:'hybrid',effective:'hybrid',gain:6,playing:true,drawn:true,wall:16,media:1.016,energy:{beat:.8},effects:[.7]});r.finish({wall:20},'done');
+const report=r.report();assert.equal(report.summary[0].peak.beat,.8);assert.equal(report.summary[0].effectPeak[0],.7);assert.equal(report.summary[0].maxFrameGapMs,16);assert.equal(report.coverage.find(x=>x.id==='unseen').status,'NOT_RUN');assert.equal(report.stateChanges.length,1);assert.equal(r.report(false).frames,undefined);
+console.log('0.8.9 core: cue and diagnostic assertions passed');
