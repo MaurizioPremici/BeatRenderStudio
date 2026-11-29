@@ -35,6 +35,10 @@ Tempi ms: model 640.2, source 394.6, drawSubmit 163.1, readback 3003.1, readback
 
 Verdetto: GO collaudo privato export 0.9.7 per questo workload, velocità misurata migliorata; NO-GO certificazione generale e rilascio definitivo finché bug salvataggio e verifiche reali GUI/output non risolti. Nessun test nuovo eseguito dall'assistente, analisi del report utente e codice GitHub.
 
+### Candidato 0.9.8 isolato — NO-GO consegna
+
+L'utente ha chiesto di procedere con tutte le correzioni e non consegnare ZIP finché non è verificato il margine residuo di ottimizzazione. Codice, test ed evidenze salvati nel branch separato [experiment/0.9.8-validation](https://github.com/MaurizioPremici/BeatRenderStudio/tree/experiment/0.9.8-validation), commit `f3dcb2f9dce0c29e79c61db3a2e8d92ab0f2d3ad`. Leggere il [checkpoint candidato](https://github.com/MaurizioPremici/BeatRenderStudio/blob/experiment/0.9.8-validation/BEATRENDERUPDATE.md) e docs/EXPORT-098.md per riprendere lo sviluppo. Correzioni workspace/Obsidian/default pannelli e prova nativa della pipeline implementate nel candidato, non distribuite. Passate verifiche Node/FFmpeg CPU e simulazioni; non verificato Electron/M1 reale. Questo ramo rimane applicativamente 0.9.7, main invariato, nessun ZIP. Non promuovere prima del gate Mac, non affermare optimum assoluto.
+
 ---
 
 ## STATO CORRENTE — 0.9.6 Single automatic MP4 Export (29/11/2026)
