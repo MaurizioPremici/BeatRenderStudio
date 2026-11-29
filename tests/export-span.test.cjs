@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{createHash}=require('node:crypto'),{execFileSync}=require('node:child_process');
+const {openTimeline}=require('../desktop/video.cjs'),{ffmpegPath}=require('../desktop/encode.cjs');
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'br-spans-')),f=n=>path.join(dir,n),ff=args=>execFileSync(ffmpegPath(),['-hide_banner','-loglevel','error','-y',...args],{maxBuffer:10e6});
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++};
+(async()=>{try{
+ ff(['-f','lavfi','-i','color=red:s=64x48','-frames:v','1','-threads','1',f('red.png')]);ff(['-f','lavfi','-i','testsrc2=s=64x48:r=30:d=1','-c:v','libx264','-pix_fmt','yuv420p',f('motion.mp4')]);ff(['-f','lavfi','-i','color=green:s=48x64','-frames:v','1','-threads','1',f('green.png')]);
+ const assets=[{id:'p',kind:'image',path:f('red.png'),width:64,height:48,duration:7200},{id:'v',kind:'video',path:f('motion.mp4'),width:64,height:48,duration:1},{id:'q',kind:'image',path:f('green.png'),width:48,height:64,duration:7200}];
+ const clips=[{id:'p1',assetId:'p',in:5,out:5.5,speed:1,start:0,track:1},{id:'v1',assetId:'v',in:.1,out:.3,speed:1,start:.1,track:2},{id:'q1',assetId:'q',in:8,out:8.2,speed:1,start:.6,track:1}];
+ const signature=r=>[r.w,r.h,createHash('sha256').update(r.bytes).digest('hex')];
+ for(const fps of [30,60])for(const start of [0,.15]){const count=Math.ceil((.9-start)*fps-1e-9),opts={w:192,h:108,start,fps,count};const a=openTimeline(clips,assets,opts),b=openTimeline(clips,assets,opts);try{const expected=[],actual=[],spans=[];let oldBytes=0,newBytes=0;for(let i=0;i<count;i++){const r=await a.next();expected.push(signature(r));oldBytes+=r.bytes.length}while(actual.length<count){const r=await b.nextSpan();spans.push(r.count);newBytes+=r.bytes.length;for(let i=0;i<r.count;i++)actual.push(signature(r))}eq(actual,expected);eq(actual.length,count);eq(spans.reduce((s,v)=>s+v,0),count);assert.ok(spans.length<count&&newBytes<oldBytes);n++;await assert.rejects(b.nextSpan(),/Timeline ended/);n++;console.log(`${fps} fps from ${start}s: ${count} -> ${spans.length} source transfers; ${oldBytes} -> ${newBytes} bytes, all source frame hashes exact`)}finally{await a.close();await b.close()}}
+ const opts={w:192,h:108,start:0,fps:30,count:27};const mixed=openTimeline(clips,assets,opts);try{const first=await mixed.next(),next=await mixed.nextSpan();eq(signature(first),signature(next));eq(next.count,2)}finally{await mixed.close()}await assert.rejects(mixed.nextSpan(),/closed/);n++;
+ const cancel=openTimeline(clips,assets,opts);const pending=cancel.nextSpan().catch(()=>null);await cancel.close();await pending;await assert.rejects(cancel.next(),/closed/);n++;console.log(n+' export span assertions passed, actual FFmpeg decoding');
+}finally{fs.rmSync(dir,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exitCode=1});
