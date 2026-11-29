@@ -6,7 +6,7 @@
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node tests/core.test.cjs && node tests/elastic.test.cjs && node tests/dynamics.test.cjs && node tests/preset.test.cjs && node tests/preset-ui.test.cjs && node tests/timeline.test.cjs && node tests/media-bridge.test.cjs && node tests/download.test.cjs && node tests/preview.test.cjs && node tests/fast-import.test.cjs && node tests/timeline-interaction.test.cjs && node tests/clip-photo-spectrum.test.cjs && node tests/pro-spectrum.test.cjs && node tests/transport.test.cjs && node tests/context-menu.test.cjs && node tests/curves.test.cjs && node tests/layered-visibility.test.cjs && node tests/rhythm.test.cjs && node tests/compact-colors.test.cjs && node tests/layout-editing.test.cjs && node tests/audio-master.test.cjs && node tests/gaps-groups.test.cjs && node tests/drop.test.cjs && node tests/performance.test.cjs && node tests/workspace.test.cjs && node tests/prism-integration.test.cjs && node tests/prism-precision.test.mjs && node tests/prism-driver.test.mjs && npm run test:director && npm run test:update089 && npm run test:adaptive && npm run test:spectra",
+    "test": "node tests/core.test.cjs && node tests/elastic.test.cjs && node tests/dynamics.test.cjs && node tests/preset.test.cjs && node tests/preset-ui.test.cjs && node tests/timeline.test.cjs && node tests/media-bridge.test.cjs && node tests/download.test.cjs && node tests/preview.test.cjs && node tests/fast-import.test.cjs && node tests/timeline-interaction.test.cjs && node tests/clip-photo-spectrum.test.cjs && node tests/pro-spectrum.test.cjs && node tests/transport.test.cjs && node tests/context-menu.test.cjs && node tests/curves.test.cjs && node tests/layered-visibility.test.cjs && node tests/rhythm.test.cjs && node tests/compact-colors.test.cjs && node tests/layout-editing.test.cjs && node tests/audio-master.test.cjs && node tests/gaps-groups.test.cjs && node tests/drop.test.cjs && node tests/performance.test.cjs && node tests/workspace.test.cjs && node tests/prism-integration.test.cjs && node tests/prism-precision.test.mjs && node tests/prism-driver.test.mjs && npm run test:director && npm run test:update089 && npm run test:adaptive && npm run test:spectra && npm run test:fxlab",
     "test:encode": "node tests/encode.test.cjs",
     "test:video": "node tests/video.test.cjs && node tests/montage-encode.test.cjs",
     "prestart": "node desktop/prepare-prism.cjs",
@@ -18,7 +18,8 @@
     "test:director": "node tests/director.test.cjs && node tests/director-mcp.test.cjs",
     "test:update089": "node tests/update089.test.cjs && node tests/dj.test.cjs",
     "test:adaptive": "node tests/adaptive-fx.test.cjs && node tests/adaptive-fx-integration.test.cjs",
-    "test:spectra": "node tests/spectra.test.cjs"
+    "test:spectra": "node tests/spectra.test.cjs",
+    "test:fxlab": "node tests/fx-lab.test.cjs"
   },
   "devDependencies": {
     "electron": "^40.0.0"

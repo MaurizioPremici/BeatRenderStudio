@@ -24,7 +24,7 @@ const DiagnosticUI=(()=>{
  function extras(){const out={};for(const id of safeUI){const el=by(id);if(el&&id!=='cueName')out[id]=readSafe(el)}return out}
  function state(){
   const p=snapshot(),dj=DJMixer.read();
-  return {controls:p.controls,colors:p.colors,effects:p.effects,director:p.director??null,preset:by('preset').value,ui:extras(),drop:DropDiagnostic.snapshot()?.preset??null,timeline:JSON.parse(tlSnapshot()),cues:CueUI.get(),transport:{loop:transport.loop,in:transport.in,out:transport.out,muted:transport.monitorMuted,playing:transportPlaying()},audio:{ready:audioReady,requested:by('audioDriver').value,effective:PrismDriver.mode(responseSettings()),prismStatus:prismAnalysis.status,generation:songGeneration},dj:{requested:dj.requested,effective:dj.effective,ready:dj.ready,error:dj.error,revision:dj.revision,applied:dj.applied},performance:{recording:performanceIsRecording(),replay:performanceReplay(),take:liveTake?{start:liveTake.start,end:liveTake.end,pads:liveTake.pads.length,keys:liveTake.keys.length}:null,activeTake:recordingTake?{pads:recordingTake.pads.length,keys:recordingTake.keys.length}:null},busy:{exporting,importing:timeline.importing}};
+  return {controls:p.controls,colors:p.colors,effects:p.effects,director:p.director??null,fxLab:p.fxLab??null,preset:by('preset').value,ui:extras(),drop:DropDiagnostic.snapshot()?.preset??null,timeline:JSON.parse(tlSnapshot()),cues:CueUI.get(),transport:{loop:transport.loop,in:transport.in,out:transport.out,muted:transport.monitorMuted,playing:transportPlaying()},audio:{ready:audioReady,requested:by('audioDriver').value,effective:PrismDriver.mode(responseSettings()),prismStatus:prismAnalysis.status,generation:songGeneration},dj:{requested:dj.requested,effective:dj.effective,ready:dj.ready,error:dj.error,revision:dj.revision,applied:dj.applied},performance:{recording:performanceIsRecording(),replay:performanceReplay(),take:liveTake?{start:liveTake.start,end:liveTake.end,pads:liveTake.pads.length,keys:liveTake.keys.length}:null,activeTake:recordingTake?{pads:recordingTake.pads.length,keys:recordingTake.keys.length}:null},busy:{exporting,importing:timeline.importing}};
  }
  function captureState(force=false){
   if(!cap)return;const now=performance.now();if(!force&&now-lastStateWall<150)return;lastStateWall=now;cap.register(inventory());if(cap.state(clock(),state()).length)epoch++;
@@ -41,7 +41,7 @@ const DiagnosticUI=(()=>{
  function start(plan=null){
   if(cap)throw Error('Stop previous diagnostics first');if(exporting||timeline.importing||(typeof SpectraUI!=='undefined'&&SpectraUI.running()))throw Error('Stop export/import/Spectra before recording diagnostics');
   startWall=performance.now();lastStateWall=-Infinity;lastPixelWall=-Infinity;probeIndex=0;segment=null;analysis=[];onsets=[];epoch=0;
-  const meta={appVersion:'0.9.1',schema:1,startedAt:new Date().toISOString(),userAgent:navigator.userAgent,source:{duration:getDuration(),sampleRate:decodedAudio?.sampleRate??null,channels:decodedAudio?.numberOfChannels??null,samples:decodedAudio?.length??null,songGeneration,assets:timeline.assets.map(a=>({id:a.id,kind:a.kind,duration:a.duration,width:a.width??null,height:a.height??null}))},fxOrder:FX.map(x=>x[0]),pixelProbe:by('diagPixels').checked,plan};
+  const meta={appVersion:'0.9.1',schema:1,startedAt:new Date().toISOString(),userAgent:navigator.userAgent,source:{duration:getDuration(),sampleRate:decodedAudio?.sampleRate??null,channels:decodedAudio?.numberOfChannels??null,samples:decodedAudio?.length??null,songGeneration,assets:timeline.assets.map(a=>({id:a.id,kind:a.kind,duration:a.duration,width:a.width??null,height:a.height??null}))},fxOrder:FX.map(x=>x[0]),fxLabOrder:FXLabCore.ids,pixelProbe:by('diagPixels').checked,plan};
   cap=new D.Capture(meta,state());cap.register(inventory());collectOnsets();lastReport=null;DJMixer.telemetry(true);
   by('diagToggle').textContent='Diagnostics ON';by('diagToggle').setAttribute('aria-pressed','true');by('diagStop').disabled=false;by('diagSave').disabled=true;status('Capturing local diagnostics…');
  }
@@ -69,23 +69,23 @@ const DiagnosticUI=(()=>{
   if(!cap||!by('diagPixels').checked||!drawn||blank||!args||exporting)return;
   const now=performance.now();if(now-lastPixelWall<500||cap.pixels.length>=D.LIMITS.pixels)return;
   lastPixelWall=now;
-  const gl=renderer.gl,w=canvas.width,h=canvas.height,levels=Array.from(args[2]),indices=levels.map((v,i)=>v>0.0001?i:-1).filter(i=>i>=0);
+  const gl=renderer.gl,w=canvas.width,h=canvas.height,levels=Array.from(args[2]),indices=[...levels.map((v,i)=>v>0.0001?{id:FX[i][0],i,level:v}:null).filter(Boolean),...Object.entries(args[13]?.effects??{}).filter(([,v])=>v.amount>.0001).map(([id,v])=>({id,lab:true,level:v.amount}))];
   if(!w||!h||w*h>1048576||!indices.length)return;
-  const i=indices[probeIndex++%indices.length],actual=new Uint8Array(w*h*4),comparison=new Uint8Array(actual.length);
+  const target=indices[probeIndex++%indices.length],actual=new Uint8Array(w*h*4),comparison=new Uint8Array(actual.length);
   const started=performance.now(),read=bytes=>{gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);const err=gl.getError();if(err!==gl.NO_ERROR)throw Error('WebGL readback/draw error '+err)};
   let redrawn=false,result;
   try{
-   read(actual);const altered=args.slice(),fx=levels.slice();fx[i]=0;altered[2]=fx;redrawn=true;renderer.draw(...altered);read(comparison);
-   result={...clock(),segment,effect:FX[i][0],level:levels[i],visibleId,width:w,height:h,method:'actual frame vs same texture/time with one FX level zero',...D.pixelDelta(actual,comparison),status:'MEASURED'};
-  }catch(e){result={...clock(),segment,effect:FX[i][0],status:'INCONCLUSIVE',error:String(e.message||e)}}
-  finally{if(redrawn)try{renderer.draw(...args);const err=gl.getError();if(err!==gl.NO_ERROR)throw Error('WebGL restore '+err)}catch(e){result={...result,status:'INCONCLUSIVE',restoreError:String(e.message||e)};say('Diagnostics: frame restore failed')}}
+   read(actual);const altered=args.slice(),fx=levels.slice();altered[13]={...args[13],effects:{...(args[13]?.effects??{})},probe:true};if(target.lab)delete altered[13].effects[target.id];else{fx[target.i]=0;altered[2]=fx}redrawn=true;renderer.draw(...altered);read(comparison);
+   result={...clock(),segment,effect:target.id,level:target.level,bank:target.lab?'fxLab':'legacy',visibleId,width:w,height:h,method:'actual frame vs same texture/time with one FX level zero',...D.pixelDelta(actual,comparison),status:'MEASURED'};
+  }catch(e){result={...clock(),segment,effect:target.id,status:'INCONCLUSIVE',error:String(e.message||e)}}
+  finally{if(redrawn)try{const original=args.slice();original[13]={...args[13],probe:true};renderer.draw(...original);const err=gl.getError();if(err!==gl.NO_ERROR)throw Error('WebGL restore '+err)}catch(e){result={...result,status:'INCONCLUSIVE',restoreError:String(e.message||e)};say('Diagnostics: frame restore failed')}}
   cap.pixel({...result,overheadMs:performance.now()-started});
  }
  function frame(d){
   if(!cap)return;
   try{
    const timing=clock(),requested=by('audioDriver').value,effective=PrismDriver.mode(d.response),glError=renderer.gl.getError(),dj=DJMixer.read();
-   cap.frame({...timing,segment,epoch,shaderTime:d.args?.[0]??null,sampleTime:d.sampleTime,requested,effective,fallback:requested!==effective,prismStatus:prismAnalysis.status,gain:d.response.gain,response:d.response,playing:transportPlaying(),seeking:audio.seeking,visibleId:d.visibleId,blank:d.blank,raw:d.raw,energy:d.energy,bands:Array.from(d.bands),effects:Array.from(d.effects),adaptive:d.adaptive??null,colors:d.colors??null,drawn:d.drawn&&glError===renderer.gl.NO_ERROR,drawError:d.error||null,glError,width:canvas.width,height:canvas.height,ring:d.args?.[8]??null,drop:d.args?.[12]??null,dj:{revision:dj.applied,telemetry:dj.telemetry??null}});
+   cap.frame({...timing,segment,epoch,shaderTime:d.args?.[0]??null,sampleTime:d.sampleTime,requested,effective,fallback:requested!==effective,prismStatus:prismAnalysis.status,gain:d.response.gain,response:d.response,playing:transportPlaying(),seeking:audio.seeking,visibleId:d.visibleId,blank:d.blank,raw:d.raw,energy:d.energy,bands:Array.from(d.bands),effects:Array.from(d.effects),adaptive:d.adaptive??null,colors:d.colors??null,fxLab:d.lab??{},drawn:d.drawn&&glError===renderer.gl.NO_ERROR,drawError:d.error||null,glError,width:canvas.width,height:canvas.height,ring:d.args?.[8]??null,drop:d.args?.[12]??null,dj:{revision:dj.applied,telemetry:dj.telemetry??null}});
    captureState();collectOnsets();pixels(d.args,d.drawn&&glError===renderer.gl.NO_ERROR,d.blank,d.visibleId);
   }catch(e){note('diagnostic','error',{message:String(e.message||e).slice(0,300)})}
  }
@@ -137,7 +137,7 @@ const DiagnosticUI=(()=>{
   // Check relevant model state; do not claim an exact rollback if an existing handler failed.
   const current=snapshot(),model=JSON.parse(tlSnapshot());
   const equal=(a,b)=>D.diff(a,b).length===0;
-  if(!equal(current.controls,s.preset.controls)||!equal(current.colors,s.preset.colors)||!equal(current.effects,s.preset.effects)||!equal(current.director??null,s.preset.director??null)||!equal(model,s.timeline)||!equal(DJMixer.snapshot(),s.dj)||!equal(CueUI.fullSnapshot(),s.cues)||!equal(DropDiagnostic.snapshot(),s.drop))throw Error('Rollback state differs; inspect report');
+  if(!equal(current.controls,s.preset.controls)||!equal(current.colors,s.preset.colors)||!equal(current.effects,s.preset.effects)||!equal(current.director??null,s.preset.director??null)||!equal(current.fxLab??null,s.preset.fxLab??null)||!equal(model,s.timeline)||!equal(DJMixer.snapshot(),s.dj)||!equal(CueUI.fullSnapshot(),s.cues)||!equal(DropDiagnostic.snapshot(),s.drop))throw Error('Rollback state differs; inspect report');
  }
  function check(){if(canceled)throw Error('Canceled by user');if(songGeneration!==generation)throw Error('Song changed');if(performance.now()>deadline)throw Error('Diagnostic deadline exceeded');if(exporting||timeline.importing||performanceIsRecording())throw Error('Editor became busy')}
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -244,7 +244,7 @@ const DiagnosticUI=(()=>{
  by('diagStop').onclick=()=>stopCopy().catch(e=>status('Copy: '+e.message));
  by('diagRun').onclick=launch;
  by('diagSave').onclick=()=>{if(!lastReport)return;const url=URL.createObjectURL(new Blob([JSON.stringify(lastReport)],{type:'application/json'})),a=make('a',{href:url,download:'BeatRender-Diagnostics.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
- by('diagSchema').onclick=async()=>{try{await copyPresetText(JSON.stringify({version:1,type:'beatrender-diagnostic',name:'Test',limits:D.LIMITS,controls:PRESET_CONTROLS,colors:Object.fromEntries(COLORS.map(([k,,min,max])=>[k,[min,max]])),effects:FX.map(x=>x[0]),effectFields:{on:'boolean',value:[0,100],mode:['constant','react','both'],band:['bass','sub','beat','mid','high']},dj:DJMixer.schema(),directorSchema:AdaptiveFX.schema(),ui:[...safeUI],click:[...safeClicks],reset:'reset:<registered parameter path>',duration:getDuration(),steps:[{op:'set',path:'controls.audioDriver',value:'hybrid'},{op:'set',path:'controls.sensitivity',value:100},{op:'segment',start:0,end:Math.min(5,getDuration()),label:'Hybrid 100'}]},null,2));status('Diagnostic schema copied')}catch(e){status(e.message)}};
+ by('diagSchema').onclick=async()=>{try{await copyPresetText(JSON.stringify({version:1,type:'beatrender-diagnostic',name:'Test',limits:D.LIMITS,controls:PRESET_CONTROLS,colors:Object.fromEntries(COLORS.map(([k,,min,max])=>[k,[min,max]])),effects:FX.map(x=>x[0]),effectFields:{on:'boolean',value:[0,100],mode:['constant','react','both'],band:['bass','sub','beat','mid','high']},dj:DJMixer.schema(),directorSchema:AdaptiveFX.schema(),fxLabSchema:FXLabCore.schema(),ui:[...safeUI],click:[...safeClicks],reset:'reset:<registered parameter path>',duration:getDuration(),steps:[{op:'set',path:'controls.audioDriver',value:'hybrid'},{op:'set',path:'controls.sensitivity',value:100},{op:'segment',start:0,end:Math.min(5,getDuration()),label:'Hybrid 100'}]},null,2));status('Diagnostic schema copied')}catch(e){status(e.message)}};
  window.addEventListener('error',e=>{note('window','error',{message:String(e.message||'JavaScript error').slice(0,300)})});
  window.addEventListener('unhandledrejection',e=>{note('window','error',{message:String(e.reason?.message||'Unhandled rejection').slice(0,300)})});
  function disarm(){if(!runner){armed=null;by('diagRun').disabled=true}}

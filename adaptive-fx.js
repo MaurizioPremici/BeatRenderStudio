@@ -1,5 +1,6 @@
 'use strict';
 // Adaptive FX Director: bounded data, deterministic source time, no playback history.
+const adaptiveLab=typeof module!=='undefined'?require('./fx-lab'):FXLabCore;
 const AdaptiveFX=(()=>{
  const classes=['bass','mid','high','balanced','quiet'], modes=['constant','react','both'],bands=['sub','bass','mid','high','beat'];
  const limits=Object.freeze({scenes:64,cues:2048,keysPerEffect:256,totalKeys:32768,seconds:86400});
@@ -40,13 +41,14 @@ const AdaptiveFX=(()=>{
    return out;
   }
   function grade(raw){obj(raw,colorKeys,'colors');return Object.fromEntries(Object.entries(raw).map(([k,v])=>{const [,,lo,hi]=colors.find(c=>c[0]===k);return [k,number(v,lo,hi,k)]}))}
+  function labBlock(raw,duration=null,partial=false){const v=adaptiveLab.block(raw,{duration,partial});for(const s of Object.values(v)){keyCount+=(s.keyframes?.length??0)+Object.values(s.paramKeyframes??{}).reduce((n,k)=>n+k.length,0);if(keyCount>limits.totalKeys)fail('total keyframe limit')}return v}
   const source=input.scenes??{};
   if(!source||typeof source!=='object'||Array.isArray(source)||Object.keys(source).length>limits.scenes)fail('scene count');
   const scenes={};
   for(const [id,s] of Object.entries(source)){
    if(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/.test(id)||['constructor','prototype','__proto__'].includes(id))fail('invalid scene ID');
-   obj(s,['label','effects','colors'],'scene '+id);
-   scenes[id]={label:name(s.label??id,'scene label'),effects:settings(s.effects??{}),colors:grade(s.colors??{})};
+   obj(s,['label','effects','colors','fxLab'],'scene '+id);
+   scenes[id]={label:name(s.label??id,'scene label'),effects:settings(s.effects??{}),colors:grade(s.colors??{}),...(own(s,'fxLab')?{fxLab:labBlock(s.fxLab)}:{})};
   }
   const ref=(x,label)=>{if(typeof x!=='string'||!own(scenes,x))fail('unknown scene '+label);return x};
   let auto=null;
@@ -58,18 +60,18 @@ const AdaptiveFX=(()=>{
   if(mode!=='manual'&&!auto)fail('adaptive/hybrid needs auto mapping');
   const cues=input.cues??[];if(!Array.isArray(cues)||cues.length>limits.cues)fail('cue count');
   const normalized=cues.map((s,i)=>{
-   obj(s,['label','start','end','scene','effects','colors','fadeIn','fadeOut','composition'],'cue '+i);
+   obj(s,['label','start','end','scene','effects','colors','fxLab','fadeIn','fadeOut','composition'],'cue '+i);
    const start=number(s.start,0,limits.seconds,'cue start'),end=number(s.end,0,limits.seconds,'cue end'),d=end-start;
    if(d<.02)fail('cue must last at least 0.02 seconds');
    const fadeIn=number(s.fadeIn??0,0,d,'fadeIn'),fadeOut=number(s.fadeOut??0,0,d,'fadeOut');
    if(fadeIn+fadeOut>d+1e-8)fail('cue fades exceed duration');
-   return {label:name(s.label??'Cue '+(i+1),'cue label'),start,end,scene:s.scene==null?null:ref(s.scene,'cue'),composition:choice(s.composition??'replace',['replace','overlay'],'composition'),fadeIn,fadeOut,effects:settings(s.effects??{},d,true),colors:grade(s.colors??{})};
+   return {label:name(s.label??'Cue '+(i+1),'cue label'),start,end,scene:s.scene==null?null:ref(s.scene,'cue'),composition:choice(s.composition??'replace',['replace','overlay'],'composition'),fadeIn,fadeOut,effects:settings(s.effects??{},d,true),colors:grade(s.colors??{}),...(own(s,'fxLab')?{fxLab:labBlock(s.fxLab,d,true)}:{})};
   }).sort((a,b)=>a.start-b.start);
   for(let i=1;i<normalized.length;i++)if(normalized[i].start<normalized[i-1].end)fail('overlapping cues; use one cue with independent FX keyframes');
   let overrides=null;if(input.overrides!=null){
-   obj(input.overrides,['effects','colors'],'manual overrides');
-   overrides={effects:settings(input.overrides.effects??{}),colors:grade(input.overrides.colors??{})};
-   if(!Object.keys(overrides.effects).length&&!Object.keys(overrides.colors).length)overrides=null;
+   obj(input.overrides,['effects','colors','fxLab'],'manual overrides');
+   overrides={effects:settings(input.overrides.effects??{}),colors:grade(input.overrides.colors??{}),...(own(input.overrides,'fxLab')?{fxLab:labBlock(input.overrides.fxLab)}:{})};
+   if(!Object.keys(overrides.effects).length&&!Object.keys(overrides.colors).length&&!Object.keys(overrides.fxLab??{}).length)overrides=null;
   }
   return {version:1,enabled,mode,intensity,auto,scenes,cues:normalized,accent:settings(input.accent??{}),...(overrides?{overrides}:{})};
  }
@@ -114,9 +116,9 @@ const AdaptiveFX=(()=>{
  function level(s,e,t){if(!s?.on)return 0;const g=clamp(Number(e[s.band])||0),v=valueAt(s,t)/100;return v*(s.mode==='constant'?1:s.mode==='react'?g:.35+.65*g)}
  function materialize(scene,fx,colors,energy,base,local=0,overlay=false){
   return {effects:fx.map(([k],i)=>own(scene.effects,k)?level(scene.effects[k],energy,local):overlay?base.effects[i]:0),
-   colors:colors.map(([k],i)=>own(scene.colors,k)?scene.colors[k]/(k==='hue'?1:100):base.colors[i])};
+   colors:colors.map(([k],i)=>own(scene.colors,k)?scene.colors[k]/(k==='hue'?1:100):base.colors[i]),...(own(scene,'fxLab')||own(base,'lab')?{lab:own(scene,'fxLab')?adaptiveLab.resolve(scene.fxLab,energy,local,base.lab??{},overlay):base.lab??{}}:{})};
  }
- function blend(a,b,w){return {effects:a.effects.map((v,i)=>mix(v,b.effects[i],w)),colors:a.colors.map((v,i)=>mix(v,b.colors[i],w))}}
+ function blend(a,b,w){return {effects:a.effects.map((v,i)=>mix(v,b.effects[i],w)),colors:a.colors.map((v,i)=>mix(v,b.colors[i],w)),...(own(a,'lab')||own(b,'lab')?{lab:adaptiveLab.blend(a.lab??{},b.lab??{},w)}:{})}}
  const effectDefaults={on:true,value:100,mode:'react',band:'beat'};
  function evaluate(config,spectrum,t,energy,base,fx,colors){
   if(!config?.enabled||!Number.isFinite(t))return {...base,info:null};
@@ -136,7 +138,8 @@ const AdaptiveFX=(()=>{
    if(cue&&t<cue.end){
     const from=cue.scene?config.scenes[cue.scene]:{effects:{},colors:{}},effects={...from.effects};
     for(const [k,v] of Object.entries(cue.effects))effects[k]={...effectDefaults,...effects[k],...v};
-    const target=materialize({effects,colors:{...from.colors,...cue.colors}},fx,colors,energy,out,t-cue.start,cue.composition==='overlay');
+    const lab=own(from,'fxLab')||own(cue,'fxLab')?{fxLab:adaptiveLab.merge(from.fxLab,cue.fxLab)}:{};
+    const target=materialize({effects,colors:{...from.colors,...cue.colors},...lab},fx,colors,energy,out,t-cue.start,cue.composition==='overlay');
     const w=smooth(Math.min(cue.fadeIn?(t-cue.start)/cue.fadeIn:1,cue.fadeOut?(cue.end-t)/cue.fadeOut:1));
     out=blend(out,target,w);info={...info,cue:cue.label,cueWeight:w,cueStart:cue.start,cueEnd:cue.end,scene:cue.scene??'inline'};
    }
@@ -146,7 +149,8 @@ const AdaptiveFX=(()=>{
   if(manual){
    for(let i=0;i<fx.length;i++){const k=fx[i][0];if(own(manual.effects,k))result.effects[i]=level(manual.effects[k],energy,0)}
    for(let i=0;i<colors.length;i++){const k=colors[i][0];if(own(manual.colors,k))result.colors[i]=manual.colors[k]/(k==='hue'?1:100)}
-   info={...info,manualEffects:Object.keys(manual.effects),manualColors:Object.keys(manual.colors)};
+   if(manual.fxLab)result.lab=adaptiveLab.resolve(manual.fxLab,energy,0,result.lab??{},true);
+   info={...info,manualEffects:Object.keys(manual.effects),manualColors:Object.keys(manual.colors),...(manual.fxLab?{manualLab:Object.keys(manual.fxLab)}:{})};
   }
   return {...result,info:{...info,intensity:config.intensity}};
  }
@@ -160,7 +164,7 @@ const AdaptiveFX=(()=>{
    quiet:{label:'Atmosphere',effects:{vignette:E(24,'constant'),ambient:E(6,'constant'),lightLeaks:E(8,'both','mid')},colors:{saturation:85,contrast:98}}
   },cues:[],accent:{glowBurst:E(10,'react','beat')}};
  }
- function schema(){return {version:1,modes:['manual','adaptive','hybrid'],classes,limits,scene:{label:'string',effects:{'<fx-id>':{on:true,value:50,mode:'react',band:'beat'}},colors:{contrast:110}},cue:{label:'string',start:10,end:20,scene:'optional scene ID',composition:'replace or overlay',fadeIn:.25,fadeOut:.25,effects:{wave:{value:60,mode:'both',band:'sub',interpolation:'smooth',keyframes:[[0,10],[5,80],[10,20]]}},colors:{temperature:-15}},auto:starter().auto,overrides:{effects:{wave:{on:true,value:55,mode:'both',band:'sub'}},colors:{contrast:120}},note:'Times in seconds. Cues override automatic scenes in hybrid mode. Effects omitted by replace are off; overlay preserves unspecified levels. Manual keyframes use seconds relative to cue start. Interpolation linear (default), smooth or step.'}}
+ function schema(){return {version:1,modes:['manual','adaptive','hybrid'],classes,limits,scene:{label:'string',effects:{'<fx-id>':{on:true,value:50,mode:'react',band:'beat'}},colors:{contrast:110}},cue:{label:'string',start:10,end:20,scene:'optional scene ID',composition:'replace or overlay',fadeIn:.25,fadeOut:.25,effects:{wave:{value:60,mode:'both',band:'sub',interpolation:'smooth',keyframes:[[0,10],[5,80],[10,20]]}},colors:{temperature:-15}},auto:starter().auto,fxLabSchema:adaptiveLab.schema(),overrides:{effects:{wave:{on:true,value:55,mode:'both',band:'sub'}},colors:{contrast:120}},note:'Times in seconds. Cues override automatic scenes in hybrid mode. Effects omitted by replace are off; overlay preserves unspecified levels. Manual keyframes use seconds relative to cue start. Interpolation linear (default), smooth or step.'}}
  return {validate,compile,evaluate,starter,schema,classify,valueAt,limits};
 })();
 if(typeof module!=='undefined')module.exports=AdaptiveFX;

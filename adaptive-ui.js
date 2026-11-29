@@ -7,7 +7,7 @@ const AdaptiveUI=(()=>{
  function assertAvailable(next){
   if(next?.enabled&&(performanceIsRecording()||performanceReplay()))throw Error('Stop Performance REC / replay before enabling Adaptive FX Director');
  }
- function overrideCount(){return Object.keys(config?.overrides?.effects??{}).length+Object.keys(config?.overrides?.colors??{}).length}
+ function overrideCount(){return Object.keys(config?.overrides?.effects??{}).length+Object.keys(config?.overrides?.colors??{}).length+Object.keys(config?.overrides?.fxLab??{}).length}
  function refresh(){
   if(!by('adaptiveEnabled'))return;
   const busy=exporting||performanceIsRecording()||performanceReplay()||timeline.importing;
@@ -22,20 +22,22 @@ const AdaptiveUI=(()=>{
   by('adaptiveConfigInfo').textContent=config?Object.keys(config.scenes).length+' scenes · '+config.cues.length+' timed cues'+rangeWarning():'Load a starter or paste a director preset';
   if(!isEnabled()){lastStatus='';by('adaptiveStatus').textContent=config?'OFF · static preset':'OFF · no director preset'}
  }
- function set(next){assertAvailable(next);config=next;lastStatus='';lastVisual=null;refresh()}
+ function set(next){assertAvailable(next);config=next;lastStatus='';lastVisual=null;refresh();if(typeof FXLabUI!=='undefined')FXLabUI.rebuild()}
  function clear(){set(null)}
  function resolve(t,energy,base){return AdaptiveFX.evaluate(config,previewSpectrum,t,energy,base,FX,COLORS)}
  function manualEffect(k){return config?.enabled?config.overrides?.effects?.[k]??null:null}
  function manualColor(k){return config?.enabled&&Object.hasOwn(config.overrides?.colors??{},k)?config.overrides.colors[k]:null}
+ function manualLab(k){return config?.enabled?config.overrides?.fxLab?.[k]??null:null}
+ function labOverrides(){return config?.enabled?JSON.parse(JSON.stringify(config.overrides?.fxLab??{})):{} }
  function effectControl(k,fallback){return {...(manualEffect(k)??fallback)}}
  function colorControl(k,fallback){return manualColor(k)??fallback}
  function updateOverride(kind,k,value){
   if(!isEnabled()||exporting)return false;
-  const o=config.overrides??(config.overrides={effects:{},colors:{}});
-  if(value===null){delete o[kind][k];if(!Object.keys(o.effects).length&&!Object.keys(o.colors).length)delete config.overrides;refresh();return true}
-  o[kind][k]=kind==='effects'?{on:!!value.on,value:Number(value.value),mode:value.mode,band:value.band}:Number(value);refresh();return true;
+  const o=config.overrides??(config.overrides={effects:{},colors:{}});if(kind==='fxLab'&&!o.fxLab)o.fxLab={};
+  if(value===null){delete o[kind][k];if(o.fxLab&&!Object.keys(o.fxLab).length)delete o.fxLab;if(!overrideCount())delete config.overrides;refresh();return true}
+  o[kind][k]=kind==='effects'?{on:!!value.on,value:Number(value.value),mode:value.mode,band:value.band}:kind==='fxLab'?FXLabCore.block({[k]:value})[k]:Number(value);refresh();return true;
  }
- function clearManual(){if(!config||exporting)return;delete config.overrides;refresh();controls();readJSON()}
+ function clearManual(){if(!config||exporting)return;delete config.overrides;refresh();controls();if(typeof FXLabUI!=='undefined')FXLabUI.rebuild();readJSON()}
  function decorate(row,kind,key){
   const btn=document.createElement('button');btn.type='button';btn.className='manualAuto';btn.textContent='AUTO';btn.title='Release manual override and resume director for '+key;btn.setAttribute('aria-label',btn.title);
   btn.onclick=()=>{if(updateOverride(kind,key,null)){controls();readJSON()}};row.dataset.directorKind=kind;row.dataset.directorKey=key;row.append(btn);updateRow(row);
@@ -81,5 +83,5 @@ const AdaptiveUI=(()=>{
   refresh();
  }
  window.addEventListener('DOMContentLoaded',init);
- return {isEnabled,snapshot,assertAvailable,refresh,set,clear,resolve,show,rangeWarning,manualEffect,manualColor,effectControl,colorControl,updateOverride,clearManual,decorate,updateRow};
+ return {isEnabled,snapshot,assertAvailable,refresh,set,clear,resolve,show,rangeWarning,manualEffect,manualColor,manualLab,labOverrides,effectControl,colorControl,updateOverride,clearManual,decorate,updateRow};
 })();
