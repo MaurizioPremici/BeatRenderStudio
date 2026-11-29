@@ -114,9 +114,9 @@ class Renderer {
  clearLogo(){this.hasLogo=false;}
  image(img){const gl=this.gl;const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);let src=img;const iw=img.videoWidth||img.width,ih=img.videoHeight||img.height;if(iw>max||ih>max){src=document.createElement('canvas');const ratio=max/Math.max(iw,ih);src.width=Math.max(1,Math.round(iw*ratio));src.height=Math.max(1,Math.round(ih*ratio));src.getContext('2d').drawImage(img,0,0,src.width,src.height)}this.w=src.videoWidth||src.width;this.h=src.videoHeight||src.height;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);}
  rawImage(w,h,bytes){const gl=this.gl;this.w=w;this.h=h;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,bytes);}
- clearBlack(){const gl=this.gl;this.lab?.reset();gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT)}
+ clearBlack(){const gl=this.gl;this.overlayError=null;this.labError=null;this.lab?.reset();gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT)}
  drawBase(time,colors,fx,bands,fit,zoom,x,y,ring,energy,fade,vignette,drop,target=null){const gl=this.gl,u=this.u;if(!target)gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.logoTexture);gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.enableVertexAttribArray(this.pos);gl.vertexAttribPointer(this.pos,2,gl.FLOAT,false,0,0);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.useProgram(this.program);gl.uniform2f(u.res,this.canvas.width,this.canvas.height);gl.uniform2f(u.im,this.w,this.h);gl.uniform2f(u.pan,x,y);gl.uniform1f(u.tm,time);gl.uniform1f(u.fit,fit==='contain'?1:0);gl.uniform1f(u.zoom,zoom);gl.uniform1fv(u['c[0]'],colors);gl.uniform1fv(u['f[0]'],fx);gl.uniform1fv(u['bands[0]'],bands);gl.uniform1i(u.pic,0);gl.uniform1i(u.logo,1);gl.uniform4f(u.ringShape,ring.x,1-ring.y,ring.size,ring.width);gl.uniform3fv(u.ringTint,ring.tint);gl.uniform3f(u.ringStyle,ring.response,ring.glow,ring.logoScale);gl.uniform2f(u.ringEnergy,energy.beat,energy.bass);gl.uniform4f(u.elasticStyle,ring.elastic,ring.elasticAmount,ring.coreOpacity,ring.orbitSpeed);gl.uniform3f(u.elasticDrive,ring.kickImpact,Math.min(1.5,(energy.sub||0)*ring.subGain),ring.shapeDistortion);gl.uniform2f(u.logoSize,this.logoW,this.logoH);gl.uniform1f(u.logoOpacity,this.hasLogo?ring.logoOpacity:0);gl.uniform3f(u.clipFade,fade.amount,fade.white,fade.mode||0);gl.uniform1f(u.softVignette,Math.max(0,Math.min(1,vignette)));gl.uniform4f(u.dropCamera,drop.zoom||0,drop.shake||0,drop.rotation||0,drop.flash||0);gl.uniform1f(u.dropTime,drop.local||0);gl.drawArrays(gl.TRIANGLES,0,6);}
- draw(time,colors,fx,bands,fit,zoom,x,y,ring,energy,fade={amount:0,white:0},vignette=0,drop={},lab=null){
+ drawFX(time,colors,fx,bands,fit,zoom,x,y,ring,energy,fade={amount:0,white:0},vignette=0,drop={},lab=null){
   const gl=this.gl,active=Object.keys(lab?.effects??{}).filter(k=>lab.effects[k].amount>.00001).sort(),useLab=active.length>0;
   const args=[time,colors,fx,bands,fit,zoom,x,y,ring,energy],base=()=>this.drawBase(...args,fade,vignette,drop);
   if(!useLab){if(!lab?.probe){this.lab?.reset();this.labFault=null}this.labError=null;base();return}
@@ -137,6 +137,11 @@ class Renderer {
    this.lab?.reset();gl.bindFramebuffer(gl.FRAMEBUFFER,null);base();
    if(lab?.strict||lab?.probe)throw Error(message);
   }finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.logoTexture);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture)}
+ }
+ draw(time,colors,fx,bands,fit,zoom,x,y,ring,energy,fade={amount:0,white:0},vignette=0,drop={},lab=null){
+  this.overlayError=null;this.drawFX(time,colors,fx,bands,fit,zoom,x,y,ring,energy,fade,vignette,drop,lab);
+  if(!lab?.spectrumLayers?.length)return;
+  try{if(!this.spectrumOverlay)this.spectrumOverlay=new SpectrumOverlayRenderer(this.gl);this.spectrumOverlay.draw(lab.spectrumLayers,bands,fade,this.canvas.width,this.canvas.height);const e=this.gl.getError();if(e!==this.gl.NO_ERROR)throw Error('WebGL error 0x'+e.toString(16))}catch(e){this.overlayError='Spectrum Visualizer: '+e.message;if(lab.strict||lab.probe)throw Error(this.overlayError)}
  }
  prepareLab(ids){if(!ids.length)return 0;if(!this.lab)this.lab=new FXLabRenderer(this.gl,this.canvas);this.labFault=null;this.labError=null;return this.lab.prepare(ids,{retry:true})}
  resetLabHistory(){this.lab?.reset();this.labFault=null;this.labError=null}
