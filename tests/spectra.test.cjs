@@ -30,7 +30,7 @@ assert.throws(()=>S.analyze({sampleRate:0,channels:[tone]}));n++;assert.throws((
 // Exact stereo power packing and decimated low FFT: compare single channel
 // against in-phase/anti-phase copies and check alias suppression at 44.1 kHz.
 const sr44=44100,n44=sr44*2,sine=(hz,amp)=>Float32Array.from({length:n44},(_,i)=>amp*Math.sin(2*Math.PI*hz*i/sr44));
-const lo=sine(90,.3),hi=sine(8900,.3);
+const lo=sine(90,.3),hi=sine(10935,.3);
 const mono=S.analyze({sampleRate:sr44,channels:[lo]}),stereo=S.analyze({sampleRate:sr44,channels:[lo,Float32Array.from(lo,x=>-x)]}),ali=S.analyze({sampleRate:sr44,channels:[hi]});
 eq(stereo.resolution.longDecimation,4);eq(stereo.resolution.longSampleRate,11025);
 const a=mono.frames.rows[40],b=stereo.frames.rows[40];
@@ -40,4 +40,13 @@ ok(ali.frames.rows[40][7]<-65,'no strong low-frequency alias');ok(ali.frames.row
 const ramp=Float32Array.from({length:sr*8},(_,i)=>.015*10**(Math.min(6,i/sr)*.1)*Math.sin(2*Math.PI*90*i/sr));
 const gradual=S.analyze({sampleRate:sr,channels:[ramp]});
 ok(gradual.candidates.some(c=>c.type==='build_candidate'),'gradual build detected');
+eq(m.summary.bandReferenceP95DbFS.length,6);eq(m.summary.bandPowerShares.length,6);near(m.summary.bandPowerShares.reduce((a,b)=>a+b,0),1,.001,'global band shares');
+ok(m.sections.every(s=>s.relativeBandActivity.length===6&&s.relativeBandActivity.every(v=>v>=0&&v<=1)),'relative activity');
+ok(compact.windows.rows.every(r=>r.length===compact.windows.columns.length),'window schema');
+eq(S.page(m,{view:'windows',start:2,end:6,windowSeconds:2}).rows[0].length,compact.windows.columns.length);
+ok(S.page(m,{view:'events',eventSource:'spectral',eventKind:'mid',limit:256}).rows.every(r=>r[2]==='mid'),'event kind filter');
+assert.throws(()=>S.page(m,{view:'events',eventSource:'classic',eventKind:'mid'}));n++;
+const pulses=new Float32Array(sr*12);for(let i=0;i<pulses.length;i++){const t=i/sr,d=t%.5;pulses[i]=.6*Math.exp(-d*40)*Math.sin(2*Math.PI*100*d)}
+const detected=S.analyze({sampleRate:sr,channels:[pulses]});eq(detected.events.spectral.filter(e=>e[2]==='broad').length,23);
+near(detected.tempo.bpm,120,2,'native measured-pulse tempo');
 console.log(n+' Spectra assertions passed');

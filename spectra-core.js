@@ -2,7 +2,7 @@
 // Spectra: native offline music information retrieval, independent of the FX renderer.
 // All time coordinates are decoded source PCM seconds. No DJ, sensitivity, or offset.
 function createSpectraCore(rhythmFit){
- const VERSION='0.1.1',TYPE='beatrender-spectra';
+ const VERSION='0.1.2',TYPE='beatrender-spectra';
  const LIMITS=Object.freeze({samples:120000000,duration:1800,channels:8,frames:90001,page:256});
  const EDGES=[20,40,60,90,130,180,250,350,500,700,1000,1400,2000,2800,4000,5600,8000,11200,16000,20000];
  const GROUPS=['sub','bass','lowMid','mid','highMid','high'];
@@ -111,7 +111,11 @@ function createSpectraCore(rhythmFit){
   const values=rows.map(r=>r[col]),positive=values.filter(v=>v>0),p90=quantile(positive,.9),p50=quantile(positive,.5);
   const minimum=Math.max(.65,p50*.65,p90*.12),events=[];let last=-Infinity;
   for(let i=1;i<values.length-1;i++){
-   const v=values[i],t=rows[i][0];if(v<minimum||v<values[i-1]||v<=values[i+1]||rows[i][5]<.10)continue;
+   const v=values[i];if(v<minimum||v<values[i-1]||v<=values[i+1])continue;
+   // Centered FFTs can see an onset before the nonoverlapping PCM block.
+   let activity=0,anchor=i,bestRise=3;const end=Math.min(values.length-1,i+Math.max(1,Math.ceil(.04/step)));
+   for(let j=Math.max(1,i-1);j<=end;j++){activity=Math.max(activity,rows[j][5]);const rise=rows[j][2]-rows[j-1][2];if(rows[j][5]>=.1&&rise>bestRise){bestRise=rise;anchor=j}}
+   if(activity<.10)continue;const t=rows[anchor][0];
    const r=Math.max(2,Math.round(.3/step)),local=[];for(let j=Math.max(0,i-r);j<=Math.min(values.length-1,i+r);j++)if(j!==i)local.push(values[j]);
    const med=quantile(local,.5),mad=quantile(local.map(x=>Math.abs(x-med)),.5);
    if(v<med+Math.max(.35,2.5*mad)||t-last<.075)continue;
@@ -119,7 +123,7 @@ function createSpectraCore(rhythmFit){
   }
   return events;
  }
- const WINDOW_FIELDS=['start','end','rmsDbFS','peakDbFS','energy','subDb','bassDb','lowMidDb','midDb','highMidDb','highDb','centroidHz','fluxDb','attacks','dominantBand'];
+ const WINDOW_FIELDS=['start','end','rmsDbFS','peakDbFS','energy','subDb','bassDb','lowMidDb','midDb','highMidDb','highDb','centroidHz','fluxDb','attacks','dominantBand',...GROUPS.map(k=>k+'RelativeActivity'),'relativeDominance'];
  function aggregate(rows,start,end,attacks=[]){
   let i=Math.max(0,lower(rows,start)-1),w=0,rms=0,peak=-120,energy=0,cent=0,centW=0,flux=0;const gp=Array(6).fill(0),supported=Array(6).fill(false),chroma=Array(12).fill(0);
   for(;i<rows.length&&rows[i][0]<end;i++){const r=rows[i],dt=Math.max(0,Math.min(end,r[1])-Math.max(start,r[0]));if(!dt)continue;w+=dt;rms+=power(r[2])*dt;peak=Math.max(peak,r[3]);energy+=r[5]*dt;flux+=r[16]*dt;
@@ -131,8 +135,16 @@ function createSpectraCore(rhythmFit){
   const count=lower(attacks,end)-lower(attacks,start),d=Math.max(1e-9,w),ct=sum(chroma);
   return {row:[round(start,6),round(end,6),round(db(rms/d),3),round(peak,3),round(energy/d),...gp.map((v,k)=>supported[k]?round(db(v/d),3):null),centW?round(cent/centW,1):null,round(flux/d),count,dominant],shares:fractions,chroma:chroma.map(v=>ct?v/ct:0)};
  }
+ function activities(row,refs){
+  const values=refs.map((ref,i)=>ref==null||ref<-110||row[5+i]==null?0:round(clamp((row[5+i]-(ref-42))/42)));
+  const ranked=values.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+  return {values,dominant:ranked[0][0]<.12?'quiet':ranked[0][0]-ranked[1][0]<.12?'balanced':GROUPS[ranked[0][1]]};
+ }
+ function windowRow(map,start,end){
+  const row=aggregate(map.frames.rows,start,end,map.events.preferredAttacks).row,a=activities(row,map.summary.bandReferenceP95DbFS);return [...row,...a.values,a.dominant];
+ }
  function windows(map,step){
-  const out=[];for(let t=0;t<map.source.duration-1e-8;t+=step)out.push(aggregate(map.frames.rows,t,Math.min(map.source.duration,t+step),map.events.preferredAttacks).row);return out;
+  const out=[];for(let t=0;t<map.source.duration-1e-8;t+=step)out.push(windowRow(map,t,Math.min(map.source.duration,t+step)));return out;
  }
  function tempo(attacks,duration){
   const rows=[];for(let start=0;start<duration;start+=8){const end=Math.min(duration,start+8),lo=Math.max(0,start-2),hi=Math.min(duration,end+2),local=attacks.slice(lower(attacks,lo),lower(attacks,hi)).map(e=>({t:e[0],strength:e[1]}));
@@ -183,7 +195,7 @@ function createSpectraCore(rhythmFit){
   const cuts=[0,...candidates.map(x=>x.time),duration],sections=[];
   for(let i=0;i<cuts.length-1;i++){
    const a=cuts[i],b=cuts[i+1],v=aggregate(rows,a,b,attacks),r=v.row,kind=r[2]<Math.max(-80,p95-35)?'quiet':r[2]>=p95-6?'high_energy':r[2]<p95-18?'low_energy':'moderate_energy';
-   sections.push({id:'S'+String(i+1).padStart(3,'0'),start:round(a,6),end:round(b,6),activity:kind,rmsDbFS:r[2],peakDbFS:r[3],energy:r[4],dominantBand:r[14],bandPowerShares:v.shares.map(x=>round(x)),pitchClassProfile:v.chroma.map(x=>round(x)),centroidHz:r[11],meanFluxDb:r[12],attacks:r[13],boundary:i?candidates[i-1].type:'start'});
+   const activity=activities(r,map.summary.bandReferenceP95DbFS);sections.push({relativeBandActivity:activity.values,relativeDominance:activity.dominant,id:'S'+String(i+1).padStart(3,'0'),start:round(a,6),end:round(b,6),activity:kind,rmsDbFS:r[2],peakDbFS:r[3],energy:r[4],dominantBand:r[14],bandPowerShares:v.shares.map(x=>round(x)),pitchClassProfile:v.chroma.map(x=>round(x)),centroidHz:r[11],meanFluxDb:r[12],attacks:r[13],boundary:i?candidates[i-1].type:'start'});
   }
   const similarity=[];for(let i=0;i<sections.length;i++){
    let best=null;const a=sections[i];if(a.activity==='quiet'||a.end-a.start<2)continue;
@@ -226,16 +238,23 @@ function createSpectraCore(rhythmFit){
    for(let k=0;k<EDGES.length-1;k++){const a=old[22+k],b=r[22+k];if(a==null||b==null)continue;const g=k<5?0:k<12?1:2;sums[g]+=Math.max(0,Math.max(floor,b)-Math.max(floor,a));counts[g]++}
    const per=sums.map((v,k)=>v/Math.max(1,counts[k]));r[16]=round(sum(sums)/Math.max(1,sum(counts)));for(let k=0;k<3;k++)r[17+k]=round(per[k]);
   }
+  const bandReferenceP95DbFS=GROUPS.map((_,k)=>{const a=rows.map(r=>r[6+k]).filter(v=>v!=null);return a.length?round(quantile(a,.95),3):null});
   const spectral=[...onsetPeaks(rows,16,'broad',step),...onsetPeaks(rows,17,'low',step),...onsetPeaks(rows,18,'mid',step),...onsetPeaks(rows,19,'high',step)].sort((a,b)=>a[0]-b[0]||a[2].localeCompare(b[2]));
   const classic=copyEvents(input.classicEvents,duration,'Classic'),prism=copyEvents(input.prismEvents,duration,'PRISM'),preferred=prism.length?prism:classic.length?classic:spectral.filter(e=>e[2]==='broad').map(e=>e.slice(0,2));
-  const map={type:TYPE,schemaVersion:1,analysisVersion:VERSION,source:{duration:round(duration,6),sampleRate:sr,channels:channels.length,samplesPerChannel:length},resolution:{pcmHopSamples:hop,frameSeconds:step,shortFFT:shortN,longFFT:longN,longSampleRate:longSr,longDecimation:factor,longSourceEquivalentFFT:longSourceN,longChromaMaxHz:Math.min(5000,longSr*.39),longEveryFrames:longEvery,longUpdateSeconds:longEvery*step,bandEdgesHz:EDGES,frequencyBandSupport:short.support.map((v,i)=>i<5?long.support[i]:v),pitchClasses:NOTES},summary:{rmsDbFS:round(db(total/(length*channels.length)),3),samplePeakDbFS:round(db(peak**2),3),samplesAtOrAboveFullScale:clip,rmsP10DbFS:round(p10,3),rmsP50DbFS:round(p50,3),rmsP95DbFS:round(p95,3),rmsSpreadP95P10Db:round(p95-p10,3),preferredAttackSource:prism.length?'PRISM low-frequency detector':classic.length?'Classic low-frequency detector':'Spectra broad flux'},frames:{columns:FIELDS,rows},events:{spectral,classic,prism,preferredAttacks:preferred},tempo:tempo(preferred,duration),limitations:[
+  const map={type:TYPE,schemaVersion:1,analysisVersion:VERSION,source:{duration:round(duration,6),sampleRate:sr,channels:channels.length,samplesPerChannel:length},resolution:{pcmHopSamples:hop,frameSeconds:step,shortFFT:shortN,longFFT:longN,longSampleRate:longSr,longDecimation:factor,longSourceEquivalentFFT:longSourceN,longChromaMaxHz:Math.min(5000,longSr*.39),longEveryFrames:longEvery,longUpdateSeconds:longEvery*step,bandEdgesHz:EDGES,frequencyBandSupport:short.support.map((v,i)=>i<5?long.support[i]:v),pitchClasses:NOTES},summary:{rmsDbFS:round(db(total/(length*channels.length)),3),samplePeakDbFS:round(db(peak**2),3),samplesAtOrAboveFullScale:clip,rmsP10DbFS:round(p10,3),rmsP50DbFS:round(p50,3),rmsP95DbFS:round(p95,3),rmsSpreadP95P10Db:round(p95-p10,3),bandReferenceP95DbFS,bandGroups:GROUPS,preferredAttackSource:prism.length?'PRISM low-frequency detector':classic.length?'Classic low-frequency detector':'Spectra broad flux'},frames:{columns:FIELDS,rows},events:{spectral,classic,prism,preferredAttacks:preferred},tempo:tempo(preferred,duration),limitations:[
    'PCM sample RMS/peak, not LUFS or oversampled true peak. Counts at full scale are not proof of clipping.',
    '20 ms PCM blocks; short centered FFT and anti-aliased, centered decimated long FFT every fifth block. Long low bands and chroma held until next update. FFT band powers are approximate and limited by Nyquist. Stereo FFT uses exact two-real-channel packing.',
    'Pitch-class evidence from spectral peaks; no verified key, chords, lyrics, vocals or separated instruments.',
    'Attacks are detector events, not verified beats/downbeats. Candidate drops, breaks, builds and section changes are heuristic interpretations, not confirmed semantic labels.',
-   'Scores describe evidence, not calibrated probabilities. No original audio is exported.'
+   'Physical dominantBand uses band-power share. Relative activity uses each band’s track P95 reference over a 42 dB range; relativeDominance is separate and can be balanced/quiet. Scores describe evidence, not calibrated probabilities. No original audio is exported.'
   ]};
   progress({phase:'structure',fraction:.91});Object.assign(map,structure(map));
+  const global=aggregate(rows,0,duration,preferred);map.summary.bandPowerShares=global.shares.map(x=>round(x));map.summary.pitchClassProfile=global.chroma.map(x=>round(x));map.summary.meanCentroidHz=global.row[11];
+  const broad=spectral.filter(e=>e[2]==='broad').map(e=>e.slice(0,2));
+  map.tempo.detectorComparison=[['Classic',classic],['PRISM',prism],['Spectra broad flux',broad]].map(([source,events])=>{
+   const t=events===preferred?map.tempo:events.length?tempo(events,duration):null;return {source,events:events.length,bpm:t?.bpm??null,lockedWindows:t?.lockedWindows??0,totalWindows:t?.totalWindows??0};
+  });
+  const primary=map.tempo.bpm;map.tempo.agreement=primary==null?'unresolved':map.tempo.detectorComparison.filter(x=>x.bpm!=null).length<2?'single_detector':map.tempo.detectorComparison.filter(x=>x.bpm!=null).every(x=>Math.abs(x.bpm-primary)/primary<=.03)?'consistent':'disagreement_or_half_double';
   map.summary.frameCount=rows.length;map.summary.spectralEventCount=spectral.length;map.summary.attackCount=preferred.length;map.summary.analysisWallMs=Date.now()-startTime;
   progress({phase:'ready',fraction:1});return map;
  }
@@ -259,11 +278,11 @@ function createSpectraCore(rhythmFit){
    if(cursor>total)fail('cursor outside selected view');rows=[];
    for(let j=cursor;j<Math.min(total,cursor+limit);j++){
     if(view==='frames')rows.push(source[a+j*stride]);
-    else{const t=start+j*step;rows.push(aggregate(source,t,Math.min(end,t+step),map.events.preferredAttacks).row)}
+    else{const t=start+j*step;rows.push(windowRow(map,t,Math.min(end,t+step)))}
    }
    return {...common,columns:view==='frames'?map.frames.columns:WINDOW_FIELDS,total,cursor,nextCursor:cursor+limit<total?cursor+limit:null,rows};
   }
-  else if(view==='events'){const kind=args.eventSource??'preferredAttacks';if(!['preferredAttacks','spectral','classic','prism'].includes(kind))fail('invalid event source');const a=map.events[kind];rows=a.slice(lower(a,start),lower(a,end));columns=kind==='spectral'?['time','strength','kind']:['time','strength'];common.eventSource=kind}
+  else if(view==='events'){const kind=args.eventSource??'preferredAttacks';if(!['preferredAttacks','spectral','classic','prism'].includes(kind))fail('invalid event source');const a=map.events[kind];rows=a.slice(lower(a,start),lower(a,end));if(args.eventKind!=null){if(kind!=='spectral'||!['broad','low','mid','high'].includes(args.eventKind))fail('eventKind requires spectral eventSource');rows=rows.filter(e=>e[2]===args.eventKind)}columns=kind==='spectral'?['time','strength','kind']:['time','strength'];common.eventSource=kind}
   else if(view==='sections')rows=map.sections.filter(r=>r.end>start&&r.start<end);
   else if(view==='candidates')rows=map.candidates.filter(r=>(r.end??r.time)>=start&&(r.start??r.time)<end);
   else if(view==='tempo')rows=map.tempo.windows.filter(r=>r.end>start&&r.start<end);

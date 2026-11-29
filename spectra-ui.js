@@ -29,13 +29,13 @@ const SpectraUI=(()=>{
   if(by('spectraCanvas')){const c=by('spectraCanvas');c.getContext('2d')?.clearRect(0,0,c.width,c.height)}
   refresh();
  }
- function cancel(){if(!job)return status();serial++;dispose(job);job=null;map=null;compactMap=null;phase='canceled';fraction=0;error='';refresh();return status()}
+ function cancel(){if(!job)return status();serial++;dispose(job);job=null;map=null;compactMap=null;phase='canceled';fraction=0;error='';enabled();return status()}
  function finish(j,result,detail){
   if(job!==j||j.id!==serial||j.generation!==songGeneration)return;
   dispose(j);job=null;fraction=0;
   if(result){try{result.analysisId=j.analysisId;compactMap=SpectraCore.compact(result);map=result;phase='ready';fraction=1;error='';try{render()}catch(e){by('spectraSummary').textContent='Map ready; preview unavailable: '+e.message}}catch(e){map=null;compactMap=null;phase='failed';error='Map generation: '+e.message}}
   else{map=null;compactMap=null;phase='failed';error=String(detail||'Analysis failed').slice(0,300)}
-  refresh();
+  enabled();
  }
  function events(duration){
   const valid=(t,s)=>Number.isFinite(t)&&t>=0&&t<duration&&Number.isFinite(s)&&s>=0&&s<=1;
@@ -53,14 +53,14 @@ const SpectraUI=(()=>{
   if(buffer.length*buffer.numberOfChannels>limits.samples||duration>limits.duration||buffer.numberOfChannels>limits.channels)throw Error('Spectra PCM limit exceeded; use a shorter source');
   const ev=events(duration);
   invalidate();generation=songGeneration;phase='copying PCM';started=performance.now();
-  const j={id:++serial,generation,analysisId:crypto.randomUUID(),worker:null,url:null,timer:null};job=j;refresh();
+  const j={id:++serial,generation,analysisId:crypto.randomUUID(),worker:null,url:null,timer:null};job=j;enabled();
   // Yield once so the panel can display progress before copying source PCM.
   setTimeout(()=>{
    if(job!==j||j.generation!==songGeneration)return;
    try{
     const channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i).slice());
     j.url=URL.createObjectURL(new Blob([workerSource()],{type:'text/javascript'}));j.worker=new Worker(j.url);
-    j.timer=setTimeout(()=>finish(j,null,'Spectra analysis exceeded 180 seconds'),180000);
+    const timeout=Math.min(600000,Math.max(180000,Math.ceil(duration*1000)));j.timer=setTimeout(()=>finish(j,null,'Spectra analysis timed out'),timeout);
     j.worker.onmessage=e=>{
      if(job!==j||j.generation!==songGeneration)return;
      const p=e.data?.progress;if(p){phase=String(p.phase||'analysis');fraction=Math.max(fraction,Math.min(1,Number(p.fraction)||0));refresh();return}
