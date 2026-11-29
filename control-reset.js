@@ -25,7 +25,7 @@ const ControlReset=(()=>{
   if(el.type==='range'&&el.parentElement.classList.contains('fxControl'))wrapper.classList.add('fxRangeReset');
   const btn=document.createElement('button');btn.type='button';btn.className='paramReset';btn.textContent='↺';btn.dataset.diagId='reset:'+el.dataset.param;
   const defaultValue=()=>typeof def==='function'?def():def;
-  const update=()=>{let v;try{v=defaultValue()}catch{}btn.disabled=el.disabled||v===undefined||v===null;btn.title='Reset '+(el.getAttribute('aria-label')||el.id||param)+' to '+(v===undefined?'default':String(v));btn.setAttribute('aria-label',btn.title)};
+  const update=()=>{let v;try{v=defaultValue()}catch{}btn.setAttribute('aria-disabled',String(el.disabled||v===undefined||v===null));btn.title='Reset '+(el.getAttribute('aria-label')||el.id||param)+' to '+(v===undefined?'default':String(v));btn.setAttribute('aria-label',btn.title)};
   btn.onpointerdown=update;btn.onfocus=update;
   btn.onclick=e=>{e.preventDefault();e.stopPropagation();if(el.disabled||exporting)return;try{const v=defaultValue();if(v!==undefined&&v!==null)set(el,v)}catch(err){say('Reset: '+err.message)}};
   el.before(wrapper);wrapper.append(el,btn);update();
@@ -33,7 +33,7 @@ const ControlReset=(()=>{
  function effectDefault(k){const f=FX.find(x=>x[0]===k);return {on:false,value:f?.[2]||0,mode:['scan','curve','vignette','frame','letterbox','film','burn','ring'].includes(k)?'constant':['ringPulse','ringSparks'].includes(k)?'react':'both',band:['zoom','shake','pulse','flash','ringPulse','ringSparks','punch','radialBlur','glowBurst','vignettePulse','rotation','smear'].includes(k)?'beat':['noise','particles','rgb','blocks','sparkle'].includes(k)?'high':'bass'}}
  function init(){
   const initialDrop=DropCore.builtins[0];
-  const extra={format:'0',performanceEffect:'drop',dropDuration:initialDrop.duration,dropIntensity:initialDrop.intensity,dropProfile:initialDrop.profile,dropPreset:'0',clipSpeed:1,trimIn:0,trimOut:()=>{const c=timeline.clips.find(x=>x.id===timeline.selected),a=c&&timeline.assets.find(x=>x.id===c.assetId);return a?(a.kind==='image'?Math.min(5,a.duration):a.duration):undefined},fadeIn:0,fadeOut:0,fadeInType:'black',fadeOutType:'black',timelineZoom:1,transitionDuration:1,audioVolume:1,cueSnap:false,cueTolerance:80};
+  const extra={format:'0',performanceEffect:'drop',performanceDuration:0.4,performanceIntensity:100,dropDuration:initialDrop.duration,dropIntensity:initialDrop.intensity,dropProfile:initialDrop.profile,dropPreset:'0',clipSpeed:1,trimIn:0,trimOut:()=>{const c=timeline.clips.find(x=>x.id===timeline.selected),a=c&&timeline.assets.find(x=>x.id===c.assetId);return a?(a.kind==='image'?Math.min(5,a.duration):a.duration):undefined},fadeIn:0,fadeOut:0,fadeInType:'black',fadeOutType:'black',cueColor:'#e55757',timelineZoom:1,transitionDuration:1,audioVolume:1,cueSnap:false,cueTolerance:80};
   const ids=new Set([...Object.keys(PRESET_CONTROLS),...Object.keys(extra)]);
   for(const id of ids){const el=document.getElementById(id);if(!el)continue;const def=Object.prototype.hasOwnProperty.call(extra,id)?extra[id]:staticDefaults.get(id);if(def!==undefined)attach(el,def,Object.prototype.hasOwnProperty.call(PRESET_CONTROLS,id)?'controls.'+id:'ui.'+id)}
  }

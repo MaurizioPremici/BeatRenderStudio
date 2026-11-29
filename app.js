@@ -91,13 +91,15 @@ audio.addEventListener('seeking',resetSpectrumPeaks);audio.addEventListener('loa
 let nativeExporting=false,nativeCancelled=false,nativePreparing=false;
 let average=0,beat=0,lastBeat=0;const bands=new Float32Array(16);
 function frame(now){requestAnimationFrame(frame);const fps=exporting?Number($('fps').value):60;if(now-lastFrame<1000/fps-2)return;lastFrame=now;if(!renderer||nativeExporting)return;tlFrame();performanceTick();const t=timeline.cursor,state=performanceVisual(t);
- let bass=0,mid=0,high=0,sub=0,beatBoost,beatGain;if(previewSpectrum&&(!audio.paused||timeline.clips.length||timeline.regions.length)){const e=sampleDrivenSpectrum(previewSpectrum,(timeline.clips.length||timeline.regions.length)?timeline.cursor:audio.currentTime,fps,state.response);sub=e.sub;bass=e.bass;mid=e.mid;high=e.high;beat=e.beat;beatBoost=e.beatBoost;beatGain=e.beatGain;bands.set(e.bands.map(v=>applySensitivity(v,state.response.gain)))}else{beat=0;bands.fill(0)}
+ const sampleTime=(timeline.clips.length||timeline.regions.length)?timeline.cursor:audio.currentTime;let bass=0,mid=0,high=0,sub=0,beatBoost,beatGain;if(previewSpectrum&&(!audio.paused||timeline.clips.length||timeline.regions.length)){const e=sampleDrivenSpectrum(previewSpectrum,sampleTime,fps,state.response);sub=e.sub;bass=e.bass;mid=e.mid;high=e.high;beat=e.beat;beatBoost=e.beatBoost;beatGain=e.beatGain;bands.set(e.bands.map(v=>applySensitivity(v,state.response.gain)))}else{beat=0;bands.fill(0)}
  const sens=state.response.gain,energy=reactiveEnergy({sub,bass,mid,high,beat,beatBoost,beatGain},sens);
  for(const key of ['bass','beat','mid','high']){const v=Math.round(energy[key]*100);$(key+'Value').textContent=v+'%';$(key+'Activity').value=v}
  const meter=beatMeterText(state.response);if($('beatMeterLabel').textContent!==meter)$('beatMeterLabel').textContent=meter;
  drawSpectrum(spectrumBank||analyser,audio.paused,spectrumFocus(timeline,fxValues,FX,energy,state.showVisualizer,state.response.mode,PrismDriver.mode(state.response)));const effects=activeEffects(energy,t,state);
  const colors=state.colors;
- try{if(timeline.clips.length&&timeline.blank)renderer.clearBlack();else renderer.draw((timeline.clips.length||timeline.regions.length)?timeline.cursor:audio.paused?now/1000:audio.currentTime,colors,effects,bands,state.fit,state.zoom,state.panX,state.panY,state.ring,energy,TimelineCore.fadeAt(tlVisibleClips(),timeline.cursor),state.vignette,DropCore.at(performanceRegions(t),t,TimelineCore.locate(tlVisibleClips(),t)?.clip.id))}catch(e){say('Rendering: '+e.message)}
+ const blank=!!(timeline.clips.length&&timeline.blank),visible=TimelineCore.locate(tlVisibleClips(),t),visibleId=visible?.clip.assetId??null;let args=null,drawn=false,drawError=null;
+ try{if(blank)renderer.clearBlack();else{args=[(timeline.clips.length||timeline.regions.length)?timeline.cursor:audio.paused?now/1000:audio.currentTime,colors,effects,bands,state.fit,state.zoom,state.panX,state.panY,state.ring,energy,TimelineCore.fadeAt(tlVisibleClips(),timeline.cursor),state.vignette,DropCore.at(performanceRegions(t),t,visible?.clip.id)];renderer.draw(...args)}drawn=true}catch(e){drawError=e.message;say('Rendering: '+e.message)}
+ if(typeof DiagnosticUI!=='undefined'&&DiagnosticUI.live())DiagnosticUI.frame({args,drawn,error:drawError,blank,visibleId,sampleTime,response:state.response,raw:{sub,bass,mid,high,beat,beatBoost:beatBoost??null,beatGain:beatGain??null},energy,bands,effects});
  const sec=(timeline.clips.length||timeline.regions.length)?timeline.cursor:audio.currentTime||0;$('time').textContent=`${Math.floor(sec/60).toString().padStart(2,'0')}:${Math.floor(sec%60).toString().padStart(2,'0')}`;
  if(recording){$('progress').value=clamp((sec-recording.start)/(recording.end-recording.start));if(sec>=recording.end-.025||audio.ended)finish(false)}else $('progress').value=transportDuration()?clamp(sec/transportDuration()):0;
 }
@@ -144,7 +146,7 @@ function applyPreset(raw){const next=validatePreset(raw,snapshot(),COLORS,FX);fo
 function getLibrary(){const s=localStorage.getItem(presetKey);if(!s)return [];const list=JSON.parse(s);if(!Array.isArray(list))throw Error('Invalid library');return list}
 function refreshLibrary(){const el=$('savedPresets');el.replaceChildren(make('option',{value:''},'Select preset'));for(const [i,p] of getLibrary().entries())el.append(make('option',{value:String(i)},p.name))}
 function guard(fn){return async()=>{try{if(!exporting)await fn()}catch(e){presetMessage('Error: '+e.message)}}}
-$('applyJSON').onclick=guard(()=>applyPreset(JSON.parse($('presetJSON').value)));
+$('applyJSON').onclick=guard(()=>{const p=JSON.parse($('presetJSON').value);if(p?.type==='beatrender-diagnostic'&&typeof DiagnosticUI!=='undefined'){const plan=DiagnosticUI.armPlan(p);presetMessage('Diagnostic plan armed: '+plan.name+' · press Play')}else applyPreset(p)});
 $('readJSON').onclick=guard(readJSON);
 async function copyPresetText(text){try{await navigator.clipboard.writeText(text)}catch(e){const tmp=make('textarea',{value:text});document.body.append(tmp);tmp.select();let ok=false;try{ok=document.execCommand('copy')}finally{tmp.remove()}if(!ok)throw e}}
 $('copyJSON').onclick=guard(async()=>{await copyPresetText($('presetJSON').value);presetMessage('JSON copied to clipboard')});

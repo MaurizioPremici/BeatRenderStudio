@@ -3,12 +3,12 @@
 // interface that a future MIDI host can call. No hardware permissions are requested.
 const DJMixer=(()=>{
  const D=BeatRenderDJCore, by=id=>document.getElementById(id);
- let settings=D.defaults(), graph=null, connecting=null, revision=0, applied=0, effective=D.defaults(), error=null, taps=[], pad=null;
+ let settings=D.defaults(), graph=null, connecting=null, revision=0, applied=0, effective=D.defaults(), error=null, taps=[], pad=null, monitoring=false, telemetryData=null;
  const listeners=new Set(), knobs=new Map(), buttons=new Map();
  const labels={off:'OFF',space:'SPACE',dubEcho:'DUB ECHO',sweep:'SWEEP',noise:'NOISE',crush:'CRUSH',filter:'FILTER',delay:'DELAY',echo:'ECHO',pingPong:'PING PONG',spiral:'SPIRAL',helix:'HELIX',reverb:'REVERB',flanger:'FLANGER',phaser:'PHASER',tripletFilter:'TRIPLET FILTER',trans:'TRANS',roll:'ROLL',tripletRoll:'TRIPLET ROLL',mobius:'MOBIUS'};
  const blocked=()=>exporting||performanceIsRecording()||performanceReplay();
  const snap=()=>({...settings});
- const read=()=>({requested:snap(),effective:{...effective},ready:!!graph,error,revision,applied,hardware:'adapter only; no device connected'});
+ const read=()=>({requested:snap(),effective:{...effective},ready:!!graph,error,revision,applied,telemetry:telemetryData,hardware:'adapter only; no device connected'});
  const audioSettings=()=>snap();
  const dry=()=>D.defaults();
  function status(){
@@ -39,6 +39,7 @@ const DJMixer=(()=>{
     node.port.onmessage=e=>{
      if(!graph||graph.node!==node)return;
      if(e.data?.type==='error'){error=String(e.data.message||'Audio DSP error');route(false);effective=dry();status();return}
+     if(e.data?.type==='telemetry'){telemetryData=e.data.data;return}
      if(e.data?.type==='applied'&&e.data.revision===graph.pending?.rev){applied=e.data.revision;effective={...graph.pending.target};route(!D.neutral(effective)&&!error);status()}
     };
     node.onprocessorerror=()=>{error='Audio processor stopped';route(false);effective=dry();status()};
@@ -48,7 +49,7 @@ const DJMixer=(()=>{
     analyser.disconnect(dryGain);analyser.disconnect(bassShelf);
     dryGain.connect(meter);wetGain.connect(meter);
     graph={ctx,node,dry:dryPath,wet:wetPath,meter,data:new Float32Array(meter.fftSize),pending:null};
-    sync();
+    node.port.postMessage({type:'telemetry',enabled:monitoring});sync();
    }catch(e){error=String(e.message||e);effective=dry();status()}
    finally{connecting=null}
   })();return connecting;
@@ -160,5 +161,6 @@ const DJMixer=(()=>{
   render();meter();
  }
  window.addEventListener('DOMContentLoaded',init);
- return {snapshot:snap,audioSettings,read,set,command,sync,connect,validate:patch=>D.validate(patch,settings),applyCC:(key,value)=>set({[key]:D.fromCC(key,value)},'hardware'),schema:()=>D.SPEC,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn)}};
+ function telemetry(on){monitoring=!!on;if(!monitoring)telemetryData=null;graph?.node.port.postMessage({type:'telemetry',enabled:monitoring})}
+ return {snapshot:snap,audioSettings,read,set,command,sync,connect,telemetry,validate:patch=>D.validate(patch,settings),applyCC:(key,value)=>set({[key]:D.fromCC(key,value)},'hardware'),schema:()=>D.SPEC,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn)}};
 })();

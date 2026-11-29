@@ -7,8 +7,8 @@ const CueUI=(()=>{
  const selectedCue=()=>cues.find(c=>c.id===selected)||null;
  function snapshot(){return {cues:CueCore.copy(cues),selected,serial}}
  function restore(s){cues=CueCore.copy(s.cues);selected=s.selected;serial=s.serial;render()}
- function mutate(next,id){undo.push(snapshot());if(undo.length>100)undo.shift();redo=[];cues=next;selected=id;render()}
- function add(){if(!allowed())return;try{const id=tlId(),n=serial+1,t=Math.max(0,Math.min(duration(),audio.currentTime));const next=CueCore.add(cues,{id,time:t,name:'Cue '+n,color:'#e55757'},duration());mutate(next,id);serial=n}catch(e){say('Cue: '+e.message)}}
+ function mutate(next,id,nextSerial=serial){undo.push(snapshot());if(undo.length>100)undo.shift();redo=[];cues=next;selected=id;serial=nextSerial;render()}
+ function add(){if(!allowed())return;try{const id=tlId(),n=serial+1,t=Math.max(0,Math.min(duration(),audio.currentTime));const next=CueCore.add(cues,{id,time:t,name:'Cue '+n,color:'#e55757'},duration());mutate(next,id,n)}catch(e){say('Cue: '+e.message)}}
  function edit(){if(!allowed()||!selectedCue())return;try{const next=CueCore.edit(cues,selected,{time:Number(by('cueTime').value),name:by('cueName').value,color:by('cueColor').value},duration());mutate(next,selected)}catch(e){say('Cue: '+e.message)}}
  function remove(){if(allowed()&&selectedCue())mutate(CueCore.remove(cues,selected),null)}
  function navigate(dir){if(!allowed())return;const c=CueCore.adjacent(cues,audio.currentTime,dir);if(c){selected=c.id;transportSeek(c.time,transportPlaying());render()}}
@@ -17,7 +17,7 @@ const CueUI=(()=>{
   const track=by('cueTrack'),c=selectedCue(),span=tlSpan();track.replaceChildren();track.classList.toggle('cueCollapsed',collapsed);by('cueFold').textContent=collapsed?'▸':'▾';by('cueFold').setAttribute('aria-expanded',String(!collapsed));
   if(!collapsed)for(const m of cues){const b=document.createElement('button');b.type='button';b.className='cuePoint'+(m.id===selected?' selected':'');b.dataset.diagId='cue:'+m.id;b.style.left=(100*m.time/span)+'%';b.style.setProperty('--cue-color',m.color);b.title=m.name+' · '+m.time.toFixed(3)+' s';b.setAttribute('aria-label',b.title);b.onclick=()=>{selected=m.id;render()};b.oncontextmenu=e=>{e.preventDefault();selected=m.id;remove()};track.append(b)}
   by('cueCount').textContent=String(cues.length);
-  by('cueEditor').hidden=collapsed||!c; if(c){by('cueName').value=c.name;by('cueTime').value=c.time.toFixed(4);by('cueTime').max=String(duration());by('cueColor').value=c.color}
+  by('cueEditor').hidden=collapsed||!c; if(c){by('cueName').value=c.name;by('cueTime').value=String(c.time);by('cueTime').max=String(duration());by('cueColor').value=c.color}
   by('cueUndo').disabled=!allowed()||!undo.length;by('cueRedo').disabled=!allowed()||!redo.length;by('cueDelete').disabled=!allowed()||!c;
  }
  function position(){const track=by('cueTrack');if(!track)return;track.style.setProperty('--playhead',100*Math.min(1,timeline.cursor/tlSpan())+'%');by('cueAdd').disabled=!allowed()}
