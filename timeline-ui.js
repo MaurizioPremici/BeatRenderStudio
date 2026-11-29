@@ -52,8 +52,8 @@ function tlAddFX(key,at=timeline.cursor){
  const limit=Math.max(tlDuration(),Number.isFinite(audio.duration)?audio.duration:0);if(limit<.04)throw Error('Load music or video first');
  if(timeline.regions.length>=100)throw Error('Maximum 100 FX regions');
  const start=Math.min(Math.max(0,at),Math.max(0,limit-.04));const end=Math.min(limit,start+2);
- const id=tlId(),s={...fxValues[key],on:true,value:fxValues[key].value||35};
- const selected=timeline.selected,selectedHit=selected&&TimelineCore.locate(timeline.clips,start,selected);const r=TimelineCore.scopeRegion({id,key,start,end,settings:s},selectedHit?timeline.clips:tlVisibleClips(),selectedHit?selected:undefined);if(r.end-r.start<.04)return;tlEdit(()=>{timeline.regions.push(r);timeline.selected=null;timeline.selectedFX=id});controls();
+ const settings=typeof AdaptiveUI!=='undefined'?AdaptiveUI.effectControl(key,fxValues[key]):fxValues[key],id=tlId(),s={...settings,on:true,value:settings.value||35};
+ const selected=timeline.selected,selectedHit=selected&&TimelineCore.locate(timeline.clips,start,selected);const r=TimelineCore.scopeRegion({id,key,start,end,settings:s},selectedHit?timeline.clips:tlVisibleClips(),selectedHit?selected:undefined);if(r.end-r.start<.04)return;tlEdit(()=>{timeline.regions.push(r);timeline.selected=null;timeline.selectedFX=id});const panel=tl('timelinePanel');if(panel&&'open'in panel)panel.open=true;controls();
 }
 function tlCutFX(id,t){if(timeline.regions.length>=100)throw Error('Maximum 100 FX regions');const nextId=tlId(),next=TimelineCore.splitRegion(timeline.regions,id,t,nextId);tlEdit(()=>{timeline.regions=next;timeline.selected=null;timeline.selectedFX=nextId})}
 let tlClipboard=null,tlContext=null;

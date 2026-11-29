@@ -38,4 +38,8 @@ ok(A.evaluate(manual,spec,15,en,baseFrame,FX,COLORS).colors[1]===1.4,'independen
 ok(A.evaluate(manual,spec,10,en,baseFrame,FX,COLORS).effects[i]===.1,'fade start');
 ok(Math.abs(A.evaluate(manual,spec,10.5,en,baseFrame,FX,COLORS).effects[i]-.1)<1e-10,'fade midpoint');
 reject(()=>A.validate({...manual,cues:[{start:0,end:1,effects:{wave:{value:null}}}]},FX,COLORS));
+const manualOverride=A.validate({...config,overrides:{effects:{wave:{on:true,value:73,mode:'constant',band:'sub'},bloom:{on:false,value:100,mode:'constant',band:'bass'}},colors:{contrast:137}}},FX,COLORS);
+for(const t of [0,5,9,15,20]){const v=A.evaluate(manualOverride,spec,t,en,baseFrame,FX,COLORS);ok(v.effects[i]===.73,'persistent manual wave '+t);ok(v.effects[0]===0,'persistent mute '+t);ok(v.colors[1]===1.37,'manual grade '+t)}
+const original=A.evaluate(config,spec,9,en,baseFrame,FX,COLORS);const restored=A.validate({...manualOverride,overrides:null},FX,COLORS);ok(JSON.stringify(A.evaluate(restored,spec,9,en,baseFrame,FX,COLORS))===JSON.stringify(original),'release manual restores exact director');
+reject(()=>A.validate({...config,overrides:{effects:{unknown:{value:40}}}},FX,COLORS));
 console.log(n+' adaptive core assertions passed');

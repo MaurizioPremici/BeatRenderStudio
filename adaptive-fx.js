@@ -13,7 +13,7 @@ const AdaptiveFX=(()=>{
  function name(x,label){if(typeof x!=='string'||!x.trim()||x.length>100)fail('invalid '+label);return x}
  function validate(input,fx,colors){
   if(input===null)return null;
-  obj(input,['version','enabled','mode','intensity','auto','scenes','cues','accent'],'director');
+  obj(input,['version','enabled','mode','intensity','auto','scenes','cues','accent','overrides'],'director');
   if(input.version!==1)fail('director version must be 1');
   const enabled=bool(input.enabled??true,'enabled'),mode=choice(input.mode??'hybrid',['manual','adaptive','hybrid'],'mode'),intensity=number(input.intensity??100,0,100,'intensity');
   const fxKeys=fx.map(x=>x[0]),colorKeys=colors.map(x=>x[0]);let keyCount=0;
@@ -66,7 +66,12 @@ const AdaptiveFX=(()=>{
    return {label:name(s.label??'Cue '+(i+1),'cue label'),start,end,scene:s.scene==null?null:ref(s.scene,'cue'),composition:choice(s.composition??'replace',['replace','overlay'],'composition'),fadeIn,fadeOut,effects:settings(s.effects??{},d,true),colors:grade(s.colors??{})};
   }).sort((a,b)=>a.start-b.start);
   for(let i=1;i<normalized.length;i++)if(normalized[i].start<normalized[i-1].end)fail('overlapping cues; use one cue with independent FX keyframes');
-  return {version:1,enabled,mode,intensity,auto,scenes,cues:normalized,accent:settings(input.accent??{})};
+  let overrides=null;if(input.overrides!=null){
+   obj(input.overrides,['effects','colors'],'manual overrides');
+   overrides={effects:settings(input.overrides.effects??{}),colors:grade(input.overrides.colors??{})};
+   if(!Object.keys(overrides.effects).length&&!Object.keys(overrides.colors).length)overrides=null;
+  }
+  return {version:1,enabled,mode,intensity,auto,scenes,cues:normalized,accent:settings(input.accent??{}),...(overrides?{overrides}:{})};
  }
  // OfflineSpectrum.tracks are independently calibrated BEFORE sensitivity.
  // Dominance means relative band activity, not absolute acoustic power or source separation.
@@ -136,7 +141,14 @@ const AdaptiveFX=(()=>{
     out=blend(out,target,w);info={...info,cue:cue.label,cueWeight:w,cueStart:cue.start,cueEnd:cue.end,scene:cue.scene??'inline'};
    }
   }
-  return {...blend(base,out,config.intensity/100),info:{...info,intensity:config.intensity}};
+  const result=blend(base,out,config.intensity/100),manual=config.overrides;
+  // Explicit manual overrides survive scene changes without mutating scene data.
+  if(manual){
+   for(let i=0;i<fx.length;i++){const k=fx[i][0];if(own(manual.effects,k))result.effects[i]=level(manual.effects[k],energy,0)}
+   for(let i=0;i<colors.length;i++){const k=colors[i][0];if(own(manual.colors,k))result.colors[i]=manual.colors[k]/(k==='hue'?1:100)}
+   info={...info,manualEffects:Object.keys(manual.effects),manualColors:Object.keys(manual.colors)};
+  }
+  return {...result,info:{...info,intensity:config.intensity}};
  }
  function starter(){
   const E=(value,mode='react',band='beat')=>({on:true,value,mode,band});
@@ -148,7 +160,7 @@ const AdaptiveFX=(()=>{
    quiet:{label:'Atmosphere',effects:{vignette:E(24,'constant'),ambient:E(6,'constant'),lightLeaks:E(8,'both','mid')},colors:{saturation:85,contrast:98}}
   },cues:[],accent:{glowBurst:E(10,'react','beat')}};
  }
- function schema(){return {version:1,modes:['manual','adaptive','hybrid'],classes,limits,scene:{label:'string',effects:{'<fx-id>':{on:true,value:50,mode:'react',band:'beat'}},colors:{contrast:110}},cue:{label:'string',start:10,end:20,scene:'optional scene ID',composition:'replace or overlay',fadeIn:.25,fadeOut:.25,effects:{wave:{value:60,mode:'both',band:'sub',interpolation:'smooth',keyframes:[[0,10],[5,80],[10,20]]}},colors:{temperature:-15}},auto:starter().auto,note:'Times in seconds. Cues override automatic scenes in hybrid mode. Effects omitted by replace are off; overlay preserves unspecified levels. Manual keyframes use seconds relative to cue start. Interpolation linear (default), smooth or step.'}}
+ function schema(){return {version:1,modes:['manual','adaptive','hybrid'],classes,limits,scene:{label:'string',effects:{'<fx-id>':{on:true,value:50,mode:'react',band:'beat'}},colors:{contrast:110}},cue:{label:'string',start:10,end:20,scene:'optional scene ID',composition:'replace or overlay',fadeIn:.25,fadeOut:.25,effects:{wave:{value:60,mode:'both',band:'sub',interpolation:'smooth',keyframes:[[0,10],[5,80],[10,20]]}},colors:{temperature:-15}},auto:starter().auto,overrides:{effects:{wave:{on:true,value:55,mode:'both',band:'sub'}},colors:{contrast:120}},note:'Times in seconds. Cues override automatic scenes in hybrid mode. Effects omitted by replace are off; overlay preserves unspecified levels. Manual keyframes use seconds relative to cue start. Interpolation linear (default), smooth or step.'}}
  return {validate,compile,evaluate,starter,schema,classify,valueAt,limits};
 })();
 if(typeof module!=='undefined')module.exports=AdaptiveFX;
