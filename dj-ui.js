@@ -30,27 +30,30 @@ const DJMixer=(()=>{
  async function connect(ctx,analyser,dryGain,bassShelf,wetGain){
   if(graph||connecting||error)return connecting;
   connecting=(async()=>{
+   let node,dryPath,wetPath,meter,removedDry=false,removedWet=false;
    try{
     if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')throw Error('AudioWorklet unavailable');
     await ctx.audioWorklet.addModule(new URL('dj-worklet.js',location.href));
-    const node=new AudioWorkletNode(ctx,'beatrender-dj',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
-    const dryPath=ctx.createGain(),wetPath=ctx.createGain(),meter=ctx.createAnalyser();
-    meter.fftSize=1024;dryPath.gain.value=1;wetPath.gain.value=0;
+    node=new AudioWorkletNode(ctx,'beatrender-dj',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
+    dryPath=ctx.createGain();wetPath=ctx.createGain();meter=ctx.createAnalyser();
+    meter.fftSize=1024;dryPath.gain.value=0;wetPath.gain.value=0;
     node.port.onmessage=e=>{
      if(!graph||graph.node!==node)return;
      if(e.data?.type==='error'){error=String(e.data.message||'Audio DSP error');route(false);effective=dry();status();return}
      if(e.data?.type==='telemetry'){telemetryData=e.data.data;return}
-     if(e.data?.type==='applied'&&e.data.revision===graph.pending?.rev){applied=e.data.revision;effective={...graph.pending.target};route(!D.neutral(effective)&&!error);status()}
+     if(e.data?.type==='applied'&&e.data.revision===graph.pending?.rev){applied=e.data.revision;effective=error?dry():{...graph.pending.target};route(!D.neutral(effective)&&!error);status()}
     };
     node.onprocessorerror=()=>{error='Audio processor stopped';route(false);effective=dry();status()};
     // The existing analyser is upstream of the DJ. This graph only changes sound.
     analyser.connect(dryPath);analyser.connect(node);node.connect(wetPath);
     for(const n of [dryPath,wetPath]){n.connect(dryGain);n.connect(bassShelf)}
-    analyser.disconnect(dryGain);analyser.disconnect(bassShelf);
-    dryGain.connect(meter);wetGain.connect(meter);
+    analyser.disconnect(dryGain);removedDry=true;analyser.disconnect(bassShelf);removedWet=true;
+    dryGain.connect(meter);wetGain.connect(meter);dryPath.gain.value=1;
     graph={ctx,node,dry:dryPath,wet:wetPath,meter,data:new Float32Array(meter.fftSize),pending:null};
     node.port.postMessage({type:'telemetry',enabled:monitoring});sync();
-   }catch(e){error=String(e.message||e);effective=dry();status()}
+   }catch(e){
+    if(graph)route(false);else{for(const n of [node,dryPath,wetPath])if(n){try{analyser.disconnect(n)}catch{}try{n.disconnect()}catch{}}if(meter){try{dryGain.disconnect(meter)}catch{}try{wetGain.disconnect(meter)}catch{}}if(removedDry)analyser.connect(dryGain);if(removedWet)analyser.connect(bassShelf)}
+    error=String(e.message||e);effective=dry();status()}
    finally{connecting=null}
   })();return connecting;
  }
@@ -137,6 +140,7 @@ const DJMixer=(()=>{
  }
  function init(){
   const panel=by('djConsole');
+  panel.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'||e.code==='NumpadEnter')e.stopPropagation()});
   by('openDJMixer').onclick=()=>{panel.hidden=false;render()};
   by('closeDJMixer').onclick=()=>{panel.hidden=true};
   by('djPower').onclick=()=>perform(()=>set({enabled:!settings.enabled}));

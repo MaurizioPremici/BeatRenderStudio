@@ -16,7 +16,7 @@ const CueUI=(()=>{
  function render(){
   const track=by('cueTrack'),c=selectedCue(),span=tlSpan();track.replaceChildren();track.classList.toggle('cueCollapsed',collapsed);by('cueFold').textContent=collapsed?'▸':'▾';by('cueFold').setAttribute('aria-expanded',String(!collapsed));
   if(!collapsed)for(const m of cues){const b=document.createElement('button');b.type='button';b.className='cuePoint'+(m.id===selected?' selected':'');b.dataset.diagId='cue:'+m.id;b.style.left=(100*m.time/span)+'%';b.style.setProperty('--cue-color',m.color);b.title=m.name+' · '+m.time.toFixed(3)+' s';b.setAttribute('aria-label',b.title);b.onclick=()=>{selected=m.id;render()};b.oncontextmenu=e=>{e.preventDefault();selected=m.id;remove()};track.append(b)}
-  by('cueCount').textContent=String(cues.length);
+  by('cueCount').textContent=String(cues.length);const list=by('cueList');list.replaceChildren(make('option',{value:''},'Select cue'));for(const m of cues)list.append(make('option',{value:m.id},m.name+' · '+m.time.toFixed(3)+' s'));list.value=selected||'';
   by('cueEditor').hidden=collapsed||!c; if(c){by('cueName').value=c.name;by('cueTime').value=String(c.time);by('cueTime').max=String(duration());by('cueColor').value=c.color}
   by('cueUndo').disabled=!allowed()||!undo.length;by('cueRedo').disabled=!allowed()||!redo.length;by('cueDelete').disabled=!allowed()||!c;
  }
@@ -24,10 +24,10 @@ const CueUI=(()=>{
  function resetSong(){cues=[];selected=null;undo=[];redo=[];serial=0;usedByTake=new WeakMap();render()}
  function snap(t,take){if(!by('cueSnap').checked||!take)return {time:t,id:null};let used=usedByTake.get(take);if(!used){used=new Set();usedByTake.set(take,used)}return CueCore.snap(cues,t,used,Math.max(take.start,take.pads.at(-1)?.start??take.start),Math.max(0,Math.min(.25,Number(by('cueTolerance').value)/1000||0)))}
  function consume(take,id){if(id&&take)usedByTake.get(take)?.add(id)}
- function fullSnapshot(){return {current:snapshot(),undo:CueCore.copy(undo),redo:CueCore.copy(redo)}}
- function restoreFull(s){undo=CueCore.copy(s.undo);redo=CueCore.copy(s.redo);restore(s.current)}
+ function fullSnapshot(){return {current:snapshot(),undo:CueCore.copy(undo),redo:CueCore.copy(redo),collapsed}}
+ function restoreFull(s){undo=CueCore.copy(s.undo);redo=CueCore.copy(s.redo);collapsed=!!s.collapsed;restore(s.current)}
  function init(){
-  by('cueAdd').onclick=add;by('cueApply').onclick=edit;by('cueDelete').onclick=remove;by('cuePrev').onclick=()=>navigate(-1);by('cueNext').onclick=()=>navigate(1);
+  by('cueAdd').onclick=add;by('cueList').onchange=()=>{selected=by('cueList').value||null;render()};by('cueApply').onclick=edit;by('cueDelete').onclick=remove;by('cuePrev').onclick=()=>navigate(-1);by('cueNext').onclick=()=>navigate(1);
   by('cueUndo').onclick=()=>history(undo,redo);by('cueRedo').onclick=()=>history(redo,undo);by('cueFold').onclick=()=>{collapsed=!collapsed;render()};
   document.addEventListener('keydown',e=>{if(e.code!=='KeyM'||e.repeat||e.isComposing||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,textarea,select,[contenteditable]')||!allowed())return;e.preventDefault();add()});
   render();position();

@@ -24,7 +24,7 @@ const DiagnosticUI=(()=>{
  function extras(){const out={};for(const id of safeUI){const el=by(id);if(el&&id!=='cueName')out[id]=readSafe(el)}return out}
  function state(){
   const p=snapshot(),dj=DJMixer.read();
-  return {controls:p.controls,colors:p.colors,effects:p.effects,preset:by('preset').value,ui:extras(),timeline:JSON.parse(tlSnapshot()),cues:CueUI.get(),transport:{loop:transport.loop,in:transport.in,out:transport.out,muted:transport.monitorMuted,playing:transportPlaying()},audio:{ready:audioReady,requested:by('audioDriver').value,effective:PrismDriver.mode(responseSettings()),prismStatus:prismAnalysis.status,generation:songGeneration},dj:{requested:dj.requested,effective:dj.effective,ready:dj.ready,error:dj.error,revision:dj.revision,applied:dj.applied},performance:{recording:performanceIsRecording(),replay:performanceReplay(),take:liveTake?{start:liveTake.start,end:liveTake.end,pads:liveTake.pads.length,keys:liveTake.keys.length}:null,activeTake:recordingTake?{pads:recordingTake.pads.length,keys:recordingTake.keys.length}:null},busy:{exporting,importing:timeline.importing}};
+  return {controls:p.controls,colors:p.colors,effects:p.effects,preset:by('preset').value,ui:extras(),drop:DropDiagnostic.snapshot()?.preset??null,timeline:JSON.parse(tlSnapshot()),cues:CueUI.get(),transport:{loop:transport.loop,in:transport.in,out:transport.out,muted:transport.monitorMuted,playing:transportPlaying()},audio:{ready:audioReady,requested:by('audioDriver').value,effective:PrismDriver.mode(responseSettings()),prismStatus:prismAnalysis.status,generation:songGeneration},dj:{requested:dj.requested,effective:dj.effective,ready:dj.ready,error:dj.error,revision:dj.revision,applied:dj.applied},performance:{recording:performanceIsRecording(),replay:performanceReplay(),take:liveTake?{start:liveTake.start,end:liveTake.end,pads:liveTake.pads.length,keys:liveTake.keys.length}:null,activeTake:recordingTake?{pads:recordingTake.pads.length,keys:recordingTake.keys.length}:null},busy:{exporting,importing:timeline.importing}};
  }
  function captureState(force=false){
   if(!cap)return;const now=performance.now();if(!force&&now-lastStateWall<150)return;lastStateWall=now;cap.register(inventory());if(cap.state(clock(),state()).length)epoch++;
@@ -120,7 +120,7 @@ const DiagnosticUI=(()=>{
   by('diagnosticPanel').open=true;by('diagRun').disabled=false;status('Armed: '+armed.name+' · '+armed.steps.length+' steps. Press Play or Run plan. No actions until then.');return armed;
  }
  function saveState(){
-  return {songGeneration,preset:snapshot(),presetPicker:by('preset').value,presetText:by('presetJSON').value,dropText:by('dropJSON').value,ui:extras(),dj:DJMixer.snapshot(),timeline:JSON.parse(tlSnapshot()),undo:timeline.undo.slice(),redo:timeline.redo.slice(),razor:timeline.razor,cues:CueUI.fullSnapshot(),transport:{in:transport.in,out:transport.out,loop:transport.loop,monitorMuted:transport.monitorMuted},cursor:audio.currentTime};
+  return {songGeneration,preset:snapshot(),presetPicker:by('preset').value,presetText:by('presetJSON').value,drop:DropDiagnostic.snapshot(),ui:extras(),dj:DJMixer.snapshot(),timeline:JSON.parse(tlSnapshot()),undo:timeline.undo.slice(),redo:timeline.redo.slice(),razor:timeline.razor,cues:CueUI.fullSnapshot(),transport:{in:transport.in,out:transport.out,loop:transport.loop,monitorMuted:transport.monitorMuted},cursor:audio.currentTime};
  }
  async function restoreState(s){
   if(s.songGeneration!==songGeneration)throw Error('Song changed; original project cannot be restored automatically');
@@ -128,7 +128,7 @@ const DiagnosticUI=(()=>{
   Object.assign(timeline,s.timeline,{undo:s.undo,redo:s.redo,razor:s.razor});CueUI.restoreFull(s.cues);
   applyPreset(s.preset);by('preset').value=s.presetPicker;
   DJMixer.set(s.dj,'rollback',true);
-  by('dropJSON').value=s.dropText;await by('dropApply').onclick();
+  if(s.drop)DropDiagnostic.restore(s.drop);
   for(const id of ['performanceEffect','performanceDuration','performanceIntensity','cueSnap','cueTolerance','audioVolume','timelineZoom','transitionDuration']){
    const el=by(id),v=s.ui[id];if(el&&v!==undefined&&v!==null){if(el.type==='checkbox')el.checked=v;else el.value=String(v)}
   }
@@ -137,7 +137,7 @@ const DiagnosticUI=(()=>{
   // Check relevant model state; do not claim an exact rollback if an existing handler failed.
   const current=snapshot(),model=JSON.parse(tlSnapshot());
   const equal=(a,b)=>D.diff(a,b).length===0;
-  if(!equal(current.controls,s.preset.controls)||!equal(current.colors,s.preset.colors)||!equal(current.effects,s.preset.effects)||!equal(model,s.timeline)||!equal(DJMixer.snapshot(),s.dj)||!equal(CueUI.get(),s.cues.current.cues))throw Error('Rollback state differs; inspect report');
+  if(!equal(current.controls,s.preset.controls)||!equal(current.colors,s.preset.colors)||!equal(current.effects,s.preset.effects)||!equal(model,s.timeline)||!equal(DJMixer.snapshot(),s.dj)||!equal(CueUI.fullSnapshot(),s.cues)||!equal(DropDiagnostic.snapshot(),s.drop))throw Error('Rollback state differs; inspect report');
  }
  function check(){if(canceled)throw Error('Canceled by user');if(songGeneration!==generation)throw Error('Song changed');if(performance.now()>deadline)throw Error('Diagnostic deadline exceeded');if(exporting||timeline.importing||performanceIsRecording())throw Error('Editor became busy')}
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -147,9 +147,8 @@ const DiagnosticUI=(()=>{
  }
  async function ready(){
   if(!audioReady)throw Error('Audio unavailable');
-  if(by('audioDriver').value==='classic')return;
-  ensurePrismAnalysis();await waitFor(()=>prismAnalysis.status==='ready'||prismAnalysis.status==='failed',180000,'PRISM analysis');
-  if(prismAnalysis.status!=='ready')throw Error('PRISM failed: '+prismAnalysis.detail);
+  if(by('audioDriver').value!=='classic'){ensurePrismAnalysis();await waitFor(()=>prismAnalysis.status==='ready'||prismAnalysis.status==='failed',180000,'PRISM analysis');if(prismAnalysis.status!=='ready')throw Error('PRISM failed: '+prismAnalysis.detail)}
+  if(!BeatRenderDJCore.neutral(DJMixer.snapshot())){let failed=null;audioGraph().catch(e=>{failed=e});await waitFor(()=>{const d=DJMixer.read();return failed||d.error||(d.ready&&d.applied===d.revision)},10000,'DJ audio processor');if(failed||DJMixer.read().error)throw Error('DJ audio unavailable: '+(failed?.message||DJMixer.read().error));await sleep(50);check()}
  }
  async function seekTo(t){
   audio.pause();transport.loop=false;
@@ -196,7 +195,7 @@ const DiagnosticUI=(()=>{
   await sleep(20);check();captureState(true);
  }
  async function execute(plan){
-  const saved=saveState();audio.pause();canceled=false;generation=songGeneration;deadline=performance.now()+360000;
+  const saved=saveState();validatePreset(saved.preset,saved.preset,COLORS,FX);audio.pause();canceled=false;generation=songGeneration;deadline=performance.now()+360000;
   start(plan);let reason='plan completed',stepsCompleted=0;
   try{
    timeline.selectedFX=null;timeline.selectedFXIds=[];controls();transport.loop=false;
@@ -248,5 +247,6 @@ const DiagnosticUI=(()=>{
  by('diagSchema').onclick=async()=>{try{await copyPresetText(JSON.stringify({version:1,type:'beatrender-diagnostic',name:'Test',limits:D.LIMITS,controls:PRESET_CONTROLS,colors:Object.fromEntries(COLORS.map(([k,,min,max])=>[k,[min,max]])),effects:FX.map(x=>x[0]),effectFields:{on:'boolean',value:[0,100],mode:['constant','react','both'],band:['bass','sub','beat','mid','high']},dj:DJMixer.schema(),ui:[...safeUI],click:[...safeClicks],reset:'reset:<registered parameter path>',duration:getDuration(),steps:[{op:'set',path:'controls.audioDriver',value:'hybrid'},{op:'set',path:'controls.sensitivity',value:100},{op:'segment',start:0,end:Math.min(5,getDuration()),label:'Hybrid 100'}]},null,2));status('Diagnostic schema copied')}catch(e){status(e.message)}};
  window.addEventListener('error',e=>{note('window','error',{message:String(e.message||'JavaScript error').slice(0,300)})});
  window.addEventListener('unhandledrejection',e=>{note('window','error',{message:String(e.reason?.message||'Unhandled rejection').slice(0,300)})});
- return {live,frame,armPlan};
+ function disarm(){if(!runner){armed=null;by('diagRun').disabled=true}}
+ return {live,frame,armPlan,disarm};
 })();

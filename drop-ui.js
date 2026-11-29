@@ -1,5 +1,6 @@
 'use strict';
 // The editor stores only preset data. Apply inserts one independent FX region.
+const DropDiagnostic={snapshot:()=>null,restore:()=>{throw Error('Drop controls not initialized')}};
 function initDropToolbox(){
  const $d=id=>document.getElementById(id),root=$d('dropToolbox'),json=$d('dropJSON'),fields=$d('dropFields'),status=$d('dropStatus'),picker=$d('dropPreset'),saved=$d('dropSaved'),storageKey='BeatRenderStudio.dropPresets.v1';
  let current=DropCore.validate(DropCore.builtins[0]);
@@ -9,7 +10,7 @@ function initDropToolbox(){
  const library=()=>{const data=JSON.parse(localStorage.getItem(storageKey)||'[]');if(!Array.isArray(data))throw Error('Invalid saved drop library');return data.map(DropCore.validate)};
  const refreshSaved=()=>{saved.replaceChildren(make('option',{value:''},'Saved drops'));for(const [i,p] of library().entries())saved.append(make('option',{value:String(i)},p.name))};
  for(const [i,p] of DropCore.builtins.entries())picker.append(make('option',{value:String(i)},p.name));for(const p of DropCore.profiles)$d('dropProfile').append(make('option',{value:p},p));
- for(const [k,name] of DropCore.channels){const row=make('label',{className:'dropField'}),text=make('span',{},name),slider=make('input',{id:'drop-'+k,type:'range',min:0,max:100,step:1}),out=make('output',{id:'drop-value-'+k});slider.setAttribute('aria-label',name);slider.oninput=()=>{current.effects[k]=Number(slider.value);refresh()};row.append(text,slider,out);ControlReset.attach(slider,DropCore.builtins[0].effects[k],'ui.drop-'+k);fields.append(row)}
+ for(const [k,name] of DropCore.channels){const row=make('label',{className:'dropField'}),text=make('span',{},name),slider=make('input',{id:'drop-'+k,type:'range',min:0,max:100,step:1}),out=make('output',{id:'drop-value-'+k});slider.setAttribute('aria-label',name);slider.oninput=()=>{current.effects[k]=Number(slider.value);refresh()};row.append(text,slider,out);if(typeof ControlReset!=='undefined')ControlReset.attach(slider,DropCore.builtins[0].effects[k],'ui.drop-'+k);fields.append(row)}
  picker.onchange=guard(()=>{current=DropCore.validate(DropCore.builtins[Number(picker.value)]);refresh();note('Preset ready')});
  for(const [id,key,numeric] of [['dropName','name',false],['dropDuration','duration',true],['dropIntensity','intensity',true],['dropProfile','profile',false]])$d(id).onchange=guard(()=>{current=DropCore.validate({...current,[key]:numeric?Number($d(id).value):$d(id).value});refresh()});
  const insert=(p,t)=>{const limit=Math.max(tlDuration(),Number.isFinite(audio.duration)?audio.duration:0);if(timeline.regions.length>=100)throw Error('Maximum 100 FX regions');const r=DropCore.region(p,t,limit,tlId());tlEdit(()=>{timeline.regions.push(r);timeline.selected=null;timeline.selectedFX=r.id});note('Inserted '+p.name+' at '+tlTime(t))};
@@ -25,5 +26,7 @@ function initDropToolbox(){
  $d('dropUpdate').onclick=guard(()=>{const r=timeline.regions.find(r=>r.id===timeline.selectedFX&&r.key==='drop');if(!r)throw Error('Select a drop block');current=read();const b=r.clipId?TimelineCore.bounds(timeline.clips).find(b=>b.c.id===r.clipId):null,limit=b?.end??Math.max(tlDuration(),Number.isFinite(audio.duration)?audio.duration:0);const next=DropCore.region(current,r.start,limit,r.id);tlEdit(()=>Object.assign(r,next,{clipId:r.clipId}));refresh();note('Selected drop updated')});
  const track=$d('effectTrack');track.addEventListener('dragover',e=>{if(!exporting&&!timeline.importing&&Array.from(e.dataTransfer.types).includes('application/x-beat-drop')){e.preventDefault();e.dataTransfer.dropEffect='copy'}});track.addEventListener('drop',e=>{const data=e.dataTransfer.getData('application/x-beat-drop');if(!data)return;e.preventDefault();try{if(!exporting&&!timeline.importing)insert(DropCore.validate(JSON.parse(data)),tlTrackTime(e,track))}catch(err){note(err.message)}});
  refresh();try{refreshSaved()}catch(e){note(e.message)}
+ DropDiagnostic.snapshot=()=>({preset:JSON.parse(JSON.stringify(current)),picker:picker.value,saved:saved.value,text:json.value});
+ DropDiagnostic.restore=s=>{current=DropCore.validate(s.preset);picker.value=s.picker;saved.value=s.saved;refresh();json.value=s.text};
 }
 window.addEventListener('DOMContentLoaded',initDropToolbox);
