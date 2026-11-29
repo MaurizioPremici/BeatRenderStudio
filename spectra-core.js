@@ -2,7 +2,7 @@
 // Spectra: native offline music information retrieval, independent of the FX renderer.
 // All time coordinates are decoded source PCM seconds. No DJ, sensitivity, or offset.
 function createSpectraCore(rhythmFit){
- const VERSION='0.1.0',TYPE='beatrender-spectra';
+ const VERSION='0.1.1',TYPE='beatrender-spectra';
  const LIMITS=Object.freeze({samples:120000000,duration:1800,channels:8,frames:90001,page:256});
  const EDGES=[20,40,60,90,130,180,250,350,500,700,1000,1400,2000,2800,4000,5600,8000,11200,16000,20000];
  const GROUPS=['sub','bass','lowMid','mid','highMid','high'];
@@ -41,12 +41,17 @@ function createSpectraCore(rhythmFit){
   run(channels,center){
    const {n,re,im,p,rev,win,cos,sin}=this,base=center-(n>>1);
    p.fill(0);
-   for(const c of channels){
-    for(let i=0;i<n;i++){const j=rev[i],k=base+i;re[j]=(k>=0&&k<c.length?c[k]:0)*win[i];im[j]=0}
+   // Two real channels packed into one complex FFT. Conjugate partners
+   // recover summed channel power exactly; no L/R cancellation.
+   for(let c=0;c<channels.length;c+=2){
+    const l=channels[c],r=channels[c+1];
+    if(r){for(let i=0;i<n;i++){const j=rev[i],k=base+i,w=win[i],inside=k>=0&&k<l.length;re[j]=(inside?l[k]:0)*w;im[j]=(inside?r[k]:0)*w}}
+    else{for(let i=0;i<n;i++){const j=rev[i],k=base+i;re[j]=(k>=0&&k<l.length?l[k]:0)*win[i];im[j]=0}}
     for(let len=2;len<=n;len<<=1){const half=len>>1,step=n/len;for(let k=0;k<n;k+=len)for(let j=0;j<half;j++){
      const a=k+j,b=a+half,w=j*step,x=cos[w]*re[b]-sin[w]*im[b],y=cos[w]*im[b]+sin[w]*re[b];re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y;
     }}
-    for(let i=1;i<p.length;i++)p[i]+=re[i]*re[i]+im[i]*im[i];
+    if(r){for(let i=1;i<p.length;i++){const j=n-i;p[i]+=.5*(re[i]*re[i]+im[i]*im[i]+re[j]*re[j]+im[j]*im[j])}}
+    else{for(let i=1;i<p.length;i++)p[i]+=re[i]*re[i]+im[i]*im[i]}
    }
    const norm=this.norm/channels.length;for(let i=1;i<p.length;i++)p[i]*=norm*(i===p.length-1?1:2);
    return p;
@@ -65,7 +70,7 @@ function createSpectraCore(rhythmFit){
   chroma(){
    // Peak-based pitch-class evidence, not a polyphonic pitch/chord transcription.
    const out=new Float64Array(12),p=this.p,step=this.sr/this.n;let maximum=0;
-   const lo=Math.max(2,Math.ceil(80/step)),hi=Math.min(p.length-2,Math.floor(5000/step));
+   const lo=Math.max(2,Math.ceil(80/step)),hi=Math.min(p.length-2,Math.floor(Math.min(5000,this.sr*.39)/step));
    for(let k=lo;k<=hi;k++)maximum=Math.max(maximum,p[k]);
    if(maximum<1e-11)return Array(12).fill(0);
    for(let k=lo;k<=hi;k++){const y=p[k];if(y<maximum*.005||y<=p[k-1]||y<p[k+1])continue;
@@ -75,6 +80,23 @@ function createSpectraCore(rhythmFit){
    }
    const total=sum(Array.from(out));return total?Array.from(out,v=>v/total):Array(12).fill(0);
   }
+ }
+ function decimate(channels,factor){
+  if(factor===1)return channels;
+  // Offline centered Blackman-windowed sinc: preserve sample-time origin,
+  // suppress aliases before the long FFT. Pitch classes use <=39% of new sr.
+  // Kernel cutoff 0.42*new sample rate; scale taps with decimation ratio.
+  const half=8*factor,n=2*half+1,cutoff=.42/factor,kernel=new Float64Array(n);let weight=0;
+  for(let j=-half;j<=half;j++){const sinc=j===0?2*cutoff:Math.sin(2*Math.PI*cutoff*j)/(Math.PI*j),w=.42+.5*Math.cos(Math.PI*j/half)+.08*Math.cos(2*Math.PI*j/half);kernel[j+half]=sinc*w;weight+=sinc*w}
+  for(let i=0;i<n;i++)kernel[i]/=weight;
+  return channels.map(c=>{
+   const out=new Float32Array(Math.ceil(c.length/factor));
+   for(let i=0;i<out.length;i++){const center=i*factor,a=center-half;let v=0;
+    if(a>=0&&a+n<=c.length){for(let j=0;j<n;j++)v+=c[a+j]*kernel[j]}
+    else{const lo=Math.max(0,-a),hi=Math.min(n,c.length-a);for(let j=lo;j<hi;j++)v+=c[a+j]*kernel[j]}
+    out[i]=v;
+   }return out;
+  });
  }
  function pcmFrame(channels,a,b){
   let s=0,peak=0,clip=0,l2=0,r2=0,lr=0;const stereo=channels.length===2;
@@ -148,8 +170,15 @@ function createSpectraCore(rhythmFit){
    return {type:p.kind,time:round(p.t,6),nearbyAttackSeconds:anchor,score:round(p.score),evidence:{rmsChangeDb:round(p.delta,3),lowChangeDb:round(p.lowDelta,3),lowShareChange:round(p.lowShareDelta),attacksPerSecondBefore:round(p.densityBefore),attacksPerSecondAfter:round(p.densityAfter),novelty:round(p.change)}};
   });
   // Independent gradual build proposals (4 s ramps), never semantic genre/drop claims.
-  const builds=[];for(let i=16;i<blocks.length;i+=4){const a=blocks[i-16].row,b=blocks[i].row,delta=b[2]-a[2];if(delta<5||b[2]<p95-12)continue;let rises=0;for(let j=i-15;j<=i;j++)if(blocks[j].row[2]>=blocks[j-1].row[2]-.5)rises++;if(rises<11)continue;const end=i*step;
-   if(builds.some(x=>Math.abs(x.end-end)<4))continue;builds.push({type:'build_candidate',start:round(end-4,6),end:round(end,6),score:round(clamp(delta/20*.7+rises/16*.3)),evidence:{rmsRiseDb:round(delta,3),nonDecreasingFraction:round(rises/16)}});
+  const builds=[];for(let i=16;i<blocks.length;i+=4){
+   const a=blocks[i-16].row,b=blocks[i].row,delta=b[2]-a[2];if(delta<5||b[2]<p95-12||a[2]<Math.max(-80,p95-40))continue;
+   let rises=0,positive=0,maxJump=0,sx=0,sy=0,sxx=0,syy=0,sxy=0;
+   for(let j=0;j<=16;j++){const y=blocks[i-16+j].row[2];sx+=j;sy+=y;sxx+=j*j;syy+=y*y;sxy+=j*y;
+    if(j){const d=y-blocks[i-17+j].row[2];if(d>=-.5)rises++;if(d>.15)positive++;maxJump=Math.max(maxJump,d)}}
+   const den=(17*sxx-sx*sx)*(17*syy-sy*sy),corr=den>0?(17*sxy-sx*sy)/Math.sqrt(den):0;
+   if(rises<11||positive<6||corr<.8||maxJump>delta*.45)continue;const end=i*step;
+   if(builds.some(x=>Math.abs(x.end-end)<4))continue;
+   builds.push({type:'build_candidate',start:round(end-4,6),end:round(end,6),score:round(clamp(delta/20*.5+corr*.5)),evidence:{rmsRiseDb:round(delta,3),nonDecreasingFraction:round(rises/16),increasingFraction:round(positive/16),linearTrendCorrelation:round(corr),largestStepFraction:round(maxJump/delta)}});
   }
   const cuts=[0,...candidates.map(x=>x.time),duration],sections=[];
   for(let i=0;i<cuts.length-1;i++){
@@ -172,19 +201,22 @@ function createSpectraCore(rhythmFit){
   if(length*channels.length>LIMITS.samples||duration>LIMITS.duration)fail('PCM exceeds bounded analysis size');
   const hop=Math.max(1,Math.round(sr*.02)),step=hop/sr,count=Math.ceil(length/hop);
   if(count>LIMITS.frames)fail('frame limit');
-  const shortN=2**Math.round(Math.log2(sr*.046)),longN=Math.min(32768,shortN*4),longEvery=5,short=new FFT(shortN,sr),long=new FFT(longN,sr);
+  const shortN=2**Math.round(Math.log2(sr*.046)),longSourceN=Math.min(32768,shortN*4),longEvery=5;
+  let factor=1;while(sr/(factor*2)>=10000&&factor<16)factor*=2;
+  const longN=longSourceN/factor,longSr=sr/factor,short=new FFT(shortN,sr),long=new FFT(longN,longSr);
+  progress({phase:'resampling',fraction:0});const longChannels=decimate(channels,factor);
   const rows=[];let low=null,chroma=null,total=0,peak=0,clip=0;
-  progress({phase:'spectral',fraction:0});
+  progress({phase:'spectral',fraction:.04});
   for(let i=0;i<count;i++){
    const a=i*hop,b=Math.min(length,a+hop),center=Math.floor((a+b)/2),pcm=pcmFrame(channels,a,b);
    total+=pcm.s;peak=Math.max(peak,pcm.peak);clip+=pcm.clip;
    short.run(channels,center);const band=short.bands(),shape=short.shape();
-   if(i%longEvery===0){long.run(channels,center);low=long.bands();chroma=long.chroma()}
+   if(i%longEvery===0){long.run(longChannels,Math.round(center/factor));low=long.bands();chroma=long.chroma()}
    for(let k=0;k<5;k++)band[k]=low[k];
    const groups=groupPowers(band),rms=db(pcm.rms),peakDb=db(pcm.peak**2);
    rows.push([round(a/sr,6),round(b/sr,6),round(rms,5),round(peakDb,5),round(Math.max(0,peakDb-rms),4),0,...groups.map(v=>v==null?null:round(db(v),5)),...shape.map((v,k)=>v==null?null:round(v,k===3?6:3)),0,0,0,0,round(pcm.correlation),round(pcm.side),...band.map(v=>v==null?null:round(db(v),5)),...chroma.map(v=>round(v,5))]);
    // Throttled progress messages, no DOM work per frame.
-   if(i%Math.max(1,Math.floor(count/100))===0)progress({phase:'spectral',fraction:.82*i/count});
+   if(i%Math.max(1,Math.floor(count/100))===0)progress({phase:'spectral',fraction:.04+.78*i/count});
   }
   progress({phase:'events',fraction:.83});
   const rmsValues=rows.map(r=>r[2]),p95=quantile(rmsValues,.95),p50=quantile(rmsValues,.5),p10=quantile(rmsValues,.1),floor=Math.max(-120,p95-75);
@@ -196,9 +228,9 @@ function createSpectraCore(rhythmFit){
   }
   const spectral=[...onsetPeaks(rows,16,'broad',step),...onsetPeaks(rows,17,'low',step),...onsetPeaks(rows,18,'mid',step),...onsetPeaks(rows,19,'high',step)].sort((a,b)=>a[0]-b[0]||a[2].localeCompare(b[2]));
   const classic=copyEvents(input.classicEvents,duration,'Classic'),prism=copyEvents(input.prismEvents,duration,'PRISM'),preferred=prism.length?prism:classic.length?classic:spectral.filter(e=>e[2]==='broad').map(e=>e.slice(0,2));
-  const map={type:TYPE,schemaVersion:1,analysisVersion:VERSION,source:{duration:round(duration,6),sampleRate:sr,channels:channels.length,samplesPerChannel:length},resolution:{pcmHopSamples:hop,frameSeconds:step,shortFFT:shortN,longFFT:longN,longEveryFrames:longEvery,longUpdateSeconds:longEvery*step,bandEdgesHz:EDGES,frequencyBandSupport:short.support.map((v,i)=>i<5?long.support[i]:v),pitchClasses:NOTES},summary:{rmsDbFS:round(db(total/(length*channels.length)),3),samplePeakDbFS:round(db(peak**2),3),samplesAtOrAboveFullScale:clip,rmsP10DbFS:round(p10,3),rmsP50DbFS:round(p50,3),rmsP95DbFS:round(p95,3),rmsSpreadP95P10Db:round(p95-p10,3),preferredAttackSource:prism.length?'PRISM low-frequency detector':classic.length?'Classic low-frequency detector':'Spectra broad flux'},frames:{columns:FIELDS,rows},events:{spectral,classic,prism,preferredAttacks:preferred},tempo:tempo(preferred,duration),limitations:[
+  const map={type:TYPE,schemaVersion:1,analysisVersion:VERSION,source:{duration:round(duration,6),sampleRate:sr,channels:channels.length,samplesPerChannel:length},resolution:{pcmHopSamples:hop,frameSeconds:step,shortFFT:shortN,longFFT:longN,longSampleRate:longSr,longDecimation:factor,longSourceEquivalentFFT:longSourceN,longChromaMaxHz:Math.min(5000,longSr*.39),longEveryFrames:longEvery,longUpdateSeconds:longEvery*step,bandEdgesHz:EDGES,frequencyBandSupport:short.support.map((v,i)=>i<5?long.support[i]:v),pitchClasses:NOTES},summary:{rmsDbFS:round(db(total/(length*channels.length)),3),samplePeakDbFS:round(db(peak**2),3),samplesAtOrAboveFullScale:clip,rmsP10DbFS:round(p10,3),rmsP50DbFS:round(p50,3),rmsP95DbFS:round(p95,3),rmsSpreadP95P10Db:round(p95-p10,3),preferredAttackSource:prism.length?'PRISM low-frequency detector':classic.length?'Classic low-frequency detector':'Spectra broad flux'},frames:{columns:FIELDS,rows},events:{spectral,classic,prism,preferredAttacks:preferred},tempo:tempo(preferred,duration),limitations:[
    'PCM sample RMS/peak, not LUFS or oversampled true peak. Counts at full scale are not proof of clipping.',
-   '20 ms PCM blocks; short centered FFT and long FFT every fifth block; long low bands and chroma held until the next long FFT. FFT band powers are approximate and limited by Nyquist.',
+   '20 ms PCM blocks; short centered FFT and anti-aliased, centered decimated long FFT every fifth block. Long low bands and chroma held until next update. FFT band powers are approximate and limited by Nyquist. Stereo FFT uses exact two-real-channel packing.',
    'Pitch-class evidence from spectral peaks; no verified key, chords, lyrics, vocals or separated instruments.',
    'Attacks are detector events, not verified beats/downbeats. Candidate drops, breaks, builds and section changes are heuristic interpretations, not confirmed semantic labels.',
    'Scores describe evidence, not calibrated probabilities. No original audio is exported.'

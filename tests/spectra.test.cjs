@@ -11,7 +11,7 @@ near(row[2],20*Math.log10(.5/Math.sqrt(2)),.2,'PCM RMS');
 ok(row[7]>row[9]+20,'bass vs mid');ok(at(10)[8]>at(10)[7]+15,'low mid vs bass');
 ok(at(16)[10]>at(16)[7]+20,'high mid vs bass');ok(at(16)[12]>2500,'centroid');
 const chroma=at(10).slice(-12);eq(chroma.indexOf(Math.max(...chroma)),9);
-ok(m.candidates.some(c=>c.type==='drop_candidate'&&Math.abs(c.time-5)<1.5),'drop candidate');
+ok(m.candidates.some(c=>c.type==='drop_candidate'&&Math.abs(c.time-5)<1.5),'drop candidate');ok(!m.candidates.some(c=>c.type==='build_candidate'&&c.start<5&&c.end>5),'step is not gradual build');
 ok(m.sections[0].start===0&&m.sections.at(-1).end===duration,'full coverage');
 ok(m.sections.every((s,i)=>s.end>s.start&&(!i||s.start===m.sections[i-1].end)),'section continuity');
 eq(m.summary.preferredAttackSource,'Classic low-frequency detector');near(m.tempo.bpm,120,1,'tempo');
@@ -27,4 +27,17 @@ const st=S.analyze({sampleRate:sr,channels:[tone,anti]});near(st.frames.rows[20]
 const atten=S.analyze({sampleRate:sr,channels:[Float32Array.from(tone,v=>v*.5)]});near(atten.summary.rmsDbFS-st.summary.rmsDbFS,-6.0206,.002,'gain shift');
 const lowRate=S.analyze({sampleRate:8000,channels:[new Float32Array(8000)]});eq(lowRate.frames.rows[0][22+18],null);ok(!lowRate.resolution.frequencyBandSupport[18],'unsupported frequency');
 assert.throws(()=>S.analyze({sampleRate:0,channels:[tone]}));n++;assert.throws(()=>S.analyze({sampleRate:sr,channels:[Float32Array.of(NaN)]}));n++;
+// Exact stereo power packing and decimated low FFT: compare single channel
+// against in-phase/anti-phase copies and check alias suppression at 44.1 kHz.
+const sr44=44100,n44=sr44*2,sine=(hz,amp)=>Float32Array.from({length:n44},(_,i)=>amp*Math.sin(2*Math.PI*hz*i/sr44));
+const lo=sine(90,.3),hi=sine(8900,.3);
+const mono=S.analyze({sampleRate:sr44,channels:[lo]}),stereo=S.analyze({sampleRate:sr44,channels:[lo,Float32Array.from(lo,x=>-x)]}),ali=S.analyze({sampleRate:sr44,channels:[hi]});
+eq(stereo.resolution.longDecimation,4);eq(stereo.resolution.longSampleRate,11025);
+const a=mono.frames.rows[40],b=stereo.frames.rows[40];
+for(const k of [6,7,8,9,10,11,12,13,14,15,...Array.from({length:19},(_,i)=>22+i)])if(a[k]!=null)near(a[k],b[k],.001,'packed FFT parity col '+k);
+near(a[7],20*Math.log10(.3/Math.sqrt(2)),.2,'decimated bass calibration');
+ok(ali.frames.rows[40][7]<-65,'no strong low-frequency alias');ok(ali.frames.rows[40][11]>-20,'real high frequency retained');
+const ramp=Float32Array.from({length:sr*8},(_,i)=>.015*10**(Math.min(6,i/sr)*.1)*Math.sin(2*Math.PI*90*i/sr));
+const gradual=S.analyze({sampleRate:sr,channels:[ramp]});
+ok(gradual.candidates.some(c=>c.type==='build_candidate'),'gradual build detected');
 console.log(n+' Spectra assertions passed');
