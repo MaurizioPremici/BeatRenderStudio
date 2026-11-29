@@ -7,7 +7,7 @@ function wavHeader(bytes){
  const b=Buffer.alloc(44);b.write('RIFF',0);b.writeUInt32LE(bytes+36,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(3,20);b.writeUInt16LE(2,22);b.writeUInt32LE(SR,24);b.writeUInt32LE(SR*8,28);b.writeUInt16LE(8,32);b.writeUInt16LE(32,34);b.write('data',36);b.writeUInt32LE(bytes,40);return b;
 }
 async function writeAll(f,b,pos){let n=0;while(n<b.length){const r=await f.write(b,n,b.length-n,pos+n);if(!r.bytesWritten)throw Error('DJ audio write failed');n+=r.bytesWritten}}
-async function prepareDJAudio(opts,source,ffmpegPath,signal){
+async function prepareDJAudio(opts,source,ffmpegPath,signal,notify=()=>{}){
  if(!Object.hasOwn(opts,'dj'))return null;
  const s=D.validate(opts.dj);if(D.neutral(s))return null;
  if(signal?.aborted)throw Error('Export canceled');
@@ -20,7 +20,7 @@ async function prepareDJAudio(opts,source,ffmpegPath,signal){
   handle=await fs.promises.open(file,'wx');await writeAll(handle,wavHeader(0),0);
   const dsp=new D.DSP(SR);dsp.set(s);
   child=spawn(ffmpegPath,['-hide_banner','-loglevel','error','-ss',String(opts.start),'-i',source,'-t',String(duration),'-vn','-sn','-dn','-ac','2','-ar',String(SR),'-f','f32le','pipe:1'],{stdio:['ignore','pipe','pipe'],shell:false});
-  let stderr='',failure=null,carry=Buffer.alloc(0),bytes=0;
+  let stderr='',failure=null,carry=Buffer.alloc(0),bytes=0,lastNotify=0;
   child.stderr.on('data',d=>stderr=(stderr+d.toString()).slice(-4000));child.on('error',e=>failure=e);
   const exit=new Promise(resolve=>child.on('close',resolve));
   const abort=()=>child?.kill('SIGTERM');signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)abort();
@@ -34,10 +34,10 @@ async function prepareDJAudio(opts,source,ffmpegPath,signal){
     dsp.process([l,r],[a,b]);
     for(let i=0;i<count;i++){out.writeFloatLE(a[i],i*8);out.writeFloatLE(b[i],i*8+4)}
     if(bytes+out.length>0xffffffff-36||bytes+out.length>Math.ceil(duration*SR+SR)*8)throw Error('DJ audio length exceeded');
-    await writeAll(handle,out,44+bytes);bytes+=out.length;
+    await writeAll(handle,out,44+bytes);bytes+=out.length;const now=Date.now();if(now-lastNotify>=250){lastNotify=now;notify({audioSeconds:bytes/8/SR,audioDuration:duration})}
    }
    const code=await exit;if(signal?.aborted)throw Error('Export canceled');if(code!==0||failure||carry.length||bytes===0)throw Error(failure?.message||stderr||'DJ audio decode failed');
-   await writeAll(handle,wavHeader(bytes),0);await handle.close();handle=null;finished=true;return {file,cleanup,frames:bytes/8,sampleRate:SR};
+   await writeAll(handle,wavHeader(bytes),0);await handle.close();handle=null;finished=true;notify({audioSeconds:bytes/8/SR,audioDuration:duration});return {file,cleanup,frames:bytes/8,sampleRate:SR};
   }finally{signal?.removeEventListener('abort',abort)}
  }finally{if(!finished){try{child?.kill('SIGTERM')}catch{}try{await handle?.close()}catch{}await cleanup()}}
 }
