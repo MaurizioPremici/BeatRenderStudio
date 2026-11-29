@@ -3,8 +3,8 @@
 ## STATO CORRENTE — candidato 0.8.9, 29/11/2026
 
 **Branch operativo:** `experiment/0.8.9`
-**Commit applicativo verificato:** `f758aa80be7a2ce87961d80764421573d9e7515a`
-**Tree applicativo:** `2813f27f695ae90a1c41884edbe509e3d4fdcdea`
+**Commit applicativo verificato:** `57f187c8d3e4e90c74428c2ad3ef93d4ce142172`
+**Tree applicativo:** `a9c331693845f339882f66abaffc626780647198`
 **Versione package.json:** 0.8.9 (candidato, non rilascio certificato).
 **Rollback:** `experiment/mcp-director` 0.8.8, `experiment/prism-driver` 0.8.7. Il ramo main resta separato. Le sezioni storiche sottostanti non prevalgono su questo stato.
 
@@ -19,6 +19,14 @@ L'utente ha autorizzato il batch unico, poi richiesto un pannello DJ dedicato al
 **Evidenze verificate in questa sessione:** sorgenti e test riletti dal commit applicativo indicato; eseguiti i file tests/update089.test.cjs (32 assert) e tests/dj.test.cjs (97 assert) in runtime JavaScript V8 con shim assert per equal/throws/ok, 129 assert passati; il secondo esercita tutti i 20 FX su PCM stereo sintetico, bypass, limiti, partizioni dei blocchi. Parsing tramite new Function riuscito per 14 file JS/CJS (inclusi core, UI, app, backend encoder e test). Non è un'esecuzione di npm test, non è collaudo Electron, AudioWorklet, FFmpeg end-to-end o GUI macOS. Nessun pacchetto ZIP creato/pubblicato in questa verifica. Il branch è candidato sperimentale: **GO a ulteriore validazione, NO-GO a rilascio definitivo finché non passano regressioni e test locali**.
 
 **Prossimo passo:** eseguire suite npm test/test:update089/test:encode/test:video e collaudo GUI macOS, routing dry/DJ, export statico, diagnostica manuale e piani JSON su segmenti ripetibili, reset e marker/REC. Verificare anche la leggibilità del mixer e l'eventuale impatto sulle prestazioni. Pubblicare una sola consegna dopo verifica, non ZIP per ogni modifica. Tutte le nuove decisioni vanno registrate qui. Il recupero parte dal [RECOVERY-PROMPT.md](RECOVERY-PROMPT.md).
+
+### Ultima decisione e verifica — console DJ professionale
+
+L'utente ha chiesto esplicitamente un layout ispirato a una console reale: manopole dove l'hardware ha rotativi, pulsanti dove ha pulsanti, fader verticali e indicatori LED, non slider generici. Riferimento verificato: Pioneer DJ DJM-A9, [scheda ufficiale](https://www.pioneerdj.com/it/product/dj-mixers/djm-a9/) e [manuale ufficiale](https://downloads.support.alphatheta.com/manuals/dj-mixers/DJM-A9/DJM-A9_DRI1785B_manual.pdf), sezioni Sound Color FX e Beat FX. Adattamento originale al solo canale musicale disponibile; niente copie di firmware, marchi grafici o quattro deck fittizi. Sono presenti manopole interattive di trim/EQ, COLOR/PARAMETER, selettore Beat FX, BPM, TIME, LEVEL/DEPTH; fader, meter, pulsanti FX, TAP, divisioni, selezione frequenze, X-PAD, ON/OFF e bypass. Nel ciclo finale l'EQ è disposto verticalmente accanto al fader, come un channel strip fisico. Il modulo controller è un adapter con ID/valori validati, non una connessione hardware già operativa. Solo musica: il segnale di analisi per i visivi rimane non processato, e la policy dry del REC visivo resta invariata. Gli effetti sono algoritmi originali approssimati: non dichiarare equivalenza sonora con il DJM-A9, né sincronismo BPM automatico certificato, né MIDI Learn già funzionante.
+
+Ultimo commit applicativo: 57f187c8d3e4e90c74428c2ad3ef93d4ce142172; migliorie finali: rollback diagnostico del Drop Toolbox e dei cue, selezione di cue sovrapposti, disarmo del piano quando si applica un preset normale, attesa dell'ack DJ durante i piani, fallback del routing audio in caso di inizializzazione incompleta, compatibilità dei test UI isolati per i reset. Vedi anche [guida DJ](docs/DJ-MIXER.md) e [guida diagnostica](docs/DIAGNOSTICS.md).
+
+**Verifica finale del sorgente pubblicato:** 148 asserzioni in V8: 32 cue/diagnostic core, 97 DSP su stereo sintetico, 4 processore Worklet simulato (bypass, ack revisione, gain 50%, telemetria RMS/delta), 1 unicità ID HTML, 14 ID richiesti presenti. Parsing di 17 sorgenti JS/CJS (per il modulo Worklet esclusa la riga import). Nella simulazione con 3072 campioni, input RMS 0.1412919684 e output RMS 0.0706459842, rapporto 0.5. Non è stato eseguito npm test completo, né una sessione Electron reale, né l'export FFmpeg con il nuovo DSP. Il container non può risolvere github.com (git ls-remote fallisce); gli aggiornamenti sono stati fatti via connettore GitHub, non tramite clone locale. Nessun ZIP prodotto. Stato **candidato 0.8.9, GO al collaudo, NO-GO al rilascio definitivo**. Non confondere l'esistenza del codice con accettazione di tutte le funzionalità.
 
 ---
 

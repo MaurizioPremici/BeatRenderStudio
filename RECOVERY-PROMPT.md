@@ -10,7 +10,8 @@ Leggi integralmente, in quest'ordine, sul branch operativo:
 2. AGENTS.md (regole operative).
 3. docs/CODEX-MCP.md (MCP e flusso di editing).
 4. docs/PRISM-DRIVER.md (motore Hybrid/Precision).
-5. CHANGELOG-IT.md, README.md, package.json (cronologia, architettura, versione e test).
+5. docs/DJ-MIXER.md e docs/DIAGNOSTICS.md (console audio, adapter hardware, test JSON, limiti).
+6. CHANGELOG-IT.md, README.md, package.json (cronologia, architettura, versione e test).
 
 Confronta HEAD con l'ultimo commit applicativo indicato nel checkpoint, distinguendo modifiche documentali da modifiche al codice. Verifica package.json e non usare vecchie etichette README come fonte della versione. Se hai accesso alla copia locale, controlla git status e modifiche non pubblicate; altrimenti dichiaralo. Non sovrascrivere cambiamenti dell'utente, non fondere branch e non resettare il repository senza autorizzazione.
 

@@ -181,3 +181,7 @@ Nuovi media su tracce superiori indipendenti; l’occhio nasconde la traccia e i
 ## 0.8.9 — candidato sperimentale (29/11/2026)
 
 Cue Markers, reset individuali, Diagnostic Lab con piani JSON dichiarativi e DJ Mixer a un canale con 20 effetti audio originali, EQ e predisposizione CC. Nessuna modifica al segnale sorgente dell'analisi visuale; policy dry REC conservata. Export DJ a impostazioni statiche, non automazione live verificata. 129 assert core/DSP passati in runtime V8 con shim assert; test completi Electron/FFmpeg e Mac ancora da eseguire. Nessun ZIP di rilascio certificato.
+
+## 0.8.9 — aggiornamento del candidato
+
+Console ispirata ai controlli fisici del DJM-A9, un canale, EQ verticale, fader e pulsanti FX; hardening del routing audio, rollback diagnostico e selezione marker ravvicinati. 148 controlli V8 superati sui sorgenti pubblicati, 17 file sottoposti a parsing. Restano da eseguire npm test completo, GUI/AudioWorklet su macOS ed export nativo; nessuna release definitiva.

@@ -1,6 +1,6 @@
 # BeatRender Studio — Instructions for Codex
 
-For development handoff and continuation, read [BEATRENDERUPDATE.md](BEATRENDERUPDATE.md) first. The current candidate is 0.8.9 on experiment/0.8.9. Validate Cue Markers, per-control resets, Diagnostic Lab and DJ Mixer on macOS; do not claim hardware MIDI or full release acceptance. MCP acceptance is deferred. Preserve the upstream unprocessed visual-analysis signal and the existing dry visual REC policy. Use the validated local JSON diagnostic plans, not MCP, for the current manual test workflow. For a live editing request, follow the MCP workflow below.
+For development handoff and continuation, read [BEATRENDERUPDATE.md](BEATRENDERUPDATE.md) first. The current candidate is 0.8.9 on experiment/0.8.9. Validate Cue Markers, per-control resets, Diagnostic Lab and DJ Mixer on macOS; do not claim hardware MIDI or full release acceptance. Read docs/DJ-MIXER.md and docs/DIAGNOSTICS.md for the new controls and limits. MCP acceptance is deferred. Preserve the upstream unprocessed visual-analysis signal and the existing dry visual REC policy. Use the validated local JSON diagnostic plans, not MCP, for the current manual test workflow. For a live editing request, follow the MCP workflow below.
 
 This repository includes a local MCP video editor. For a request to edit a video, use the `beatrender` MCP tools on the open application. Do not edit the application source, run FFmpeg externally, create another project, or modify original media to accomplish a montage.
 
