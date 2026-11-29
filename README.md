@@ -1,3 +1,9 @@
+# BeatRender Studio 0.9.5
+
+[Turbo Export](docs/EXPORT-095.md): shared renderer fast paths, opt-in canvas/WebCodecs AVC and compressed stream copy, measured performance report. Linux real GPU parity and FFmpeg mux checks passed; Apple Silicon direct encoder and actual throughput pending. Default Auto remains the existing path.
+
+---
+
 # BeatRender Studio 0.9.4
 
 [Native export optimization and progress](docs/EXPORT-094.md): still texture spans, bounded output batches, verified VideoToolbox preflight/fallback, render/encoder progress, cancellation. CPU FFmpeg parity and source span regression verified on Linux; Mac hardware and end-to-end performance pending.

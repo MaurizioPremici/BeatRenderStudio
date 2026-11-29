@@ -1,3 +1,9 @@
+## Recupero corrente 0.9.5
+
+Ramo experiment/0.9.1-spectra; leggi BEATRENDERUPDATE.md e docs/EXPORT-095.md prima dello sviluppo. Default Auto; Turbo sperimentale; misurare report Mac e preservare rollback 0.9.4. Le sezioni storiche non prevalgono.
+
+---
+
 ## Recupero corrente 0.9.4
 
 Riprendi sul ramo experiment/0.9.1-spectra. Leggi BEATRENDERUPDATE.md, docs/EXPORT-094.md e, per la regia, docs/CODEX-SPECTRA-DIRECTOR.md. Non confondere benchmark Linux o simulazioni IPC con test Mac. Versioni sottostanti storiche.

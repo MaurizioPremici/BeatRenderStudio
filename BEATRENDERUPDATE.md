@@ -1,5 +1,24 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## STATO CORRENTE — 0.9.5 Turbo Export (29/11/2026)
+
+**Branch:** `experiment/0.9.1-spectra`
+**Commit applicativo:** `5087b449e03b5e94612c28faf79366488ee7aedd`
+**Tree applicativo:** `296f4512dd0d39299b2a9092afcc3c5d5cfa8e57`
+**Rollback 0.9.4:** 5858a562f537a9f7a9d1f07d86a031ff3f7965ca. Main invariato.
+
+Richiesta utente: velocizzare ancora export al massimo tecnicamente possibile, senza sacrificare precisione. Ottimizzazioni condivise: skip 7 texture sample RGB/burn/bloom a livello zero; FBO per target creato e verificato una volta, sampler temporal attivi soltanto; ultimo pass stateless diretto al default framebuffer senza fade/history; texSubImage2D su sorgenti di dimensioni uguali; check WebGL strict concentrato al confine trasporto. Auto/Software e span/batch 0.9.4 conservati.
+
+Turbo MP4 opzionale: canvas -> VideoFrame -> VideoEncoder AVC AnnexB -> coda 3–12 frame -> IPC compresso -> FFmpeg stream copy + AAC. Nessun gl.readPixels/trasferimento RGBA esplicito in questo percorso. Richiesta prefer-hardware, non prova hardware/zero-copy. Probe reale di sei frame WebGL alla risoluzione/fps/bitrate richiesti; fallback Auto su indisponibilità; backend setts/ffprobe; timestamp/IDR-SPS-PPS/count/order verificati, abort su perdita/riordino, CFR 1/60000 e controllo ffprobe prima di rename atomico. Non riduce risoluzione/FPS, ma compressione hardware/browser può differire. Copy performance report con modalità, byte/contatori, tempi osservati. Default Auto fino a verifica M1.
+
+Evidenze: 84 confronti real WebGL Chromium Linux SwiftShader, 82 identici e 2 singolo canale di un pixel differente di 1/255, tutti 36 legacy e fixture Liquid/Smoke/TimeEcho, overlay, fade, history/seek, resize, upload; median 18 frame 640x360 Liquid 1297.2→1181.4 ms (-8.9%), microbenchmark software GPU non M1. FNV renderer 783d8a1b / FX LAB 7cf2d79b. 31 check FFmpeg reali (backend a6cc0d00; test 5bbe0d0e): 30/60 FPS, CFR PTS/DTS/duration esatti, AVC stream copy mantiene pixel decodificati, AAC decodificato identico al percorso raw, audio offset, cancel. Fixture 60 FPS 910272 B compressi vs 111974400 B RGBA (123x riduzione traffico, non velocità export), sorgente H264 generata via x264 software. 25 assertion WebCodecs mock (7a1c8da0/e4bf6e25), 253 controller/progresso V8 simulato. Browser locale senza WebCodecs disponibile nel contesto accessibile; nessuna prova encoder WebCodecs/VideoToolbox/Apple Silicon reale, orientamento/colore e qualità compressione Mac da testare. Nessun benchmark integrato 210s né claim limite fisico assoluto. Test npm run test:turbo; export-core; export-stream. [Guida e risultati](docs/EXPORT-095.md). Prossimo: confrontare Auto/Turbo su identico tratto 10–20s e acquisire Copy performance report. GO collaudo privato, NO-GO release definitiva.
+
+---
+
+## STORICO (non prevale sullo stato corrente)
+
+# BEATRENDERUPDATE — checkpoint operativo
+
 ## STATO CORRENTE — 0.9.4 Export Performance (29/11/2026)
 
 **Branch:** `experiment/0.9.1-spectra`

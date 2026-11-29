@@ -1,3 +1,9 @@
+# 0.9.5 — Turbo Export
+
+See [EXPORT-095.md](EXPORT-095.md). User chooses Auto/Turbo/Software and initiates export; open_export is unchanged. No claim of verified Apple Silicon hardware throughput. Preserve existing project and native output settings.
+
+---
+
 # 0.9.4 — Export
 
 New native export progress and hardware preflight: see [EXPORT-094.md](EXPORT-094.md). open_export still only opens the panel; Codex cannot automatically choose a destination or start encoding. The 19 tool contracts remain unchanged.

@@ -1,3 +1,10 @@
+# 0.9.5 — Turbo Export
+
+- Ridotte letture texture inattive, FBO riusati, pass finale stateless diretto, texSubImage2D e check GL concentrati.
+- Turbo MP4 sperimentale: preflight WebCodecs, IPC H264 compresso, FFmpeg stream copy CFR, verifica prima di salvataggio, fallback Auto in preflight.
+- Copy performance report con tempi e trasferimenti. Default Auto invariato; nessun taglio qualità/FPS/risoluzione. Compressione browser differente possibile.
+- 84 GPU A/B, 31 mux FFmpeg reale, 25 WebCodecs mock, 253 controller/UI simulati. Collaudo Mac e benchmark ancora aperti.
+
 # 0.9.4 — Export Performance
 
 - Riutilizzo texture still/blank, batch RGBA limitati, sovrapposizione render/IPC, mantenimento frame count e timeline.

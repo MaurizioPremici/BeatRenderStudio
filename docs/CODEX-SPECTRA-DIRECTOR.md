@@ -1,3 +1,9 @@
+# Aggiornamento operativo 0.9.5 — Turbo Export
+
+Leggi [EXPORT-095.md](EXPORT-095.md). Regia e timestamp restano invariati. Default Auto e Turbo sperimentale con probe e fallback; non cambiare modalità export senza richiesta. Usa report per misurare prestazioni; l'utente avvia export. 19 strumenti invariati.
+
+---
+
 # Aggiornamento operativo 0.9.4 — Export
 
 La nuova pipeline export mantiene i timestamp e la regia, riutilizza le texture still, usa batch limitati e Auto VideoToolbox con fallback software. Leggi [EXPORT-094.md](EXPORT-094.md). Non confondere ottimizzazione strutturale con benchmark M1 già verificato. Il comando open_export apre il pannello; l'utente sceglie destinazione e avvia export. Gli altri 19 strumenti e il workflow Spectra rimangono invariati.
