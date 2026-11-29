@@ -3,7 +3,7 @@
 // parity. Trials use the normal renderer/writer, real native MP4 encoder and
 // temporary files. A transport is never selected merely because bytes are fewer.
 const ExportPipeline=(()=>{
- const now=()=>performance.now();
+ const now=()=>performance.now(),cache=new Map();
  function sender(selection,ipc,{fetcher=globalThis.fetch,canceled=()=>false,onBatch=()=>{}}={}){
   let seq=0,frames=0;
   return async(bytes,count)=>{
@@ -31,18 +31,19 @@ const ExportPipeline=(()=>{
   const candidates=[];
   for(const [key,all] of groups){if(all.length<2||!all.every(r=>r.encoder===encoder))continue;const mean=all.reduce((a,r)=>a+r.msPerFrame,0)/all.length;
    candidates.push({key,path:all[0].path,transport:all[0].transport,encoder,meanMsPerFrame:mean,rangeMs:[Math.min(...all.map(x=>x.msPerFrame)),Math.max(...all.map(x=>x.msPerFrame))]})}
-  const base=candidates.find(x=>x.key==='sync-rgba/ipc');if(!base)return null;
+  const base=candidates.find(x=>x.key==='sync-rgba/ipc');if(!base||candidates.length<2)return null;
   candidates.sort((a,b)=>a.meanMsPerFrame-b.meanMsPerFrame);
   const fastest=candidates[0];
   // Prefer proven speed, not an arbitrary preference for new transports.
   // A small noisy win is not sufficient to change the stable baseline.
-  const chosen=fastest.meanMsPerFrame<=base.meanMsPerFrame*.97?fastest:base;
+  const chosen=fastest.meanMsPerFrame<=base.meanMsPerFrame*.97&&fastest.rangeMs[1]<=base.rangeMs[1]*1.03?fastest:base;
   return {chosen,baseline:base,candidates,projectedSavingMs:Number.isFinite(total)?Math.max(0,(base.meanMsPerFrame-chosen.meanMsPerFrame)*total-probeMs):null}
  }
- function create({api,w,h,fps,mb,total,canceled=()=>false}){
+ function create({api,w,h,fps,mb,total,signature='',canceled=()=>false}){
   if(!api?.pipelineVersion||total<600)return null;
-  const count=total>=1800?36:24,limit=total>=1800?24000:15000;
+  const count=total>=1800?48:24,limit=Math.min(24000,Math.max(8000,total*3));
   async function benchmark(modes,render){
+   const cacheKey=JSON.stringify([w,h,fps,mb,count,modes,signature]);const prior=signature&&cache.get(cacheKey);if(prior)return {...prior,reused:true,probeMs:0,originalProbeMs:prior.probeMs};
    const rows=[],begin=now(),candidates=modes.flatMap(path=>['ipc','stream'].map(transport=>({path,transport,pixelFormat:path.endsWith('rgb24')?'rgb24':'rgba'})));
    // Baseline first, then reverse the order on the second round. A global
    // budget stops additional trials (one native trial has a 30 s watchdog).
@@ -73,7 +74,12 @@ const ExportPipeline=(()=>{
     }
    }
    const probeMs=now()-begin,result=select(rows,{total,probeMs});
-   return {count,rounds:2,probeMs,rows,result,complete:candidates.every(c=>rows.filter(r=>r.ok&&r.path===c.path&&r.transport===c.transport).length===2)};
+   const measured={count,rounds:2,probeMs,rows,result,complete:candidates.every(c=>rows.filter(r=>r.ok&&r.path===c.path&&r.transport===c.transport).length===2)};
+   // Cache only a completed comparison (explicitly rejected paths count as
+   // examined) in this process and for identical sample parameters.
+   const examined=candidates.every(c=>{const a=rows.filter(r=>r.path===c.path&&r.transport===c.transport);return a.some(r=>!r.ok)||a.length===2});
+   if(result&&examined&&signature){if(cache.size>=4)cache.delete(cache.keys().next().value);cache.set(cacheKey,measured)}
+   return measured;
   }
   return {benchmark};
  }

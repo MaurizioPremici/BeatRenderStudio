@@ -24,7 +24,9 @@ function verifyMP4(file,o){
   let count=Number(v?.nb_frames);if(!Number.isSafeInteger(count)||count<=0){const packets=await get(['-select_streams','v:0','-count_packets','-show_entries','stream=nb_read_packets']);count=Number(packets.streams?.[0]?.nb_read_packets)}
   const duration=frameCount(o)/o.fps,rate=String(v?.avg_frame_rate??'').split('/').map(Number),fps=rate[0]/rate[1],seconds=Number(v?.duration);
   if(!v||v.codec_name!=='h264'||v.width!==o.w||v.height!==o.h||count!==frameCount(o)||!Number.isFinite(fps)||Math.abs(fps-o.fps)>1e-6||!Number.isFinite(seconds)||Math.abs(seconds-duration)>1/o.fps+.002||!a||a.codec_name!=='aac'||Number(a.sample_rate)!==48000)throw Error('MP4 verification failed: frame count, format, timing or audio stream differs');
-  return {frames:count,width:v.width,height:v.height,fps,duration:seconds,videoStart:Number.isFinite(Number(v.start_time))?Number(v.start_time):null,audioStart:Number.isFinite(Number(a.start_time))?Number(a.start_time):null,audioDuration:Number.isFinite(Number(a.duration))?Number(a.duration):null,bytes:fs.statSync(file).size};
+  const videoStart=Number(v.start_time),audioStart=Number(a.start_time),audioDuration=Number(a.duration);
+  if(![videoStart,audioStart,audioDuration].every(Number.isFinite)||Math.abs(videoStart)>1/o.fps+.002||Math.abs(videoStart-audioStart)>.05||audioDuration<=0||Math.abs(audioDuration-duration)>Math.max(.075,2/o.fps))throw Error('MP4 verification failed: A/V stream timestamps or duration differ');
+  return {frames:count,width:v.width,height:v.height,fps,duration:seconds,videoStart,audioStart,audioDuration,bytes:fs.statSync(file).size};
  })();
 }
 function openEncoder(o,audio,out,audioStart=o.start,{encoder=o.codec==='mp4'?'libx264':'libvpx-vp9',onProgress=()=>{}}={}){

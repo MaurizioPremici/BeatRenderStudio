@@ -152,7 +152,7 @@ async function nativeExport(){
   let probe={path:'sync-rgba',pixelFormat:'rgba',reason:fastExportRejectedReason??'Compatibility path',probeMs:0,measurements:{},parity:{}};
   if(!fastExportRejectedReason&&window.nativeRender.fastExportVersion===1&&typeof window.nativeRender.frames==='function'&&typeof ExportAccelerator!=='undefined'&&timeline.clips.length&&total>=60&&(!renderer.hasLogo||renderer.logoSource)){
    phase('gpu-check','Selecting the fastest verified GPU readback');const indices=[0,Math.floor((total-1)/3),Math.floor((total-1)*2/3),total-1],samples=indices.map(i=>frameModel(start+i/fps).args);
-   const pipeline=typeof ExportPipeline!=='undefined'?ExportPipeline.create({api:window.nativeRender,w,h,fps,mb,total,canceled:()=>nativeCancelled}):null;
+   const pipeline=typeof ExportPipeline!=='undefined'?ExportPipeline.create({api:window.nativeRender,w,h,fps,mb,total,signature:JSON.stringify(samples),canceled:()=>nativeCancelled}):null;
    accelerator=await ExportAccelerator.prepare({w,h,samples,logo:renderer.logoSource??null,canceled:()=>nativeCancelled,pipeline});probe=accelerator.report;
   }
   timings.probeMs=probe.probeMs??0;ExportUI.acceleration?.(probe);
@@ -203,8 +203,8 @@ async function nativeExport(){
   if(decoderStarted){await window.nativeMedia.close();decoderStarted=false}
   const drainStart=performance.now();try{if(await writer.finish()!==total)throw Error('Incomplete frame transfer')}finally{timings.drainMs+=performance.now()-drainStart}update();
   if(nativeCancelled){outcome='canceled';return}
-  phase('finalizing');say('Finalizing file…');const finalizeStart=performance.now();let saved;try{saved=await window.nativeRender.finish()}finally{timings.finalizeMs+=performance.now()-finalizeStart}update();started=false;$('result').textContent=saved;outcome='done';detail=saved;say('Video exported');
- }catch(e){outcome=nativeCancelled?'canceled':'failed';detail=String(e.message||e);if(outcome==='failed'&&accelerator?.renderer){fastExportRejectedReason='Accelerated path failed in this session';detail+=' · Next export uses compatibility readback'}say(nativeCancelled?'Export canceled':'Export: '+detail)}
+  phase('finalizing');say('Finalizing file…');const finalizeStart=performance.now();let saved;try{const final=await window.nativeRender.finish();if(final&&typeof final==='object'){saved=final.path;ExportUI.verified?.(final.verification)}else saved=final}finally{timings.finalizeMs+=performance.now()-finalizeStart}update();started=false;$('result').textContent=saved;outcome='done';detail=saved;say('Video exported');
+ }catch(e){outcome=nativeCancelled?'canceled':'failed';detail=String(e.message||e);if(outcome==='failed'&&(accelerator?.renderer||accelerator?.report?.frameTransport==='stream')){fastExportRejectedReason='Accelerated path failed in this session';detail+=' · Next export uses compatibility readback'}say(nativeCancelled?'Export canceled':'Export: '+detail)}
  finally{
   if(started||nativeCancelTask)await cancelNativeJob();await writer?.wait();if(writer)ExportUI.update({...writer.stats(),rendered:renderedFrames},sourceTransfers,timings);
   if(decoderStarted)try{await window.nativeMedia.close()}catch{}

@@ -41,7 +41,7 @@ ipcMain.handle('render:start',async(e,o,audio)=>{
   let cleaned=null;const clean=()=>cleaned??=Promise.resolve().then(()=>cleanup?.());
   let endpoint=null;const frameTransport=o.frameTransport??'ipc';
   try{if(frameTransport==='stream')endpoint=framePipe.open({write:(bytes,count)=>enc.writeBatch(bytes,count),frameBytes:frameBytes(o),maxBatch:batchLimit(o),total:frameCount(o)})}catch(e){await enc.cancel();throw e}
-  job={transport:selection.transport,frameTransport,write:data=>enc.write(data),writeBatch:(data,count)=>enc.writeBatch(data,count),finish:async()=>{try{return await enc.finish()}finally{endpoint?.close();await clean()}},cancel:async()=>{endpoint?.close();try{return await enc.cancel()}finally{await clean()}}};processed=null;notify({phase:'ready',...selection,frameTransport});return {started:true,...selection,frameTransport,streamURL:endpoint?.url??null};
+  job={transport:selection.transport,frameTransport,write:data=>enc.write(data),writeBatch:(data,count)=>enc.writeBatch(data,count),finish:async()=>{try{const path=await enc.finish();return {path,verification:enc.stats().verification}}finally{endpoint?.close();await clean()}},cancel:async()=>{endpoint?.close();try{return await enc.cancel()}finally{await clean()}}};processed=null;notify({phase:'ready',...selection,frameTransport});return {started:true,...selection,frameTransport,streamURL:endpoint?.url??null};
  }finally{if(processed)await processed.cleanup();if(renderPending===prep)renderPending=null}
 });
 ipcMain.handle('render:frame',async(e,data)=>{check(e);if(!job||job.transport!=='raw'||job.frameTransport!=='ipc')throw Error('IPC raw export not running');await job.write(data)});
