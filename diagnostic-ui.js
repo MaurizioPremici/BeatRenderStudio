@@ -41,7 +41,7 @@ const DiagnosticUI=(()=>{
  function start(plan=null){
   if(cap)throw Error('Stop previous diagnostics first');if(exporting||timeline.importing)throw Error('Stop export/import before recording diagnostics');
   startWall=performance.now();lastStateWall=-Infinity;lastPixelWall=-Infinity;probeIndex=0;segment=null;analysis=[];onsets=[];epoch=0;
-  const meta={appVersion:'0.9.0',schema:1,startedAt:new Date().toISOString(),userAgent:navigator.userAgent,source:{duration:getDuration(),sampleRate:decodedAudio?.sampleRate??null,channels:decodedAudio?.numberOfChannels??null,samples:decodedAudio?.length??null,songGeneration,assets:timeline.assets.map(a=>({id:a.id,kind:a.kind,duration:a.duration,width:a.width??null,height:a.height??null}))},fxOrder:FX.map(x=>x[0]),pixelProbe:by('diagPixels').checked,plan};
+  const meta={appVersion:'0.9.1',schema:1,startedAt:new Date().toISOString(),userAgent:navigator.userAgent,source:{duration:getDuration(),sampleRate:decodedAudio?.sampleRate??null,channels:decodedAudio?.numberOfChannels??null,samples:decodedAudio?.length??null,songGeneration,assets:timeline.assets.map(a=>({id:a.id,kind:a.kind,duration:a.duration,width:a.width??null,height:a.height??null}))},fxOrder:FX.map(x=>x[0]),pixelProbe:by('diagPixels').checked,plan};
   cap=new D.Capture(meta,state());cap.register(inventory());collectOnsets();lastReport=null;DJMixer.telemetry(true);
   by('diagToggle').textContent='Diagnostics ON';by('diagToggle').setAttribute('aria-pressed','true');by('diagStop').disabled=false;by('diagSave').disabled=true;status('Capturing local diagnostics…');
  }
@@ -216,7 +216,7 @@ const DiagnosticUI=(()=>{
  function launch(){
   if(runner||!armed)return;
   const plan=armed;
-  try{D.validatePlan(plan,api());if(!audioReady||exporting||timeline.importing||performanceIsRecording()||performanceReplay()||by('directorConnect').getAttribute('aria-pressed')==='true'||cap)throw Error('Stop current capture, import/export/REC/replay/MCP and load music first')}
+  try{D.validatePlan(plan,api());if(!audioReady||exporting||timeline.importing||performanceIsRecording()||performanceReplay()||(typeof SpectraUI!=='undefined'&&SpectraUI.running())||by('directorConnect').getAttribute('aria-pressed')==='true'||cap)throw Error('Stop current capture, import/export/REC/replay/MCP and load music first')}
   catch(e){status(String(e.message||e));return}
   armed=null;by('diagRun').disabled=true;by('diagToggle').disabled=true;
   runner=execute(plan).catch(e=>{status('Plan error: '+String(e.message||e))}).finally(()=>{runner=null;by('diagToggle').disabled=false;by('diagRun').disabled=!armed});
