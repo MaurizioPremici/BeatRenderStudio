@@ -43,6 +43,12 @@
    try{applyPreset(raw)}catch(e){try{applyPreset(before);$('preset').value=picker;$('presetJSON').value=presetText}catch(rollback){throw Error('Director apply failed and rollback failed: '+rollback.message)}throw Error('Director apply rolled back: '+e.message)}
    return {revision:revision(),analysisId:music.analysisId,mode:d.mode,scenes:Object.keys(d.scenes).length,cues:d.cues.length,warning:'Only Adaptive FX configuration changed. Existing timeline regions retain priority; inspect preview. Director changes are not timeline Undo transactions.'};
   }
+  case 'set_spectrum_overlay':{
+   requireRevision(args);
+   const next=SpectrumOverlayCore.validate({...SpectrumOverlayUI.snapshot(),...args.settings});
+   SpectrumOverlayUI.assertAvailable(next);SpectrumOverlayUI.set(next);enabled();readJSON();
+   return {revision:revision(),spectrumOverlay:SpectrumOverlayUI.snapshot()};
+  }
   case 'inspect_media':return inspectMedia(args);
   case 'plan_montage':{const d=ensureAnalysis();if(!d)throw Error('PRISM analysis '+prismAnalysis.status+'; use analyze_music first');const p=DirectorCore.planMontage(model(),d,args,Number($('beatOffset').value)/1000);return {...p,revision:revision()}}
   case 'apply_montage':requireRevision(args);return apply(DirectorCore.montage(model(),args,tlId,FX));

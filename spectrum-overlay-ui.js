@@ -21,8 +21,10 @@ const SpectrumOverlayUI=(()=>{
  }
  function change(k,v){
   if(busy()){sync();return}
-  const next={...config,[k]:v};if(k!=='followDirector'&&typeof AdaptiveUI!=='undefined'&&AdaptiveUI.isEnabled())next.followDirector=false;
-  try{set(next);enabled()}catch(e){sync();by('overlayStatus').textContent=e.message}
+  const before=inUse(),auto=config.followDirector&&typeof AdaptiveUI!=='undefined'&&AdaptiveUI.isEnabled(),takeover=k!=='followDirector'&&auto;
+  const visible=takeover?[...lastLayers].sort((a,b)=>b.opacity-a.opacity)[0]:null;
+  const next={...config,...(visible??{}),[k]:v};if(takeover)next.followDirector=false;
+  try{set(next);if(before!==inUse()||k==='followDirector'||k==='enabled')enabled()}catch(e){sync();by('overlayStatus').textContent=e.message}
  }
  function init(){
   const select=by('overlayStyle');for(const [id,label] of S.styles){const o=document.createElement('option');o.value=id;o.textContent=label;select.append(o)}
@@ -32,7 +34,7 @@ const SpectrumOverlayUI=(()=>{
    el.onchange=()=>{change(k,read());readJSON()};
   }
   by('overlayReset').onclick=()=>{if(busy())return;clear();enabled();readJSON()};
-  by('overlayCopy').onclick=async()=>{try{await copyPresetText(JSON.stringify({version:1,name:'Spectrum Visualizer',spectrumOverlay:snapshot()},null,2));by('overlayStatus').textContent='Overlay preset copied'}catch(e){by('overlayStatus').textContent=e.message}};
+  by('overlayCopy').onclick=async()=>{try{readJSON();await copyPresetText(by('presetJSON').value);by('overlayStatus').textContent='Complete preset copied'}catch(e){by('overlayStatus').textContent=e.message}};
   by('spectrumOverlayPanel').addEventListener('toggle',()=>show(lastLayers));
  }
  window.addEventListener('DOMContentLoaded',init);

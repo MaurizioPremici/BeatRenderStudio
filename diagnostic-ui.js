@@ -69,14 +69,14 @@ const DiagnosticUI=(()=>{
   if(!cap||!by('diagPixels').checked||!drawn||blank||!args||exporting)return;
   const now=performance.now();if(now-lastPixelWall<500||cap.pixels.length>=D.LIMITS.pixels)return;
   lastPixelWall=now;
-  const gl=renderer.gl,w=canvas.width,h=canvas.height,levels=Array.from(args[2]),indices=[...levels.map((v,i)=>v>0.0001?{id:FX[i][0],i,level:v}:null).filter(Boolean),...Object.entries(args[13]?.effects??{}).filter(([,v])=>v.amount>.0001).map(([id,v])=>({id,lab:true,level:v.amount}))];
+  const gl=renderer.gl,w=canvas.width,h=canvas.height,levels=Array.from(args[2]),indices=[...levels.map((v,i)=>v>0.0001?{id:FX[i][0],i,level:v}:null).filter(Boolean),...Object.entries(args[13]?.effects??{}).filter(([,v])=>v.amount>.0001).map(([id,v])=>({id,lab:true,level:v.amount})),...(args[13]?.spectrumLayers??[]).map((s,i)=>({id:'spectrumOverlay:'+s.style,overlay:true,i,level:s.opacity/100}))];
   if(!w||!h||w*h>1048576||!indices.length)return;
   const target=indices[probeIndex++%indices.length],actual=new Uint8Array(w*h*4),comparison=new Uint8Array(actual.length);
   const started=performance.now(),read=bytes=>{gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);const err=gl.getError();if(err!==gl.NO_ERROR)throw Error('WebGL readback/draw error '+err)};
   let redrawn=false,result;
   try{
-   read(actual);const altered=args.slice(),fx=levels.slice();altered[13]={...args[13],effects:{...(args[13]?.effects??{})},probe:true};if(target.lab)delete altered[13].effects[target.id];else{fx[target.i]=0;altered[2]=fx}redrawn=true;renderer.draw(...altered);read(comparison);
-   result={...clock(),segment,effect:target.id,level:target.level,bank:target.lab?'fxLab':'legacy',visibleId,width:w,height:h,method:'actual frame vs same texture/time with one FX level zero',...D.pixelDelta(actual,comparison),status:'MEASURED'};
+   read(actual);const altered=args.slice(),fx=levels.slice();altered[13]={...args[13],effects:{...(args[13]?.effects??{})},probe:true};if(target.overlay)altered[13].spectrumLayers=args[13].spectrumLayers.filter((_,i)=>i!==target.i);else if(target.lab)delete altered[13].effects[target.id];else{fx[target.i]=0;altered[2]=fx}redrawn=true;renderer.draw(...altered);read(comparison);
+   result={...clock(),segment,effect:target.id,level:target.level,bank:target.overlay?'spectrumOverlay':target.lab?'fxLab':'legacy',visibleId,width:w,height:h,method:'actual frame vs same texture/time with one FX level zero',...D.pixelDelta(actual,comparison),status:'MEASURED'};
   }catch(e){result={...clock(),segment,effect:target.id,status:'INCONCLUSIVE',error:String(e.message||e)}}
   finally{if(redrawn)try{const original=args.slice();original[13]={...args[13],probe:true};renderer.draw(...original);const err=gl.getError();if(err!==gl.NO_ERROR)throw Error('WebGL restore '+err)}catch(e){result={...result,status:'INCONCLUSIVE',restoreError:String(e.message||e)};say('Diagnostics: frame restore failed')}}
   cap.pixel({...result,overheadMs:performance.now()-started});
