@@ -3,7 +3,7 @@
 Riprendi il progetto BeatRender Studio esattamente dall'ultimo stato pubblicato su GitHub, senza ricominciare da zero.
 
 Repository: https://github.com/MaurizioPremici/BeatRenderStudio
-Branch operativo al 29/11/2026: experiment/mcp-director. Verifica tutti i branch e i commit recenti; se il checkpoint indica una migrazione successiva, segui il branch documentato più recente. Non assumere che main sia il ramo corrente.
+Branch operativo al 29/11/2026: experiment/0.8.9 (candidato). Verifica tutti i branch e i commit recenti; se il checkpoint indica una migrazione successiva, segui il branch documentato più recente. Non assumere che main sia il ramo corrente.
 
 Leggi integralmente, in quest'ordine, sul branch operativo:
 1. BEATRENDERUPDATE.md (checkpoint autorevole, stato, decisioni, test, blocchi, prossima azione).
@@ -20,4 +20,4 @@ Dopo ogni modifica significativa, decisione progettuale, collaudo o nuovo blocke
 
 Non aspettare che la chat raggiunga il limite: il checkpoint deve essere aggiornato durante il lavoro. Non generare ZIP duplicati salvo richiesta. Conserva Classic, Hybrid e PRISM Lab e non alterare audio, architettura o baseline senza motivazione e test. Per il montaggio usa MCP, non riscrivere il programma.
 
-Stato iniziale verificato il 29/11/2026: 0.8.8 Codex Director, commit applicativo 558f0df619573f1eeff3e767cbd8e1f4b7a99a85. Il prossimo passo era il collaudo locale Director, poi Cue Markers e poi MIDI. Questa fotografia è storica: prevale sempre il checkpoint aggiornato.
+Stato verificato il 29/11/2026: 0.8.9 candidato, commit applicativo f758aa80be7a2ce87961d80764421573d9e7515a. Il prossimo passo è il collaudo integrato di Cue Markers, reset, Diagnostic Lab e DJ Mixer, senza MCP. Il MIDI hardware è predisposto, non collaudato. Questa fotografia è storica: prevale sempre il checkpoint aggiornato.

@@ -177,3 +177,7 @@ Nuovi media su tracce superiori indipendenti; l’occhio nasconde la traccia e i
 - MCP locale STDIO, socket privato, attivazione manuale; analisi musicale PRISM, ispezione frame, pianificazione e modifica timeline con revisioni, batch atomici, Undo/Redo. V1 Edit e V2 Inserts compatte/richiudibili; tracce extra conservate, compositing opaco.
 - Tutorial in AGENTS.md e docs/CODEX-MCP.md. Export con conferma utente. Collaudo Codex + Electron sul Mac ancora da eseguire; nessun riconoscimento semantico dei drop validato.
 - Checkpoint documentale: BEATRENDERUPDATE.md. Prossimi passi concordati: collaudo Director, Cue Markers per Pad/REC, poi MIDI Learn. Nessun nuovo codice in questo aggiornamento documentale.
+
+## 0.8.9 — candidato sperimentale (29/11/2026)
+
+Cue Markers, reset individuali, Diagnostic Lab con piani JSON dichiarativi e DJ Mixer a un canale con 20 effetti audio originali, EQ e predisposizione CC. Nessuna modifica al segnale sorgente dell'analisi visuale; policy dry REC conservata. Export DJ a impostazioni statiche, non automazione live verificata. 129 assert core/DSP passati in runtime V8 con shim assert; test completi Electron/FFmpeg e Mac ancora da eseguire. Nessun ZIP di rilascio certificato.

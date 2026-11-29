@@ -1,7 +1,7 @@
-# BeatRender Studio 0.8.8
+# BeatRender Studio 0.8.9
 
-## Current checkpoint — Codex Director (experimental)
-Read [BEATRENDERUPDATE.md](BEATRENDERUPDATE.md) first when resuming development or moving to a new conversation. It records the frozen application commit, tested rollback branches, user feedback, the next Mac acceptance test, and the agreed Cue Markers / MIDI roadmap. Those future features are not implemented yet. For live editing with Codex, see [AGENTS.md](AGENTS.md) and [docs/CODEX-MCP.md](docs/CODEX-MCP.md). The following release sections are historical.
+## Candidate — Cue Markers, Diagnostics and DJ Mixer
+Read [BEATRENDERUPDATE.md](BEATRENDERUPDATE.md) and [RECOVERY-PROMPT.md](RECOVERY-PROMPT.md) first. On this experimental branch, Cue Markers, individual parameter resets, local JSON diagnostic plans and a single-channel DJ audio console are implemented in source. Open DJ Mixer from Audio Master. The DJ DSP affects music only; visual analysis remains upstream of processing. Hardware control is a device-independent adapter, not connected MIDI support. Native export uses static DJ settings; live DJ automation is not certified. Visual REC/replay retains the dry-audio policy. Diagnostic Lab can capture actual FX levels and optional pixel probes; paste a validated diagnostic plan into JSON Presets and apply, then Play/Run plan. The 129 core/DSP assertions passed in a V8 test harness, not a full Electron/FFmpeg/macOS run. Integrated local validation is pending. Main and previous experimental branches remain rollback options. The following release sections are historical.
 
 ## Optional PRISM driver — experimental branch
 The Classic editor retains its original default; select **Audio Driver → Hybrid · PRISM Kick** or **PRISM Precision** to drive the existing BeatRender effects from the 0.8.6 PCM kernel. See [Driver guide](docs/PRISM-DRIVER.md) for mode mapping, envelope controls, analysis lifecycle, testing and rollback. This branch is experimental; `main` remains at 0.8.6. No new runtime dependencies or changes to the shaders, audible signal or PRISM Lab.

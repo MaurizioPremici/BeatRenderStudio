@@ -1,5 +1,29 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## STATO CORRENTE — candidato 0.8.9, 29/11/2026
+
+**Branch operativo:** `experiment/0.8.9`
+**Commit applicativo verificato:** `f758aa80be7a2ce87961d80764421573d9e7515a`
+**Tree applicativo:** `2813f27f695ae90a1c41884edbe509e3d4fdcdea`
+**Versione package.json:** 0.8.9 (candidato, non rilascio certificato).
+**Rollback:** `experiment/mcp-director` 0.8.8, `experiment/prism-driver` 0.8.7. Il ramo main resta separato. Le sezioni storiche sottostanti non prevalgono su questo stato.
+
+L'utente ha autorizzato il batch unico, poi richiesto un pannello DJ dedicato al solo audio, con interfaccia predisposta per controller hardware. Il codice pubblicato include:
+- Cue Markers separati da In/Out, pulsante rosso a destra di Clear, M, modifica nome/tempo/colore, navigazione, undo/redo dedicati, snap opzionale REC Pad. Reset dei cue al cambio canzone.
+- Reset individuali su controlli registrati, colori, FX e mixer. Non dichiarare copertura integrale o assenza di regressioni senza collaudo UI.
+- Diagnostic Lab: cattura opt-in, Apply JSON del piano dichiarativo e Play/Run plan, report locale con parametri, eventi, energia audio, livelli FX, frame, confronto pixel, diagnostica DSP e rollback del modello. Distinguere le azioni osservate da esiti provati. Confronti A/B/C su segmenti identici; limiti di copertura, overhead e assenza di ground truth vanno dichiarati. Vedi diagnostic-core.js, diagnostic-ui.js e Copy test schema. Export nativo e finestra PRISM separata non completamente coperti.
+- DJ Mixer: un canale, 3-band EQ, trim/fader, 6 Color FX (Space, Dub Echo, Sweep, Noise, Crush, Filter), 14 Beat FX (Delay, Echo, Ping Pong, Spiral, Helix, Reverb, Flanger, Phaser, Filter, Triplet Filter, Trans, Roll, Triplet Roll, Mobius), BPM manuale/TAP, divisioni, X-PAD, depth, selezione bande FX e meter. Implementazioni DSP originali, ispirate alla categoria di console DJ, non emulazioni certificate di hardware. Worklet per anteprima e DSP condiviso per elaborazione statica dell'export nativo. Il segnale che pilota l'analisi visiva resta upstream, originale. L'audio dry durante REC/replay visivo è preservato come policy; la registrazione di automazioni DJ live nell'export non è dimostrata e resta fuori copertura. Inizializzazione AudioWorklet, comportamento reale su Mac e parità export da collaudare. Nessuna promessa di equivalenza sonora con console commerciali.
+- Interfaccia device-independent `DJMixer.applyCC`, `set`, `command`, `subscribe` e schema; nessun dispositivo MIDI reale connesso, MIDI Learn/host e permessi hardware ancora da implementare/validare. MCP mantenuto, collaudo rinviato.
+- Preset v1 conservati; separazione dei preset estetici/calibrazione globale con checkbox Include Audio Settings rimane proposta, non assumere implementata.
+
+**Evidenze verificate in questa sessione:** sorgenti e test riletti dal commit applicativo indicato; eseguiti i file tests/update089.test.cjs (32 assert) e tests/dj.test.cjs (97 assert) in runtime JavaScript V8 con shim assert per equal/throws/ok, 129 assert passati; il secondo esercita tutti i 20 FX su PCM stereo sintetico, bypass, limiti, partizioni dei blocchi. Parsing tramite new Function riuscito per 14 file JS/CJS (inclusi core, UI, app, backend encoder e test). Non è un'esecuzione di npm test, non è collaudo Electron, AudioWorklet, FFmpeg end-to-end o GUI macOS. Nessun pacchetto ZIP creato/pubblicato in questa verifica. Il branch è candidato sperimentale: **GO a ulteriore validazione, NO-GO a rilascio definitivo finché non passano regressioni e test locali**.
+
+**Prossimo passo:** eseguire suite npm test/test:update089/test:encode/test:video e collaudo GUI macOS, routing dry/DJ, export statico, diagnostica manuale e piani JSON su segmenti ripetibili, reset e marker/REC. Verificare anche la leggibilità del mixer e l'eventuale impatto sulle prestazioni. Pubblicare una sola consegna dopo verifica, non ZIP per ogni modifica. Tutte le nuove decisioni vanno registrate qui. Il recupero parte dal [RECOVERY-PROMPT.md](RECOVERY-PROMPT.md).
+
+---
+
+## Storico del checkpoint 0.8.8 e discussioni successive
+
 **Data:** 28 novembre 2026  
 **Versione applicativa:** 0.8.8 — Codex Director (sperimentale)  
 **Repository:** https://github.com/MaurizioPremici/BeatRenderStudio  
