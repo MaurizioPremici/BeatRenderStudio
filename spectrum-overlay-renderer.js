@@ -56,10 +56,10 @@ const SpectrumOverlayRenderer=(()=>{
    this.pos=gl.getAttribLocation(p,'pos');this.u={};for(const k of ['rect','freq[0]','style','opacity','thickness','size','colorA','colorB','fade'])this.u[k]=gl.getUniformLocation(p,k);
    this.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
   }
-  draw(layers,bands,fade,w,h){
+  draw(layers,bands,fade,w,h,outputFramebuffer=null){
    if(!layers?.length)return;const gl=this.gl,u=this.u,S=SpectrumOverlayCore,hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255);
-   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(this.program);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.enableVertexAttribArray(this.pos);gl.vertexAttribPointer(this.pos,2,gl.FLOAT,false,0,0);
-   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,outputFramebuffer);gl.viewport(0,0,w,h);gl.useProgram(this.program);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.enableVertexAttribArray(this.pos);gl.vertexAttribPointer(this.pos,2,gl.FLOAT,false,0,0);
+   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
    try{for(const s of layers){const rect=S.rectangle(s);gl.uniform4fv(u.rect,rect);gl.uniform2f(u.size,Math.max(1,w*rect[2]),Math.max(1,h*rect[3]));gl.uniform1fv(u['freq[0]'],S.bands(bands,s.gain));gl.uniform1f(u.style,S.styles.findIndex(x=>x[0]===s.style));gl.uniform1f(u.opacity,s.opacity/100);gl.uniform1f(u.thickness,s.thickness/100);gl.uniform3fv(u.colorA,hex(s.colorA));gl.uniform3fv(u.colorB,hex(s.colorB));gl.uniform3f(u.fade,fade?.amount??0,fade?.white??0,fade?.mode??0);gl.drawArrays(gl.TRIANGLES,0,6)}}finally{gl.disable(gl.BLEND)}
   }
   dispose(){this.gl.deleteBuffer(this.buffer);this.gl.deleteProgram(this.program)}

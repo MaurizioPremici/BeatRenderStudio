@@ -4,8 +4,8 @@
 const labShaderBank=typeof module!=='undefined'?require('./fx-lab-shaders'):FXLabShaders;
 const labRegistry=typeof module!=='undefined'?require('./fx-lab'):FXLabCore;
 class FXLabRenderer {
- constructor(gl,canvas){
-  this.gl=gl;this.canvas=canvas;this.programs=new Map();this.failedPrograms=new Map();this.targets=[];this.temporal=[];this.size=null;
+ constructor(gl,canvas,outputFramebuffer=null){
+  this.gl=gl;this.canvas=canvas;this.outputFramebuffer=outputFramebuffer;this.programs=new Map();this.failedPrograms=new Map();this.targets=[];this.temporal=[];this.size=null;
   this.framebuffer=gl.createFramebuffer();this.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),gl.STATIC_DRAW);
   this.vertex=this.compile(gl.VERTEX_SHADER,labShaderBank.vertex);this.blit=this.link(labShaderBank.present);
   this.reset();
@@ -59,7 +59,7 @@ class FXLabRenderer {
  }
  bindUnit(i,target){const g=this.gl;g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,target?.tex??null)}
  unbindUnits(){for(let i=0;i<5;i++)this.bindUnit(i,null);this.gl.activeTexture(this.gl.TEXTURE0)}
- attach(target){const g=this.gl;if(!target){g.bindFramebuffer(g.FRAMEBUFFER,null);return}
+ attach(target){const g=this.gl;if(!target){g.bindFramebuffer(g.FRAMEBUFFER,this.outputFramebuffer);return}
   // Never leave an attached texture bound to a sampler from the last pass.
   this.unbindUnits();g.bindFramebuffer(g.FRAMEBUFFER,target.fbo);
  }
