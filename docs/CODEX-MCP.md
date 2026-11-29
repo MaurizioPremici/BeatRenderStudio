@@ -1,3 +1,9 @@
+# Guida corrente — regia Spectra
+
+Segui [CODEX-SPECTRA-DIRECTOR.md](CODEX-SPECTRA-DIRECTOR.md) per Spectra e regia FX. Le istruzioni storiche PRISM rimangono per montaggio/registrazione MCP, non prevalgono sul prompt corrente.
+
+---
+
 # BeatRender Director MCP (0.8.8 experimental)
 
 ## Install on your Mac

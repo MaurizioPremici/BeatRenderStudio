@@ -1,5 +1,7 @@
 # BeatRender Studio 0.9.2
 
+[Prompt operativo Codex / Spectra Visual Director](docs/CODEX-SPECTRA-DIRECTOR.md).
+
 Current experimental candidate: photo compositor hotfix, import efficiency, 10 dark UI skins with brightness/accent and copy JSON, Spectra MIR/MCP, FX LAB. See [verified hotfix evidence](docs/HOTFIX-092.md) and [operational checkpoint](BEATRENDERUPDATE.md). Mac end-to-end and full FX bank acceptance still pending. 0.9.0 remains tested rollback.
 
 ---

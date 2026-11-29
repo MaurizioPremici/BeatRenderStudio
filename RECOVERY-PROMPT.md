@@ -1,3 +1,9 @@
+# Regia musicale Spectra — istruzione prioritaria
+
+Per preset, regia, stress test artistico o montaggio sul progetto aperto leggi integralmente [docs/CODEX-SPECTRA-DIRECTOR.md](docs/CODEX-SPECTRA-DIRECTOR.md). Usa Spectra, media reali, MCP e verifica frame; non riscrivere il programma. La versione e i comandi correnti prevalgono su sezioni storiche. Sviluppo separato segue BEATRENDERUPDATE.md.
+
+---
+
 ## Current recovery — 0.9.2
 
 Resume [experiment/0.9.1-spectra](https://github.com/MaurizioPremici/BeatRenderStudio/tree/experiment/0.9.1-spectra). Read BEATRENDERUPDATE.md, docs/HOTFIX-092.md, actual source and regression tests; preserve rollback experiment/0.9.0. Latest state supersedes older embedded instructions.

@@ -1,3 +1,9 @@
+# Regia musicale Spectra — istruzione prioritaria
+
+Per preset, regia, stress test artistico o montaggio sul progetto aperto leggi integralmente [docs/CODEX-SPECTRA-DIRECTOR.md](docs/CODEX-SPECTRA-DIRECTOR.md). Usa Spectra, media reali, MCP e verifica frame; non riscrivere il programma. La versione e i comandi correnti prevalgono su sezioni storiche. Sviluppo separato segue BEATRENDERUPDATE.md.
+
+---
+
 # CURRENT CHECKPOINT — 0.9.2
 
 Read BEATRENDERUPDATE.md and docs/HOTFIX-092.md first. Branch experiment/0.9.1-spectra is current, 0.9.0 is rollback. Preserve direct RGBA FBO and user source; no opaque framebuffer RGBA copy. Test on actual Mac GPU and export before claiming production-ready. Themes only affect UI CSS. Spectra/FX LAB/manual overrides are already implemented; do not rebuild blindly.
