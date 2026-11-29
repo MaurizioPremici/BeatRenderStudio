@@ -1,3 +1,7 @@
+## Migrazione 0.9.0
+
+Il nuovo ramo operativo è [experiment/0.9.0](https://github.com/MaurizioPremici/BeatRenderStudio/tree/experiment/0.9.0) per Adaptive FX Director. Leggere il [checkpoint corrente](https://github.com/MaurizioPremici/BeatRenderStudio/blob/experiment/0.9.0/BEATRENDERUPDATE.md). Il ramo 0.8.9 rimane rollback; nessuna modifica applicativa qui.
+
 # Prompt permanente di recupero BeatRender Studio
 
 Riprendi il progetto BeatRender Studio esattamente dall'ultimo stato pubblicato su GitHub, senza ricominciare da zero.
