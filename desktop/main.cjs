@@ -45,6 +45,7 @@ ipcMain.handle('media:cancel-download',e=>{check(e);downloadController?.abort()}
 ipcMain.handle('media:remove',async(e,id)=>{check(e);if(importing||job||videoJob)throw Error('Operation active');const a=assets.get(id);if(a){assets.delete(id);fs.rmSync(a.dir,{recursive:true,force:true})}});
 ipcMain.handle('video:start',async(e,clips,o)=>{check(e);if(videoJob||!job)throw Error('Decoder unavailable');validate({...o,end:o.start+o.count/o.fps,mb:8,codec:'mp4'});videoJob=V.openTimeline(clips,[...assets.values()],o)});
 ipcMain.handle('video:next',async e=>{check(e);if(!videoJob)throw Error('Decoder not running');const r=await videoJob.next();return {w:r.w,h:r.h,bytes:new Uint8Array(r.bytes.buffer,r.bytes.byteOffset,r.bytes.byteLength)}});
+ipcMain.handle('video:next-span',async e=>{check(e);if(!videoJob)throw Error('Decoder not running');const r=await videoJob.nextSpan();return {w:r.w,h:r.h,count:r.count,bytes:new Uint8Array(r.bytes.buffer,r.bytes.byteOffset,r.bytes.byteLength)}});
 ipcMain.handle('video:close',async e=>{check(e);await closeVideo()});
 app.on('will-quit',()=>{directorBridge.stop();downloadController?.abort();if(tempRoot)try{fs.rmSync(tempRoot,{recursive:true,force:true})}catch{}});
 app.whenReady().then(()=>{installMediaProtocol();create();app.on('activate',()=>{if(!win)create()})});app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()});
