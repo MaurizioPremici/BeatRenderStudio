@@ -4,7 +4,7 @@ const {createPrismLab}=require('./prism-window.cjs');
 const {createDirectorBridge}=require('./director-bridge.cjs');
 const directorBridge=createDirectorBridge();
 const prismLab=createPrismLab({BrowserWindow,dialog,screen,session});
-const path=require('node:path');const fs=require('node:fs');const {importFolders}=require('./import-folders.cjs');const {openEncoder,validate,ffmpegPath,selectEncoder}=require('./encode.cjs');const TurboEncoder=require('./turbo-encode.cjs');const {prepareDJAudio}=require('./dj-audio.cjs');
+const path=require('node:path');const fs=require('node:fs');const {importFolders}=require('./import-folders.cjs');const {openEncoder,validate,ffmpegPath,selectEncoder}=require('./encode.cjs');const {prepareDJAudio}=require('./dj-audio.cjs');
 const os=require('node:os');const {randomUUID}=require('node:crypto');const {Readable}=require('node:stream');const V=require('./video.cjs');
 protocol.registerSchemesAsPrivileged([{scheme:'beatmedia',privileges:{standard:true,secure:true,stream:true,supportFetchAPI:true,corsEnabled:true}},{scheme:'prismapp',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}]);
 let win,job=null,renderPending=null,videoJob=null,importing=false,tempRoot=null,downloadController=null;const assets=new Map();let folders=null,musicSelection=null;const pickerFolders=()=>folders??=importFolders(path.join(app.getPath('userData'),'import-folders.json'));
@@ -19,7 +19,7 @@ ipcMain.handle('director:toggle',async e=>{check(e);return directorBridge.toggle
 ipcMain.handle('director:reply',(e,id,result,error)=>{check(e);return directorBridge.reply(win,id,result,error)});
 ipcMain.handle('prism:open',async e=>{check(e);return prismLab.open(win)});
 ipcMain.handle('render:start',async(e,o,audio)=>{
- check(e);validate(o);if(o.transport!==undefined&&!['raw','avc'].includes(o.transport))throw Error('Invalid export transport');if(job||renderPending||importing||videoJob)throw Error('Export already running or media busy');
+ check(e);validate(o);if(o.codec!=='mp4'||o.transport!==undefined&&o.transport!=='raw')throw Error('Only native MP4 export is supported');if(o.encoderMode!==undefined&&o.encoderMode!=='auto')throw Error('Encoder selection is automatic');if(job||renderPending||importing||videoJob)throw Error('Export already running or media busy');
  if(typeof audio==='string'&&audio.startsWith('music:'))audio=musicSelection&&audio==='music:'+musicSelection.id?musicSelection.path:null;
  if(typeof audio!=='string'||!path.isAbsolute(audio)||!fs.statSync(audio).isFile())throw Error('Invalid audio file');
  const prep=new AbortController();renderPending=prep;let processed=null;const owner=win,notify=data=>{if(owner===win&&!owner.webContents.isDestroyed())owner.webContents.send('render:progress',{exportId:o.exportId??null,...data})};
@@ -27,22 +27,18 @@ ipcMain.handle('render:start',async(e,o,audio)=>{
   notify({phase:'destination'});const result=await dialog.showSaveDialog(win,{defaultPath:'BeatRender-'+Date.now()+'.'+o.codec,filters:[{name:o.codec.toUpperCase(),extensions:[o.codec]}]});
   if(result.canceled||prep.signal.aborted)return false;let dest=result.filePath;if(path.extname(dest).toLowerCase()!=='.'+o.codec)dest+='.'+o.codec;
   if(path.resolve(audio)===path.resolve(dest)||[...assets.values()].some(a=>path.resolve(a.path)===path.resolve(dest)))throw Error('Output file matches a source');
-  notify({phase:'encoder-check'});const turboRequested=o.transport==='avc'&&o.codec==='mp4'&&o.encoderMode!=='software';
-  const direct=turboRequested&&await TurboEncoder.available(prep.signal);
-  let selection=direct?{encoder:'webcodecs-avc',note:'Turbo · WebCodecs AVC / compressed transport',transport:'avc'}:{...await selectEncoder(o,{signal:prep.signal}),transport:'raw'};
-  if(turboRequested&&!direct)selection.note='Turbo mux unavailable; '+selection.note;
+  notify({phase:'encoder-check'});const selection={...await selectEncoder({...o,encoderMode:'auto'},{signal:prep.signal}),transport:'raw',pixelFormat:o.pixelFormat??'rgba'};
   if(prep.signal.aborted)return false;
   notify({phase:'audio',...selection});processed=await prepareDJAudio(o,audio,ffmpegPath(),prep.signal,p=>notify({phase:'audio',...p}));
   if(prep.signal.aborted||owner!==win)return false;
   const options={encoder:selection.encoder,onProgress:p=>notify({phase:'encoding',...p})};
-  const enc=(direct?TurboEncoder.openTurboEncoder:openEncoder)(o,processed?.file||audio,dest,processed?0:o.start,options),cleanup=processed?.cleanup;
+  const enc=openEncoder(o,processed?.file||audio,dest,processed?0:o.start,options),cleanup=processed?.cleanup;
   let cleaned=null;const clean=()=>cleaned??=Promise.resolve().then(()=>cleanup?.());
-  job={transport:selection.transport,write:data=>enc.write(data),writeBatch:(data,count)=>enc.writeBatch(data,count),writeChunk:(data,index,ts,key)=>enc.writeChunk(data,index,ts,key),finish:async()=>{try{return await enc.finish()}finally{await clean()}},cancel:async()=>{try{return await enc.cancel()}finally{await clean()}}};processed=null;notify({phase:'ready',...selection});return {started:true,...selection};
+  job={transport:selection.transport,write:data=>enc.write(data),writeBatch:(data,count)=>enc.writeBatch(data,count),finish:async()=>{try{return await enc.finish()}finally{await clean()}},cancel:async()=>{try{return await enc.cancel()}finally{await clean()}}};processed=null;notify({phase:'ready',...selection});return {started:true,...selection};
  }finally{if(processed)await processed.cleanup();if(renderPending===prep)renderPending=null}
 });
 ipcMain.handle('render:frame',async(e,data)=>{check(e);if(!job||job.transport!=='raw')throw Error('Raw export not running');await job.write(data)});
 ipcMain.handle('render:frames',async(e,data,count)=>{check(e);if(!job||job.transport!=='raw')throw Error('Raw export not running');return job.writeBatch(data,count)});
-ipcMain.handle('render:encoded',async(e,data,index,ts,key)=>{check(e);if(!job||job.transport!=='avc')throw Error('Turbo export not running');return job.writeChunk(data,index,ts,key)});
 ipcMain.handle('render:finish',async e=>{check(e);if(!job)throw Error('Export not running');const active=job;try{return await active.finish()}finally{if(job===active)job=null}});
 ipcMain.handle('render:cancel',async e=>{check(e);renderPending?.abort();const active=job;try{await Promise.all([active?.cancel(),closeVideo()])}finally{if(job===active)job=null}});
 ipcMain.handle('media:status',async e=>{check(e);return {version:app.getVersion(),electron:process.versions.electron,platform:process.platform,arch:process.arch,assets:assets.size,importing,rendering:!!job,tools:await V.toolStatus()}});

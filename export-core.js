@@ -1,12 +1,12 @@
 'use strict';
 const ExportCore=(()=>{
- const batchLimit=(w,h)=>Math.max(1,Math.min(4,Math.floor(32*1024*1024/(w*h*4))));
+ const batchLimit=(w,h,bytesPerPixel=4)=>Math.max(1,Math.min(8,Math.floor(32*1024*1024/(w*h*bytesPerPixel))));
  const frameCount=(start,end,fps)=>Math.ceil((end-start)*fps-1e-9);
  // At most two bounded buffers and one IPC write in flight. Do not reuse a
  // transferred buffer until its write has settled. Failure is consumed even
  // if cancellation interrupts the render loop before the next flush.
  function createBatchWriter(size,capacity,send){
-  if(!Number.isSafeInteger(size)||size<=0||!Number.isInteger(capacity)||capacity<1||capacity>4||size*capacity>Math.max(size,32*1024*1024)||typeof send!=='function')throw Error('Invalid export batch');
+  if(!Number.isSafeInteger(size)||size<=0||!Number.isInteger(capacity)||capacity<1||capacity>8||size*capacity>Math.max(size,32*1024*1024)||typeof send!=='function')throw Error('Invalid export batch');
   const buffers=[new Uint8Array(size*capacity),new Uint8Array(size*capacity)];
   let slot=0,used=0,rendered=0,queued=0,acknowledged=0,batches=0,pending=null,failure=null;
   async function settle(){if(pending){await pending;pending=null}if(failure)throw failure}
