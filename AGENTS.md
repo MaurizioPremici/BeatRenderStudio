@@ -1,3 +1,9 @@
+# CURRENT CHECKPOINT — 0.9.7 Portable Project + Export
+
+Read BEATRENDERUPDATE.md, docs/PROJECT-FORMAT.md and docs/EXPORT-097.md. Preserve portable project schema independently from app version; future releases must retain readers or migrate old projects without dropping state. Reject unknown schemas/features safely; never overwrite unsupported files. Keep staged open/rollback, checksum and atomic save. No MCP contract change: project dialogs and actual export are user-controlled. Do not claim real Mac GPU speedup or end-to-end GUI validation before measured. Preserve render parity, FPS, timing and original media.
+
+---
+
 # CURRENT CHECKPOINT — 0.9.6 Single MP4 exporter
 
 Read BEATRENDERUPDATE.md and docs/EXPORT-096.md. Auto selects VideoToolbox and verified internal GPU readback; no Turbo or codec selector. Do not claim Mac speedup before report. Preserve frame count and audio timing. Creative editing follows docs/CODEX-SPECTRA-DIRECTOR.md.

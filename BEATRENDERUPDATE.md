@@ -1,5 +1,25 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## STATO CORRENTE — 0.9.7 Portable Project + Export (30/11/2026)
+
+**Branch:** `experiment/0.9.1-spectra`
+**Commit applicativo:** `1b5a0625ac5483c22f145206526b74ff49737e01`
+**Tree applicativo:** `413cb77028a71df13efb5ad61fd40f74d1ba0f47`
+**Rollback 0.9.6:** `2f46c4594bf704e78587a97af33d22fbd1596ac4`. Main invariato.
+**Stato:** candidato per collaudo privato, non release commerciale certificata.
+
+Richiesta utente: procedere al massimo senza consegne intermedie; aggiungere Save/Open/Save As e ripristino completo del progetto con formato indipendente dalla versione dell'app che lo crea. Decisione: singolo file portabile `.beatrender` con media originali incorporati, non solo riferimenti a percorsi temporanei. Versione schema 1 separata da appVersion (createdWith informativo). Obbligo permanente: conservare lettori/migrazioni dei vecchi schemi nelle versioni future; schema/funzione ignota rifiutata esplicitamente senza perdita o sovrascrittura. Le versioni precedenti alla funzione non possiedono il lettore.
+
+Implementato: Open/Save/Save As, scorciatoie Cmd/Ctrl+O/S/Shift+S; stato editabile (media bin, clip/trim/speed/fade, tracce, regioni FX, drop/pad, cue e relativo undo/redo, preset completo, Director, FX LAB, Spectrum, DJ, take e replay, transport, export, UI/tema/workspace); ripristino mediante API modello esistenti, riattivazione media staged, verifica dello stato essenziale prima della conferma, rollback su errore, avviso chiusura progetto modificato. Media originali, musica e logo incorporati con checksum SHA-256, streaming per media, scrittura temp+sync+rename, niente percorsi di estrazione controllati dall'archivio. Cache derivate/analisi rigenerate, non salvate come stato; fermare registrazione live/disattivare solo FX LAB prima del save. Librerie preset globali e sessione separata PRISM Lab non incluse. Limiti iniziali 64 GiB archivio, 64 MiB manifest, 512 MiB musica, 32 MiB logo, limiti sorgenti esistenti. Vedi docs/PROJECT-FORMAT.md.
+
+Export: 0.9.6 M1 reale done 6615 frame/124286.4 ms, sync RGBA; nuovo WebGL2 scartato dal gate (max 79/80/64). Nessuna accelerazione dimostrata. 0.9.7 aggiunge confronto isolato WebGL2 sync/PBO sul medesimo framebuffer e percorso WebGL1 FBO RGB24 sincrono se WebGL2 non selezionato. Richiede parità RGB esatta e throughput locale entro 3% del riferimento; in caso negativo mantiene sync RGBA. Packing riduce byte raw del 25% quando selezionato, non equivale a speedup. Nessuna modifica deliberata di FPS, risoluzione, timing, bitrate o effetti. docs/EXPORT-097.md.
+
+Verifiche di questo ciclo: 35 asserzioni modello progetto in V8 con sorgenti reali e shim assert; 34 asserzioni reali Node/Linux filesystem con codice archive identico a blob 28262abe5d99608f805387360965a97c730fd039, test e281cb478a41aaccfa9b6a5711b99b0e4c8446f1; include rimozione sorgente temporanea di test, checksum, rifiuto troncamenti/dati extra/schema ignoto, mantenimento salvataggio precedente. 523 asserzioni orchestrazione export/progresso con renderer/IPC simulati incluso nuovo percorso WebGL1 RGB24. Test dei numeri di versione del creatore, non esecuzione reale di altre versioni. Non eseguiti Electron/Mac GUI end-to-end, nuovo shader packing su GPU Mac reale o suite completa. Nessun speedup certificato.
+
+Prossimo gate unico: Mac, progetto rappresentativo con musica/foto/video, regioni FX/cue/Director/DJ/take, Save e Save As, chiusura/riapertura verificando timeline/stato, copia del progetto in altra directory senza dipendenza dai sorgenti; export stesso progetto e impostazioni benchmark precedenti, Copy performance report e controllo file/audio/sync. Non aggirare i gate di qualità. Prima di ogni sviluppo successivo rileggere questo checkpoint; non richiedere collaudi intermedi superflui.
+
+---
+
 ## STATO CORRENTE — 0.9.6 Single automatic MP4 Export (29/11/2026)
 
 **Branch:** `experiment/0.9.1-spectra`

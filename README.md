@@ -1,3 +1,11 @@
+# BeatRender Studio 0.9.7
+
+Portable editable projects: Open, Save, Save As and a single .beatrender file including original media, timeline, effects and controls. [Project format and compatibility](docs/PROJECT-FORMAT.md). Project schema version is independent of the app release; retain older readers/migrations. Unknown schemas/features fail safely.
+
+[Export 0.9.7](docs/EXPORT-097.md): new gated WebGL1 RGB24 candidate, isolated WebGL2/PBO diagnostics, unchanged automatic MP4 export. Mac end-to-end and speed acceptance pending. See BEATRENDERUPDATE.md.
+
+---
+
 # BeatRender Studio 0.9.6
 
 [Single automatic MP4 export](docs/EXPORT-096.md): VideoToolbox, isolated GPU framebuffer, asynchronous PBO and lossless RGB24 when the local parity/throughput probe approves. Real 0.9.5 M1 Auto benchmark successful; Turbo failed and is removed. New Mac path and throughput still need local measurement.

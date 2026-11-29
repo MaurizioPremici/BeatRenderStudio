@@ -1,3 +1,9 @@
+## Recupero corrente 0.9.7
+
+Ramo experiment/0.9.1-spectra. Leggi BEATRENDERUPDATE.md, docs/PROJECT-FORMAT.md e docs/EXPORT-097.md. Il file .beatrender deve rimanere leggibile indipendentemente dalla versione applicativa che lo ha creato, mediante schema stabile/lettori/migrazioni; non ignorare dati sconosciuti. Collaudo privato Mac Save/Open e benchmark unico ancora da eseguire. Non promuovere a release definitiva.
+
+---
+
 ## Recupero 0.9.6
 
 Ramo experiment/0.9.1-spectra. Leggi BEATRENDERUPDATE.md e docs/EXPORT-096.md. Turbo ritirato; singolo exporter MP4 automatico. Benchmark M1 0.9.5 nel checkpoint; nuovo benchmark da acquisire.

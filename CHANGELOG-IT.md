@@ -1,3 +1,10 @@
+# 0.9.7 — Portable Project + Export
+
+- Open, Save, Save As, scorciatoie e recupero dello stato editabile in un unico file .beatrender con media incorporati.
+- Schema progetto indipendente dalla versione applicativa; checksum, save atomico, apertura staged e rollback. Supporto futuro mediante lettori/migrazioni, non perdita silenziosa dei dati.
+- Nuovo candidato WebGL1 RGB24 lossless e diagnostica separata WebGL2/PBO. Fallback automatico; qualità e timing invariati per contratto.
+- 35 verifiche modello V8, 34 verifiche filesystem Node/Linux, 523 simulazioni export/controller. Collaudo GUI/Electron e velocità Mac ancora da misurare.
+
 # 0.9.6 — Single MP4 Export
 
 - Un solo export MP4, scelta encoder automatica, rimosso Turbo; preset WebM migrati a MP4.
