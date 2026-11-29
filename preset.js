@@ -5,12 +5,12 @@ const presetLab=typeof module!=='undefined'?require('./fx-lab'):FXLabCore;
 const presetCurves=typeof module!=='undefined'?require('./curves').validateCurves:validateCurves;
 // Versioned, data-only presets. Unknown keys and invalid types fail atomically.
 const PRESET_CONTROLS={showVisualizer:'boolean',ringMode:['circle','elastic'],elasticAmount:[0,150,1],kickImpact:[0,200,1],subGain:[0,200,1],kickAttack:[1,60,1],kickDecay:[25,400,1],shapeDistortion:[0,200,1],coreOpacity:[0,100,1],orbitSpeed:[-200,200,1],ringColor:'hex',ringSize:[10,43,1],ringWidth:[1,10,1],ringResponse:[0,300,1],ringGlow:[0,200,1],ringX:[0,100,1],ringY:[0,100,1],logoScale:[10,90,1],logoOpacity:[0,100,1],bassBoost:[0,24,1],kickBoost:[0,24,1],masterVolume:[0,200,1],sensitivity:[0,1200,1],softVignette:[0,100,1],audioDriver:['classic','hybrid','prism'],prismAttack:[1,100,1],prismHold:[0,100,1],prismDecay:[10,500,1],beatMode:['rhythm','transient','grid'],beatBpm:[40,300,.01],beatPhase:[0,86400,.001],beatOffset:[-250,250,1],format:['0','1','2','3','4','5','6','7'],fps:['30','60'],fit:['cover','contain'],zoom:[1,2,.01],panX:[-1,1,.01],panY:[-1,1,.01],start:[0,86400,.1],end:[0,86400,.1],codec:['mp4'],clean:'boolean',quality:'boolean',bitrate:[2,80,1]};
-function validatePreset(input,current,colors,fx){
+function validatePreset(input,current,colors,fx,project=false){
  const fail=m=>{throw Error(m)};
  const obj=(v,p)=>{if(!v||typeof v!=='object'||Array.isArray(v))fail(p+': object required');return v};
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const keys=(o,allowed,p)=>{for(const k of Object.keys(obj(o,p)))if(!allowed.includes(k))fail(p+'.'+k+': unknown parameter')};
- const numeric=(v,min,max,step,p)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max||Math.abs((v-min)/step-Math.round((v-min)/step))>1e-6)fail(p+': value outside range or invalid step');return v};
+ const numeric=(v,min,max,step,p)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max||(!project&&Math.abs((v-min)/step-Math.round((v-min)/step))>1e-6))fail(p+': value outside range or invalid step');return v};
  keys(input,['version','name','controls','colors','curves','effects','director','fxLab','spectrumOverlay'],'preset');
  if(input.version!==1)fail('version must be 1');
  if(typeof input.name!=='string'||!input.name.trim()||input.name.length>100)fail('Invalid name');

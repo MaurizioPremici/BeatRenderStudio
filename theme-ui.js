@@ -25,5 +25,5 @@ const ThemeUI=(()=>{
   document.addEventListener('pointerdown',e=>{if(picker.open&&!picker.contains(e.target))picker.open=false});
  }
  window.addEventListener('DOMContentLoaded',init);
- return {snapshot:()=>T.resolve(settings)};
+ return {snapshot:()=>T.resolve(settings),projectSnapshot:()=>({...settings}),restoreProject:set};
 })();

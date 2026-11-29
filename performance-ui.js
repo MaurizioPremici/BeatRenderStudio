@@ -21,7 +21,7 @@ function initPerformance(){
  $('performanceSave').onclick=()=>{if(!liveTake)return;const url=URL.createObjectURL(new Blob([JSON.stringify(liveTake,null,2)],{type:'application/json'}));const a=make('a',{href:url,download:'BeatRender-performance.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  for(const event of ['input','change'])document.addEventListener(event,()=>{if(recordingTake&&!audio.seeking)performanceTick()});
  audio.addEventListener('pause',()=>{if(recordingTake&&!audio.seeking){performanceTick();performanceStop()}});audio.addEventListener('seeking',()=>{if(recordingTake)performanceStop('Seek ended the take')});audio.addEventListener('ended',()=>{if(recordingTake){performanceTick();performanceStop()}});
- audio.addEventListener('loadedmetadata',()=>{recordingTake=null;liveTake=null;$('performanceReplay').checked=false;performanceRefresh();syncAudioMix()});
+ audio.addEventListener('loadedmetadata',()=>{if(typeof ProjectUI!=='undefined'&&ProjectUI.restoring())return;recordingTake=null;liveTake=null;$('performanceReplay').checked=false;performanceRefresh();syncAudioMix()});
  // Keep media edits and seek/loop separate from a live take. Visual sliders and FX toggles remain live.
  document.addEventListener('click',e=>{if(!recordingTake)return;if(e.target.closest('#timelineTools,#timelinePanel .trackEye,#importMusic,#importImages,#importVideos,#importURL,#mediaBin button,#export,#dropInsert,#dropUpdate,#undoTimeline,#redoTimeline,#splitClip,#removeClip,#deleteFXRegion,#applyTrim,#applyFade,#loopSelection,#markIn,#markOut,.fxAdd')){e.preventDefault();e.stopImmediatePropagation();performanceStatus('Stop REC before editing the timeline')}},true);
  performanceRefresh();
