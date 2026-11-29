@@ -105,7 +105,7 @@ async function audioGraph(){if(!ctx){ctx=new AudioContext();source=ctx.createMed
  analyser.connect(dryGain);analyser.connect(bassShelf);bassShelf.connect(kickBell);kickBell.connect(masterGain);masterGain.connect(masterCompressor);masterCompressor.connect(masterCeiling);masterCeiling.connect(wetGain);for(const node of [dryGain,wetGain]){node.connect(monitorGain);node.connect(streamDest)}monitorGain.connect(ctx.destination);audio.volume=1;audio.muted=false;
  }if(ctx.state==='suspended')await ctx.resume();if(typeof DJMixer!=='undefined')await DJMixer.connect(ctx,analyser,dryGain,bassShelf,wetGain)}
 audio.addEventListener('seeking',resetSpectrumPeaks);audio.addEventListener('loadedmetadata',resetSpectrumPeaks);audio.addEventListener('play',()=>audioGraph().catch(e=>say('Audio: '+e.message)));
-let nativeExporting=false,nativeCancelled=false,nativePreparing=false;
+let nativeExporting=false,nativeCancelled=false,nativePreparing=false,nativeCancelTask=null;
 let average=0,beat=0,lastBeat=0;const bands=new Float32Array(16);
 function frame(now){requestAnimationFrame(frame);const fps=exporting?Number($('fps').value):60;if(now-lastFrame<1000/fps-2)return;lastFrame=now;if(!renderer||nativeExporting||timeline.importing)return;tlFrame();performanceTick();const t=timeline.cursor,state=performanceVisual(t);
  const sampleTime=(timeline.clips.length||timeline.regions.length)?timeline.cursor:audio.currentTime;let bass=0,mid=0,high=0,sub=0,beatBoost,beatGain;if(previewSpectrum&&(!audio.paused||timeline.clips.length||timeline.regions.length)){const e=sampleDrivenSpectrum(previewSpectrum,sampleTime,fps,state.response);sub=e.sub;bass=e.bass;mid=e.mid;high=e.high;beat=e.beat;beatBoost=e.beatBoost;beatGain=e.beatGain;bands.set(e.bands.map(v=>applySensitivity(v,state.response.gain)))}else{beat=0;bands.fill(0)}
@@ -121,37 +121,64 @@ function frame(now){requestAnimationFrame(frame);const fps=exporting?Number($('f
  if(recording){$('progress').value=clamp((sec-recording.start)/(recording.end-recording.start));if(sec>=recording.end-.025||audio.ended)finish(false)}else $('progress').value=transportDuration()?clamp(sec/transportDuration()):0;
 }
 function chooseMime(codec){const types=codec==='mp4'?['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];return types.find(t=>MediaRecorder.isTypeSupported(t))}
-function lock(on){exporting=on;if(on)$('exportPanel').open=true;for(const el of document.querySelectorAll('input,select,button,textarea'))if(el.id!=='cancel')el.disabled=on;$('cancel').disabled=!on;$('export').disabled=on;audio.controls=!on;if(!on){$('clean').disabled=!window.nativeRender&&$('codec').value!=='mp4';enabled();controls();previewSize();tlRender()}}
+function lock(on){exporting=on;if(on)$('exportPanel').open=true;for(const el of document.querySelectorAll('input,select,button,textarea'))if(!['cancel','exportProgressCancel','exportProgressDismiss'].includes(el.id))el.disabled=on;$('cancel').disabled=!on;$('export').disabled=on;audio.controls=!on;if(!on){$('clean').disabled=!window.nativeRender&&$('codec').value!=='mp4';enabled();controls();previewSize();tlRender()}}
 function seek(t){return new Promise((resolve,reject)=>{if(Math.abs(audio.currentTime-t)<.01)return resolve();const timer=setTimeout(()=>{audio.removeEventListener('seeked',done);reject(Error('Seek timeout'))},5000);function done(){clearTimeout(timer);resolve()}audio.addEventListener('seeked',done,{once:true});audio.currentTime=t})}
 $('export').onclick=async()=>{if(exporting||performanceIsRecording()||prismDriverBlocked()||(typeof SpectraUI!=='undefined'&&SpectraUI.running())||(typeof FXLabUI!=='undefined'&&FXLabUI.soloActive()))return;if(performanceReplay()&&!window.nativeRender){say('Performance export requires desktop mode');return;}if(window.nativeRender)return nativeExport();if(timeline.clips.length){say('Video editing requires the desktop app');return}try{const [start,end]=segment($('start').value,$('end').value,audio.duration);const mime=chooseMime($('codec').value);if(!mime)throw Error('Unsupported codec: select WebM or use Chrome with MP4 support');const [,w,h,b]=format(),fps=Number($('fps').value),mb=$('quality').checked?b*(fps===60?1.5:1):Number($('bitrate').value);if(!Number.isFinite(mb)||mb<2||mb>80)throw Error('Invalid bitrate');const clean=$('clean').checked&&$('codec').value==='mp4';lock(true);audio.pause();await audioGraph();await seek(start);canvas.width=w;canvas.height=h;const stream=canvas.captureStream(fps);const video=stream.getVideoTracks()[0];const sound=streamDest.stream.getAudioTracks()[0];stream.addTrack(sound);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.round(mb*1e6),audioBitsPerSecond:192000});const r={rec,video,start,end,clean,chunks:[],cancelled:false};recording=r;rec.ondataavailable=e=>{if(e.data.size)r.chunks.push(e.data)};rec.onerror=e=>{say('Encoder error: '+(e.error?.message||'unknown'));finish(true)};rec.onstop=()=>complete(r);rec.start(1000);await audio.play();say('Exporting… keep this window visible')}catch(e){say('Export: '+e.message);if(recording)finish(true);else if(exporting)lock(false)}};
 function finish(cancel){const r=recording;if(!r)return;recording=null;r.cancelled=cancel;audio.pause();if(r.rec.state!=='inactive')r.rec.stop();else complete(r)}
 async function complete(r){r.video.stop();try{if(r.cancelled){say('Export canceled');return}const type=r.rec.mimeType||'video/webm',mp4=type.includes('mp4');let blob=new Blob(r.chunks,{type});let info='';if(r.clean&&mp4){try{const result=cleanMP4(await blob.arrayBuffer());blob=new Blob([result.buffer],{type});info=` · ${result.removed} descriptive boxes removed`}catch(e){info=' · cleanup failed, original file preserved';console.warn(e)}}if(resultURL)URL.revokeObjectURL(resultURL);resultURL=URL.createObjectURL(blob);const link=make('a',{href:resultURL,download:`BeatRender-${Date.now()}.${mp4?'mp4':'webm'}`},'Scarica video '+(mp4?'MP4':'WebM'));$('result').replaceChildren(link);say('Video ready'+info)}catch(e){say('Save error: '+e.message)}finally{lock(false)}}
-$('cancel').onclick=()=>{if(nativeExporting){nativeCancelled=true;say('Canceling…');if(nativePreparing)window.nativeRender?.cancel().catch(()=>{})}else finish(true)};audio.addEventListener('ended',()=>{if(recording)finish(false)});document.addEventListener('visibilitychange',()=>{if(exporting&&!nativeExporting&&document.hidden)say('Return to the window to avoid dropped frames')});
+function cancelNativeJob(){return nativeCancelTask??=Promise.resolve().then(()=>window.nativeRender.cancel()).catch(e=>{console.warn('Export cleanup:',e)})}
+$('cancel').onclick=()=>{if(nativeExporting){if(nativeCancelled)return;nativeCancelled=true;ExportUI.phase('canceling');say('Canceling…');cancelNativeJob()}else finish(true)};audio.addEventListener('ended',()=>{if(recording)finish(false)});document.addEventListener('visibilitychange',()=>{if(exporting&&!nativeExporting&&document.hidden)say('Return to the window to avoid dropped frames')});
 $('preset').value='Elastic Phonk Extreme';reset('Elastic Phonk Extreme');previewSize();enabled();requestAnimationFrame(frame);
 
 async function nativeExport(){
- let started=false,decoderStarted=false;
+ let started=false,decoderStarted=false,writer=null,sourceTransfers=0,progressStarted=false,outcome='failed',detail='';
  try{
  const [start,end]=segment($('start').value,$('end').value,audio.duration),[,w,h,b]=format(),fps=Number($('fps').value),mb=$('quality').checked?b*(fps===60?1.5:1):Number($('bitrate').value),codec=$('codec').value;
  if(!Number.isFinite(mb)||mb<2||mb>80)throw Error('Invalid bitrate');
  const file=$('song').files[0];if(!file)throw Error('Audio file missing');
- lock(true);nativeExporting=true;nativeCancelled=false;audio.pause();say('Analyzing audio…');
  if(!decodedAudio||!previewSpectrum||prismDriverBlocked())throw Error('Audio analysis unavailable');
- if(nativeCancelled)return;const spectrum=previewSpectrum;
- nativePreparing=true;try{started=await window.nativeRender.start({w,h,fps,mb,codec,start,end,clean:$('clean').checked,...performanceAudioSettings()},file,nativeSongId)}finally{nativePreparing=false}if(!started)return;
- renderer.resetLabHistory();canvas.width=w;canvas.height=h;const gl=renderer.gl,bytes=new Uint8Array(w*h*4),total=Math.ceil((end-start)*fps-1e-9);
- const renderClips=tlVisibleClips();let plan=null;if(timeline.clips.length&&!renderClips.length)renderer.rawImage(1,1,new Uint8Array([0,0,0,255]));if(renderClips.length){if(!window.nativeMedia)throw Error('Video decoder missing');plan=TimelineCore.videoPlan(renderClips,start,fps,total);await window.nativeMedia.start(renderClips,{w,h,fps,start:plan.start,count:plan.count});decoderStarted=true;}
+ const total=ExportCore.frameCount(start,end,fps),exportId=crypto.randomUUID(),spectrum=previewSpectrum;
+ lock(true);nativeExporting=true;nativeCancelled=false;nativeCancelTask=null;audio.pause();ExportUI.begin({id:exportId,total,fps,w,h});progressStarted=true;say('Preparing export…');
+ nativePreparing=true;try{const result=await window.nativeRender.start({w,h,fps,mb,codec,start,end,exportId,encoderMode:$('encoderMode').value,clean:$('clean').checked,...performanceAudioSettings()},file,nativeSongId);started=!!result;ExportUI.selection(result)}finally{nativePreparing=false}
+ if(!started||nativeCancelled){outcome='canceled';detail='No output file saved';return}
+ renderer.resetLabHistory();canvas.width=w;canvas.height=h;const gl=renderer.gl,size=w*h*4,batch=typeof window.nativeRender.frames==='function'?ExportCore.batchLimit(w,h):1;
+ writer=ExportCore.createBatchWriter(size,batch,(bytes,count)=>typeof window.nativeRender.frames==='function'?window.nativeRender.frames(bytes,count):window.nativeRender.frame(bytes));
+ const renderClips=tlVisibleClips(),spanAPI=typeof window.nativeMedia?.nextSpan==='function';let spanRemaining=0;
+ ExportUI.phase('decoding');
+ if(timeline.clips.length&&!renderClips.length)renderer.rawImage(1,1,new Uint8Array([0,0,0,255]));
+ if(renderClips.length){if(!window.nativeMedia)throw Error('Video decoder missing');const plan=TimelineCore.videoPlan(renderClips,start,fps,total);await window.nativeMedia.start(renderClips,{w,h,fps,start:plan.start,count:plan.count});decoderStarted=true;}
+ if(nativeCancelled){outcome='canceled';return}
+ ExportUI.phase('rendering');say('Rendering and encoding…');let lastYield=performance.now();
  for(let i=0;i<total;i++){
- if(nativeCancelled)break;const t=start+i/fps,state=performanceVisual(t),sens=state.response.gain,e=sampleDrivenSpectrum(spectrum,t,fps,state.response),energy=reactiveEnergy(e,sens);
- const visual=resolveVisualEffects(energy,t,state),effects=visual.effects,colors=visual.colors;
- if(decoderStarted){const v=await window.nativeMedia.next();renderer.rawImage(v.w,v.h,v.bytes)}
- if(timeline.clips.length&&!TimelineCore.locate(renderClips,t))renderer.clearBlack();else renderer.draw(t,colors,effects,e.bands.map(v=>applySensitivity(v,sens)),state.fit,state.zoom,state.panX,state.panY,state.ring,energy,TimelineCore.fadeAt(renderClips,t),state.vignette,DropCore.at(performanceRegions(t),t,TimelineCore.locate(renderClips,t)?.clip.id),{effects:visual.lab,spectrumLayers:visual.spectrumLayers,sourceTime:t,sourceKey:songGeneration+':'+(TimelineCore.locate(renderClips,t)?.clip.id??'still'),strict:true});gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
- await window.nativeRender.frame(bytes);$('progress').value=(i+1)/total;if(i%10===0||i===total-1){say(`Rendering ${Math.round((i+1)*100/total)}%`);await new Promise(r=>setTimeout(r,0))}
+  if(nativeCancelled)break;const t=start+i/fps,state=performanceVisual(t),sens=state.response.gain,e=sampleDrivenSpectrum(spectrum,t,fps,state.response),energy=reactiveEnergy(e,sens);
+  const visual=resolveVisualEffects(energy,t,state),effects=visual.effects,colors=visual.colors,hit=TimelineCore.locate(renderClips,t);
+  if(decoderStarted){
+   if(spanRemaining===0){
+    const v=spanAPI?await window.nativeMedia.nextSpan():await window.nativeMedia.next();if(nativeCancelled)break;
+    const count=spanAPI?v.count:1;
+    if(!Number.isInteger(count)||count<1||count>total-i||!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.bytes?.byteLength!==v.w*v.h*4)throw Error('Invalid source frame span');
+    renderer.rawImage(v.w,v.h,v.bytes);spanRemaining=count;sourceTransfers++;
+   }
+   spanRemaining--;
+  }
+  if(timeline.clips.length&&!hit)renderer.clearBlack();else renderer.draw(t,colors,effects,e.bands.map(v=>applySensitivity(v,sens)),state.fit,state.zoom,state.panX,state.panY,state.ring,energy,TimelineCore.fadeAt(renderClips,t),state.vignette,DropCore.at(performanceRegions(t),t,hit?.clip.id),{effects:visual.lab,spectrumLayers:visual.spectrumLayers,sourceTime:t,sourceKey:songGeneration+':'+(hit?.clip.id??'still'),strict:true});
+  gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,writer.pixels());const error=gl.getError();if(error!==gl.NO_ERROR)throw Error('Export readback: WebGL error 0x'+error.toString(16));
+  const pending=writer.commit();if(pending)await pending;ExportUI.update(writer.stats(),sourceTransfers);$('progress').value=(i+1)/total;
+  if(performance.now()-lastYield>=50||i===total-1){await new Promise(r=>setTimeout(r,0));lastYield=performance.now()}
  }
+ if(nativeCancelled){outcome='canceled';return}
  if(decoderStarted){await window.nativeMedia.close();decoderStarted=false}
- if(nativeCancelled){await window.nativeRender.cancel();started=false;say('Export canceled');return}
- say('Finalizing file…');const path=await window.nativeRender.finish();started=false;$('result').textContent=path;say('Video exported');
- }catch(e){if(started)try{await window.nativeRender.cancel()}catch{}say(nativeCancelled?'Export canceled':'Export: '+e.message)}finally{if(decoderStarted)try{await window.nativeMedia.close()}catch{}nativeExporting=false;renderer?.resetLabHistory();timeline.lastStill=null;timeline.lastSourceId=null;timeline.blank=false;lock(false)}
+ ExportUI.phase('draining');if(await writer.finish()!==total)throw Error('Incomplete frame transfer');ExportUI.update(writer.stats(),sourceTransfers);
+ if(nativeCancelled){outcome='canceled';return}
+ ExportUI.phase('finalizing');say('Finalizing file…');const path=await window.nativeRender.finish();started=false;$('result').textContent=path;outcome='done';detail=path;say('Video exported');
+ }catch(e){outcome=nativeCancelled?'canceled':'failed';detail=String(e.message||e);say(nativeCancelled?'Export canceled':'Export: '+detail)}
+ finally{
+  if(started||nativeCancelTask)await cancelNativeJob();await writer?.wait();
+  if(decoderStarted)try{await window.nativeMedia.close()}catch{}
+  nativeExporting=false;nativePreparing=false;nativeCancelTask=null;renderer?.resetLabHistory();timeline.lastStill=null;timeline.lastSourceId=null;timeline.blank=false;
+  if(exporting)lock(false);
+  if(progressStarted){if(outcome==='canceled')say('Export canceled');ExportUI.end(outcome,detail)}
+ }
 }
 
 // JSON editor: only explicit registered controls are writable. No eval or remote calls.

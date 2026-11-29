@@ -1,0 +1,35 @@
+'use strict';
+const ExportUI=(()=>{
+ const by=id=>document.getElementById(id),labels={preparing:'Preparing export',destination:'Choose destination', 'encoder-check':'Checking hardware encoder',audio:'Preparing audio',ready:'Encoder ready',decoding:'Preparing source media',rendering:'Rendering and encoding',draining:'Sending remaining frames',finalizing:'Finalizing video file',canceling:'Canceling export',done:'Export complete',canceled:'Export canceled',failed:'Export failed'};
+ let s=null,timer=null,lastPaint=0;
+ function paint(force=false){
+  if(!s)return;const now=performance.now();if(!force&&now-lastPaint<180)return;lastPaint=now;
+  const active=!['done','canceled','failed'].includes(s.phase),elapsed=(s.endedAt??now)-s.startedAt;
+  const rate=s.renderAt==null?{}:ExportCore.rate(s.rendered,s.total,((s.renderEndedAt??now)-s.renderAt)/1000,s.fps);
+  by('exportProgressPanel').hidden=false;by('exportProgressPanel').dataset.phase=s.phase;
+  by('exportProgressPhase').textContent=labels[s.phase]??s.phase;
+  by('exportProgressPercent').textContent=s.phase==='done'?'100% · Saved':(100*s.rendered/s.total).toFixed(1)+'% frames';
+  by('exportRenderBar').max=s.total;by('exportRenderBar').value=s.rendered;
+  by('exportRenderFrames').textContent=s.rendered.toLocaleString()+' / '+s.total.toLocaleString()+' frames';
+  by('exportEncodeBar').max=s.total;if(s.encoded==null)by('exportEncodeBar').removeAttribute('value');else by('exportEncodeBar').value=s.encoded;
+  by('exportEncodedFrames').textContent=s.encoded==null?'Waiting for FFmpeg':s.encoded.toLocaleString()+' / '+s.total.toLocaleString()+' encoded';
+  by('exportElapsed').textContent=ExportCore.clock(elapsed/1000);
+  by('exportETA').textContent=s.phase==='rendering'?ExportCore.clock(rate.etaSeconds):s.phase==='done'?'00:00':'—';
+  by('exportRate').textContent=Number.isFinite(rate.fps)?rate.fps.toFixed(1)+' fps · '+rate.speed.toFixed(2)+'×':'—';
+  by('exportEncoder').textContent=s.encoderNote||'Detecting encoder';
+  by('exportFileSize').textContent=Number.isFinite(s.bytes)?(s.bytes/1048576).toFixed(1)+' MiB':'—';
+  const audio=s.phase==='audio'&&Number.isFinite(s.audioSeconds)&&s.audioDuration>0?' · Audio '+Math.min(100,100*s.audioSeconds/s.audioDuration).toFixed(0)+'%':'';
+  by('exportProgressDetail').textContent=(s.detail||s.format+' · '+s.fps+' FPS'+audio)+(s.phase==='done'?' · File saved':'');
+  by('exportProgressCounters').textContent=s.sourceTransfers.toLocaleString()+' source uploads · '+s.batches.toLocaleString()+' output batches';
+  by('exportProgressCancel').hidden=!active;by('exportProgressCancel').disabled=s.phase==='canceling';by('exportProgressDismiss').hidden=active;by('exportProgressDismiss').disabled=active;
+ }
+ function begin({id,total,fps,w,h}){if(timer)clearInterval(timer);s={id,total,fps,format:w+' × '+h,startedAt:performance.now(),renderAt:null,phase:'preparing',rendered:0,queued:0,acknowledged:0,encoded:null,bytes:null,sourceTransfers:0,batches:0,detail:''};paint(true);timer=setInterval(()=>paint(true),250)}
+ function phase(p,detail=''){if(!s)return;if(s.phase==='canceling'&&!['canceled','failed','done'].includes(p))return;s.phase=p;s.detail=detail;if(p==='rendering'&&s.renderAt==null)s.renderAt=performance.now();if(['draining','finalizing'].includes(p)&&s.renderAt!=null&&s.renderEndedAt==null)s.renderEndedAt=performance.now();paint(true)}
+ function event(e){if(!s||e.exportId!==s.id||s.endedAt!=null)return;if(e.note)s.encoderNote=e.note;if(Number.isFinite(e.encodedFrames))s.encoded=Math.min(s.total,Math.max(s.encoded??0,e.encodedFrames));if(Number.isFinite(e.bytes)&&e.bytes>=0)s.bytes=e.bytes;if(Number.isFinite(e.audioSeconds)){s.audioSeconds=e.audioSeconds;s.audioDuration=e.audioDuration}if(['destination','encoder-check','audio','ready'].includes(e.phase)&&['preparing','destination','encoder-check','audio','ready'].includes(s.phase))phase(e.phase);else paint()}
+ function update(stats,sourceTransfers){if(!s)return;Object.assign(s,stats,{sourceTransfers});paint()}
+ function selection(v){if(s&&v?.note){s.encoderNote=v.note;paint(true)}}
+ function end(p,detail=''){if(!s)return;s.endedAt=performance.now();if(p==='done'){s.rendered=s.total;s.encoded=s.total}s.phase=p;s.detail=detail;if(timer)clearInterval(timer);timer=null;paint(true)}
+ function init(){window.nativeRender?.onProgress?.(event);by('exportProgressCancel').onclick=()=>by('cancel').click();by('exportProgressDismiss').onclick=()=>{by('exportProgressPanel').hidden=true};try{const m=localStorage.getItem('BeatRender.encoderMode.v1');if(['auto','software'].includes(m))by('encoderMode').value=m}catch{}by('encoderMode').onchange=()=>{try{localStorage.setItem('BeatRender.encoderMode.v1',by('encoderMode').value)}catch{}}}
+ window.addEventListener('DOMContentLoaded',init);
+ return {begin,phase,update,selection,end};
+})();
