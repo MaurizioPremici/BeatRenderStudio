@@ -1,3 +1,9 @@
+## Recupero corrente 0.9.4
+
+Riprendi sul ramo experiment/0.9.1-spectra. Leggi BEATRENDERUPDATE.md, docs/EXPORT-094.md e, per la regia, docs/CODEX-SPECTRA-DIRECTOR.md. Non confondere benchmark Linux o simulazioni IPC con test Mac. Versioni sottostanti storiche.
+
+---
+
 ## Recupero corrente 0.9.3
 
 Leggi BEATRENDERUPDATE.md e docs/SPECTRUM-VISUALIZER.md sul branch experiment/0.9.1-spectra. Per regia usa docs/CODEX-SPECTRA-DIRECTOR.md. Versioni precedenti sono storico.

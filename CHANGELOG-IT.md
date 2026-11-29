@@ -1,3 +1,10 @@
+# 0.9.4 — Export Performance
+
+- Riutilizzo texture still/blank, batch RGBA limitati, sovrapposizione render/IPC, mantenimento frame count e timeline.
+- Auto VideoToolbox con probe e fallback CPU; modalità Software, WebM invariato.
+- Progress reale separato render/encode, FPS, ETA render, size, fase, annullamento e salvataggio atomico.
+- 67 encoder FFmpeg + 24 span FFmpeg + 24 core Node + 109 controller/UI simulato. Mac/GPU/VideoToolbox e tempi export completo ancora da verificare.
+
 # 0.9.3 — Spectrum Visualizer
 
 - 10 stili nel canvas effettivo, pannello richiudibile, posizione X/Y, opacità, scale, width/height, gradient colors, gain, thickness.

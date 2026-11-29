@@ -1,3 +1,9 @@
+# CURRENT CHECKPOINT — 0.9.4 Export Performance
+
+Read BEATRENDERUPDATE.md and docs/EXPORT-094.md first. Preserve exact frame timestamps and bounded batch/span path. Do not claim Mac hardware performance or full release acceptance without local measurements. Creative editing still follows docs/CODEX-SPECTRA-DIRECTOR.md (19 MCP tools; export must be user initiated).
+
+---
+
 # CURRENT CHECKPOINT — 0.9.3
 
 Leggi BEATRENDERUPDATE.md, docs/SPECTRUM-VISUALIZER.md e docs/CODEX-SPECTRA-DIRECTOR.md. 19 MCP tools, nuovo spectrumOverlay; versioni sottostanti storiche.

@@ -1,5 +1,22 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## STATO CORRENTE — 0.9.4 Export Performance (29/11/2026)
+
+**Branch:** `experiment/0.9.1-spectra`
+**Commit applicativo:** `a3412ebfbc45c593f9ed7a2ff3d1a5c08c91073a` (core/frontend/backend), regressioni/test fino a `36c64ec1859a863fb38d8a5eb69bf4b5a8587dfd`.
+**Tree con test:** `bf05bb190192d399701ef979baa6f8a3af487f43`
+**Rollback 0.9.3:** fbf34f29b635c18be8dbecd5a96f307ea7dd2f9a. Main invariato.
+
+Richiesta utente: export lentissimo e indicatore progresso. Individuato ridondante invio/upload del Buffer still per ogni frame. Nuova nextSpan per run statico/blank (FFmpeg decode/scale originale, video 1 frame, next legacy invariato); buffer sorgente mantenuto GPU. Tutti gli effetti e tempi render invariati. Writer output in batch max 4/32 MiB con 2 buffer e una sola IPC in flight, nessuna copia Buffer aggiuntiva in encoder, backpressure/strict GL readback/count. Auto MP4 verifica VideoToolbox tramite encode reale di 2 frame a dimensioni/fps/bitrate richiesti; software libx264 fallback esplicito, modalità Software selezionabile, WebM VP9 CPU invariato. Preference separata dai preset. Pannello flottante con progressione render/encode reale FFmpeg, fase, elapsed, FPS, speed, render ETA, bytes, upload/batch count, cancel anche finalizzazione. Saved soltanto a rename riuscita. Cancellazione/cleanup e file output atomico.
+
+Evidenze: 67 assertion encoder FFmpeg reale Linux, 12 frame MP4/WebM CPU, immagini/audio decodificati identici single/batch, count e progress end corretti; 24 assertion span su funzioni reali estratte con foto+video+gap, 30/60 FPS e offset 0/.15: hash esatti, 54→17 source transfer (4.64→1.66 MB nel fixture), 27→11 a 30 FPS; 24 core Node; 109 orchestrator/UI V8 simulato. FNV encoder a7d22733, regione decoder bd6a5cec, export-core 22372b40. Hardware probe/fallback in mock, niente VideoToolbox reale. Nessun benchmark wall-clock M1 o export integrato Mac. Test: npm run test:export-core; npm run test:export-stream. Dettagli [docs/EXPORT-094.md](docs/EXPORT-094.md). Non dichiarare accelerazione quantitativa sul Mac finché misurata; GO collaudo privato, NO-GO release definitiva.
+
+---
+
+## STORICO (non prevale sullo stato corrente)
+
+# BEATRENDERUPDATE — checkpoint operativo
+
 ## STATO CORRENTE — 0.9.3 Spectrum Visualizer (29/11/2026)
 
 **Branch:** `experiment/0.9.1-spectra`

@@ -1,3 +1,9 @@
+# Aggiornamento operativo 0.9.4 — Export
+
+La nuova pipeline export mantiene i timestamp e la regia, riutilizza le texture still, usa batch limitati e Auto VideoToolbox con fallback software. Leggi [EXPORT-094.md](EXPORT-094.md). Non confondere ottimizzazione strutturale con benchmark M1 già verificato. Il comando open_export apre il pannello; l'utente sceglie destinazione e avvia export. Gli altri 19 strumenti e il workflow Spectra rimangono invariati.
+
+---
+
 # Aggiornamento operativo 0.9.3 — Spectrum Visualizer
 
 Il catalogo MCP corrente ha **19 comandi**, incluso set_spectrum_overlay. Spectrum Visualizer è un overlay separato dagli 86 FX e dal vecchio Circular Visualizer. Puoi usarlo artisticamente dove il brano lo giustifica, non per forza sempre. Leggi [SPECTRUM-VISUALIZER.md](SPECTRUM-VISUALIZER.md) e il live spectrumOverlaySchema. Disponibili 10 stili: bars/mirror/led/line/ribbon/dots/ring/spokes/radialDots/twinLine. Per una regia temporale inserisci spectrumOverlay nei cue/scene, con enabled, style, opacity, x,y,scale,width,height, colorA/colorB,gain,thickness. X/Y centro in %, Y alto→basso, W/H indipendenti e scala moltiplicativa. Per non mostrare overlay in un cue: enabled:false. Omissione conserva il sottostante. Follow Director globale deve essere true; se è false, chiedi o usa set_spectrum_overlay con revision fresca e settings:{followDirector:true} quando l'utente ha delegato la nuova regia e non intende mantenere un override manuale. Per regolazioni globali autorizzate usa set_spectrum_overlay(revision,settings), senza sostituire il Director. Preserva regia esistente e altri controlli. Verifica gli overlay nei preview_frame in diversi aspect ratio e non sovrapporli ai soggetti inutilmente. Sono rappresentazioni delle 16 bande visive, non waveform. Effetti e colori rimangono modificabili; non usare un overlay per coprire un errore di rendering. MCP live e export Mac ancora non certificati.

@@ -1,3 +1,9 @@
+# 0.9.4 — Export
+
+New native export progress and hardware preflight: see [EXPORT-094.md](EXPORT-094.md). open_export still only opens the panel; Codex cannot automatically choose a destination or start encoding. The 19 tool contracts remain unchanged.
+
+---
+
 # 0.9.3 — Spectrum Visualizer MCP
 
 Il 19° comando set_spectrum_overlay accetta revision e settings parziali, schema in [guida overlay](SPECTRUM-VISUALIZER.md). spectra_director_schema espone il nuovo catalogo, get_state include impostazioni e spectra_apply_director accetta overlay nei cue. Per la regia segui [prompt corrente](CODEX-SPECTRA-DIRECTOR.md).
