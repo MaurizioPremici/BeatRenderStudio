@@ -5,7 +5,7 @@ const labShaderBank=typeof module!=='undefined'?require('./fx-lab-shaders'):FXLa
 const labRegistry=typeof module!=='undefined'?require('./fx-lab'):FXLabCore;
 class FXLabRenderer {
  constructor(gl,canvas){
-  this.gl=gl;this.canvas=canvas;this.programs=new Map();this.targets=[];this.temporal=[];this.size=null;
+  this.gl=gl;this.canvas=canvas;this.programs=new Map();this.failedPrograms=new Map();this.targets=[];this.temporal=[];this.size=null;
   this.framebuffer=gl.createFramebuffer();this.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),gl.STATIC_DRAW);
   this.vertex=this.compile(gl.VERTEX_SHADER,labShaderBank.vertex);this.blit=this.link(labShaderBank.present);
   this.reset();
@@ -18,7 +18,12 @@ class FXLabRenderer {
   const u={};for(const k of ['src','old0','old1','old2','feedback','res','prm','prm5','amount','tm','beat','bass','mid','high','historyCount','feedbackReady','tintA','tintB','fade'])u[k]=g.getUniformLocation(p,k);
   return {p,pos:g.getAttribLocation(p,'pos'),u};
  }
- prepare(ids){for(const id of ids){if(!Object.hasOwn(labRegistry.registry,id))throw Error('Unknown FX LAB shader');if(!this.programs.has(id))this.programs.set(id,this.link(labShaderBank.fragment(id)))}return this.programs.size}
+ prepare(ids,{retry=false}={}){for(const id of ids){
+  if(!Object.hasOwn(labRegistry.registry,id))throw Error('Unknown FX LAB shader');
+  if(retry)this.failedPrograms.delete(id);
+  if(this.failedPrograms.has(id))throw Error(this.failedPrograms.get(id));
+  if(!this.programs.has(id))try{this.programs.set(id,this.link(labShaderBank.fragment(id)))}catch(e){const detail=id+': '+e.message;this.failedPrograms.set(id,detail);throw Error(detail)}
+ }return this.programs.size}
  texture(w,h){
   const g=this.gl,tex=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tex);
   for(const [k,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);
@@ -49,11 +54,23 @@ class FXLabRenderer {
   if(advancing&&this.feedbackPending){const r=this.feedbackRead;this.feedbackRead=this.feedbackWrite;this.feedbackWrite=r;this.feedbackReady=true;this.feedbackPending=false}
   this.lastTime=t;this.lastKey=key;return advancing;
  }
- bindUnit(i,target){const g=this.gl;g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,target.tex)}
+ bindUnit(i,target){const g=this.gl;g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,target?.tex??null)}
+ unbindUnits(){for(let i=0;i<5;i++)this.bindUnit(i,null);this.gl.activeTexture(this.gl.TEXTURE0)}
+ attach(target){const g=this.gl;if(!target){g.bindFramebuffer(g.FRAMEBUFFER,null);return}
+  // Never leave an attached texture bound to a sampler from the last pass.
+  this.unbindUnits();g.bindFramebuffer(g.FRAMEBUFFER,this.framebuffer);
+  g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,target.tex,0);
+  if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('FX LAB incomplete framebuffer');
+ }
+ begin(frame){
+  const active=labRegistry.ids.filter(k=>(frame.effects?.[k]?.amount??0)>.00001),w=this.canvas.width,h=this.canvas.height;
+  this.ensure(w,h);if(active.some(k=>labRegistry.registry[k].temporal))this.ensureTemporal();
+  this.prepare(active);this.attach(this.targets[0]);
+  return this.targets[0];
+ }
  pass(program,input,target,frame,settings=null,fade=null){
   const g=this.gl,u=program.u;
-  if(target){g.bindFramebuffer(g.FRAMEBUFFER,this.framebuffer);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,target.tex,0);if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('FX LAB incomplete framebuffer')}
-  else g.bindFramebuffer(g.FRAMEBUFFER,null);
+  this.attach(target);
   g.viewport(0,0,target?.w??this.canvas.width,target?.h??this.canvas.height);g.useProgram(program.p);g.bindBuffer(g.ARRAY_BUFFER,this.buffer);g.enableVertexAttribArray(program.pos);g.vertexAttribPointer(program.pos,2,g.FLOAT,false,0,0);
   this.bindUnit(0,input);g.uniform1i(u.src,0);
   if(settings){
@@ -72,13 +89,12 @@ class FXLabRenderer {
   if(!active.length){if(!frame.probe)this.reset();return}
   const temporal=active.some(k=>labRegistry.registry[k].temporal);
   const w=this.canvas.width,h=this.canvas.height;
-  this.ensure(w,h);if(temporal)this.ensureTemporal();
+  if(this.size?.[0]!==w||this.size?.[1]!==h||!this.targets[0])throw Error('FX LAB base frame was not prepared');
   const t=Number.isFinite(frame.sourceTime)?frame.sourceTime:frame.time,key=frame.sourceKey??'source';
   if(!frame.probe&&!temporal)this.reset();
   const advancing=!frame.probe&&temporal?this.advance(t,key):false;
   try{
-   this.prepare(active);
-   const [base,a,b]=this.targets;g.bindFramebuffer(g.FRAMEBUFFER,null);this.bindUnit(0,base);g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
+   const [base,a,b]=this.targets; // already filled by Renderer.drawBase
    let current=base;for(let i=0;i<active.length;i++){const id=active[i],next=i%2?b:a;this.pass(this.programs.get(id),current,next,frame,frame.effects[id]);current=next}
    if(advancing){
     this.pass(this.blit,base,this.temporal[this.pending],frame);this.pendingTime=t;
@@ -87,6 +103,6 @@ class FXLabRenderer {
    this.pass(this.blit,current,null,frame,null,fade);
   }finally{g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);g.activeTexture(g.TEXTURE0)}
  }
- dispose(){const g=this.gl;this.release(this.targets);this.release(this.temporal);this.targets=[];this.temporal=[];for(const p of this.programs.values())g.deleteProgram(p.p);this.programs.clear();g.deleteProgram(this.blit.p);g.deleteShader(this.vertex);g.deleteBuffer(this.buffer);g.deleteFramebuffer(this.framebuffer);this.reset()}
+ dispose(){const g=this.gl;this.release(this.targets);this.release(this.temporal);this.targets=[];this.temporal=[];for(const p of this.programs.values())g.deleteProgram(p.p);this.programs.clear();this.failedPrograms.clear();g.deleteProgram(this.blit.p);g.deleteShader(this.vertex);g.deleteBuffer(this.buffer);g.deleteFramebuffer(this.framebuffer);this.reset()}
 }
 if(typeof module!=='undefined')module.exports=FXLabRenderer;
