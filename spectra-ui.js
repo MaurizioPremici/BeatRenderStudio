@@ -33,7 +33,7 @@ const SpectraUI=(()=>{
  function finish(j,result,detail){
   if(job!==j||j.id!==serial||j.generation!==songGeneration)return;
   dispose(j);job=null;fraction=0;
-  if(result){result.analysisId=j.analysisId;map=result;compactMap=SpectraCore.compact(map);phase='ready';fraction=1;error='';try{render()}catch(e){by('spectraSummary').textContent='Map ready; preview unavailable: '+e.message}}
+  if(result){try{result.analysisId=j.analysisId;compactMap=SpectraCore.compact(result);map=result;phase='ready';fraction=1;error='';try{render()}catch(e){by('spectraSummary').textContent='Map ready; preview unavailable: '+e.message}}catch(e){map=null;compactMap=null;phase='failed';error='Map generation: '+e.message}}
   else{map=null;compactMap=null;phase='failed';error=String(detail||'Analysis failed').slice(0,300)}
   refresh();
  }

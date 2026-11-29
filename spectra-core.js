@@ -221,8 +221,16 @@ function createSpectraCore(rhythmFit){
   const common={type:TYPE,schemaVersion:1,analysisId:map.analysisId??null,source:map.source,view,range:[start,end]};
   if(view==='summary')return {...common,summary:map.summary,resolution:map.resolution,tempo:{...map.tempo,windows:undefined},counts:{sections:map.sections.length,candidates:map.candidates.length,frames:map.frames.rows.length,events:map.summary.attackCount},limitations:map.limitations};
   let rows,columns=null;
-  if(view==='frames'){columns=map.frames.columns;const source=map.frames.rows,a=Math.max(0,lower(source,start)),b=lower(source,end);rows=[];for(let i=a;i<b;i+=stride)rows.push(source[i])}
-  else if(view==='windows'){const step=finite(args.windowSeconds??2,.1,60,'windowSeconds');columns=WINDOW_FIELDS;rows=[];for(let t=start;t<end-1e-8;t+=step)rows.push(aggregate(map.frames.rows,t,Math.min(end,t+step),map.events.preferredAttacks).row)}
+  if(view==='frames'||view==='windows'){
+   const source=map.frames.rows,a=lower(source,start),b=lower(source,end),step=view==='windows'?finite(args.windowSeconds??2,.1,60,'windowSeconds'):null;
+   const total=view==='frames'?Math.ceil((b-a)/stride):Math.ceil((end-start)/step-1e-9);
+   if(cursor>total)fail('cursor outside selected view');rows=[];
+   for(let j=cursor;j<Math.min(total,cursor+limit);j++){
+    if(view==='frames')rows.push(source[a+j*stride]);
+    else{const t=start+j*step;rows.push(aggregate(source,t,Math.min(end,t+step),map.events.preferredAttacks).row)}
+   }
+   return {...common,columns:view==='frames'?map.frames.columns:WINDOW_FIELDS,total,cursor,nextCursor:cursor+limit<total?cursor+limit:null,rows};
+  }
   else if(view==='events'){const kind=args.eventSource??'preferredAttacks';if(!['preferredAttacks','spectral','classic','prism'].includes(kind))fail('invalid event source');const a=map.events[kind];rows=a.slice(lower(a,start),lower(a,end));columns=kind==='spectral'?['time','strength','kind']:['time','strength'];common.eventSource=kind}
   else if(view==='sections')rows=map.sections.filter(r=>r.end>start&&r.start<end);
   else if(view==='candidates')rows=map.candidates.filter(r=>(r.end??r.time)>=start&&(r.start??r.time)<end);
