@@ -3,7 +3,7 @@
 Riprendi il progetto BeatRender Studio esattamente dall'ultimo stato pubblicato su GitHub, senza ricominciare da zero.
 
 Repository: https://github.com/MaurizioPremici/BeatRenderStudio
-Branch operativo al 29/11/2026: experiment/0.8.9 (candidato). Verifica tutti i branch e i commit recenti; se il checkpoint indica una migrazione successiva, segui il branch documentato più recente. Non assumere che main sia il ramo corrente.
+Branch operativo al 29/11/2026: experiment/0.9.0 (candidato Adaptive FX; rollback experiment/0.8.9). Verifica tutti i branch e i commit recenti; se il checkpoint indica una migrazione successiva, segui il branch documentato più recente. Non assumere che main sia il ramo corrente.
 
 Leggi integralmente, in quest'ordine, sul branch operativo:
 1. BEATRENDERUPDATE.md (checkpoint autorevole, stato, decisioni, test, blocchi, prossima azione).
@@ -11,7 +11,8 @@ Leggi integralmente, in quest'ordine, sul branch operativo:
 3. docs/CODEX-MCP.md (MCP e flusso di editing).
 4. docs/PRISM-DRIVER.md (motore Hybrid/Precision).
 5. docs/DJ-MIXER.md e docs/DIAGNOSTICS.md (console audio, adapter hardware, test JSON, limiti).
-6. CHANGELOG-IT.md, README.md, package.json (cronologia, architettura, versione e test).
+6. docs/ADAPTIVE-FX.md e docs/presets/09_Adaptive_Cinema.json (regia automatica, cue temporali, keyframe, limiti).
+7. CHANGELOG-IT.md, README.md, package.json (cronologia, architettura, versione e test).
 
 Confronta HEAD con l'ultimo commit applicativo indicato nel checkpoint, distinguendo modifiche documentali da modifiche al codice. Verifica package.json e non usare vecchie etichette README come fonte della versione. Se hai accesso alla copia locale, controlla git status e modifiche non pubblicate; altrimenti dichiaralo. Non sovrascrivere cambiamenti dell'utente, non fondere branch e non resettare il repository senza autorizzazione.
 

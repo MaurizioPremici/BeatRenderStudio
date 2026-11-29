@@ -1,5 +1,27 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## STATO CORRENTE — candidato 0.9.0 Adaptive FX Director (29/11/2026)
+
+**Branch operativo:** `experiment/0.9.0`
+**Commit applicativo verificato:** `a49a2059601f8b309860f38389efef33fdadea67`
+**Tree applicativo:** `17a0bfc696630ce8b5ba97393a8b440f82ea83af`
+**Versione package.json:** 0.9.0, candidato sperimentale.
+**Rollback:** `experiment/0.8.9` al commit bff825f426ddd9c944d1cd983e24088d93b9965b. Non modificato il codice 0.8.9 né main.
+
+L'utente ha richiesto espressamente la nuova funzione Adaptive FX Director, con massima espressività: indicare un intervallo da minuto X a Y, attivare anche 10 effetti diversi con valori propri, generare preset che cambiano durante il brano. Implementato nuovo motore data-only `adaptive-fx.js`, collegato al pannello `adaptive-ui.js`, validatore preset v1, pipeline condivisa anteprima/export nativo, Diagnostic Lab. Modalità manual/adaptive/hybrid; scene con 36 FX e color grading, 64 scene/2048 cue, keyframe per effetto con interpolazione linear/smooth/step, dissolve e composizione replace/overlay. Cue manuali prioritari rispetto all'auto, tempi secondi ed end esclusivo; cue non sovrapposti, sovrapposizioni di singoli effetti rappresentabili con curve in un cue. Originale segnale musicale upstream e calibrazione Classic pre-sensitivity per scelta automatica. Smoothing, margin, quiet, persistence, minHold e transizione, cache source-time. Effetti e grade valutati in comune nei due percorsi render, senza scrivere sulla timeline o sui controlli audio. Timeline FX manuali/pad/Drop e master ring conservano priorità. Pannello ON/OFF, mode, intensity, min hold, transition, starter, JSON. Preset legacy senza director lo disattiva/azzera. JSON schema aggiornato.
+
+**Decisioni/limiti dichiarati:** modalità Director e Performance REC/replay sono mutuamente esclusive per ora (evitare take incoerenti e snapshot enormi). Normale export resta disponibile ma non collaudato. Nessuno shader smoke/liquid reale; usa i 36 FX esistenti. Non riconosce semanticamente strumenti, ritornelli/drop o qualità musicale assoluta. Non aggiunta API MCP di scrittura Director. Limiti dettagliati [guida Adaptive FX](docs/ADAPTIVE-FX.md).
+
+**Evidenze:** 30 core + 32 integration assertion passate in V8 con sorgenti reali, estrazione della funzione render, OfflineSpectrum reale su PCM sintetico, e fixture file. Anche 23 assertion preset preesistenti in V8 con HTML effettivo. Piano diagnostico 04 validato dal vero DiagnosticCore (12 passi/7 segmenti/50 s nominali); test UI/electron/macOS/native FFmpeg end-to-end non eseguiti. Nessun pacchetto binario firmato o ZIP installabile testato. GO al collaudo privato, NO-GO al rilascio certificato.
+
+**Prossimo test locale:** scaricare ramo 0.9.0 come sorgente e avviare con launcher esistente; provare [09_Adaptive_Cinema](docs/presets/09_Adaptive_Cinema.json), 3 cue illustrativi e 10 FX indipendenti nella seconda scena; poi [test-adaptive-director-04.json](docs/diagnostics/test-adaptive-director-04.json), foto ≥8 s e musica, Pixel probes ON, Apply JSON/Run plan/Save JSON. Verificare anche confronto preview/export, tempo di prima compilazione analisi su brani lunghi, GUI e resa. Testare più brani reali; non modificare l'algoritmo senza evidenze.
+
+---
+
+## STORICO 0.8.9 (non prevale sullo stato corrente)
+
+# BEATRENDERUPDATE — checkpoint operativo
+
 ## STATO CORRENTE — candidato 0.8.9, 29/11/2026
 
 **Branch operativo:** `experiment/0.8.9`

@@ -1,3 +1,11 @@
+# BeatRender Studio 0.9.0
+
+## Candidate — Adaptive FX Director
+
+[Director guide](docs/ADAPTIVE-FX.md) · [Adaptive Cinema preset](docs/presets/09_Adaptive_Cinema.json) · [Diagnostic plan 04](docs/diagnostics/test-adaptive-director-04.json). New automatic, manual timed and hybrid scene engine with independent FX and color grading, per-effect keyframes, deterministic source-time evaluation and diagnostic capture. Existing 0.8.9 remains rollback. 62 new assertions and 23 legacy preset assertions passed in a V8 harness; integrated Mac/FFmpeg/GUI validation pending. Read the current [checkpoint](BEATRENDERUPDATE.md) before development. No certified release or binary installer.
+
+---
+
 # BeatRender Studio 0.8.9
 
 ## Candidate — Cue Markers, Diagnostics and DJ Mixer

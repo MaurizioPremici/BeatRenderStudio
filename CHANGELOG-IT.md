@@ -1,3 +1,10 @@
+# 0.9.0 — Adaptive FX Director (candidato sperimentale)
+
+- Regia automatica basata su attività spettrale relativa, manuale a intervalli, Hybrid con priorità cue.
+- 36 FX e grading per scena, keyframe indipendenti, dissolvenze, sostituzione/sovrapposizione, JSON v1 esteso e pannello dedicato.
+- Pipeline source-time comune preview/export; telemetria di classificazione, scena e cue. Compatibilità legacy e rollback 0.8.9.
+- 62 nuove assertion in V8; 23 legacy preset; collaudo GUI, export reale e musica reale ancora da fare. Director esclusivo rispetto a Performance REC/replay. Vedi docs/ADAPTIVE-FX.md.
+
 # BeatRender Studio 0.7.4 — Fast Import / Desktop
 
 Editor video musicale locale, progettato per Mac Apple Silicon. Electron + WebGL + Web Audio API + FFmpeg. Questa è una build sorgente con avviatore, non un DMG o un'app macOS firmata/notarizzata. L'app non è un'estensione Chrome.
