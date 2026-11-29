@@ -21,8 +21,8 @@ class Renderer {
  vec3 col=photo(p);
  if(f[29]>.001){vec2 off=(p-.5)*f[29]*.18;col=mix(col,(photo(p-off)+photo(p-off*2.)+photo(p+off*.4))*.3333,f[29]*.8);}
  if(f[34]>.001){vec2 off=vec2(.055,.016)*f[34];col=mix(col,(photo(p-off)+photo(p-off*2.)+photo(p+off))*.3333,f[34]*.65);}
- float shift=f[9]*.025;col.r=mix(col.r,photo(p+vec2(shift,0.)).r,f[9]);col.b=mix(col.b,photo(p-vec2(shift,0.)).b,f[9]);
- col=mix(col,photo(p+vec2(.018,.004)),f[1]*.45);vec3 blur=(photo(p+vec2(.009,0.))+photo(p-vec2(.009,0.))+photo(p+vec2(0.,.009))+photo(p-vec2(0.,.009)))*.25;col+=max(blur-.45,0.)*f[0]*1.3;
+ if(f[9]>0.){float shift=f[9]*.025;col.r=mix(col.r,photo(p+vec2(shift,0.)).r,f[9]);col.b=mix(col.b,photo(p-vec2(shift,0.)).b,f[9]);}
+ if(f[1]>0.)col=mix(col,photo(p+vec2(.018,.004)),f[1]*.45);if(f[0]>0.){vec3 blur=(photo(p+vec2(.009,0.))+photo(p-vec2(.009,0.))+photo(p+vec2(0.,.009))+photo(p-vec2(0.,.009)))*.25;col+=max(blur-.45,0.)*f[0]*1.3;}
  float lum=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(lum),col,c[0]);col=(col-.5)*c[1]+.5;col*=c[2]*vec3(c[3],c[4],c[5]);col=pow(max(col,0.),vec3(1./max(c[6],.3)));col*=vec3(1.+c[7]*.22,1.,1.-c[7]*.22);
  float a=c[8]*.0174533;vec3 axis=normalize(vec3(1.));col=col*cos(a)+cross(axis,col)*sin(a)+axis*dot(axis,col)*(1.-cos(a));
  col+=(hash(p*res+tick)-.5)*f[2]*.4;col*=1.-f[13]*.27*(.5+.5*sin(p.y*res.y*3.14159));

@@ -27,9 +27,12 @@ class FXLabRenderer {
  texture(w,h){
   const g=this.gl,tex=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tex);
   for(const [k,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);
-  g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);return {tex,w,h};
+  g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);
+  const fbo=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,fbo);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,tex,0);
+  const status=g.checkFramebufferStatus(g.FRAMEBUFFER);g.bindFramebuffer(g.FRAMEBUFFER,null);if(status!==g.FRAMEBUFFER_COMPLETE){g.deleteFramebuffer(fbo);g.deleteTexture(tex);throw Error('FX LAB incomplete framebuffer')}
+  return {tex,fbo,w,h};
  }
- release(ts){for(const t of ts)this.gl.deleteTexture(t.tex)}
+ release(ts){for(const t of ts){this.gl.deleteFramebuffer(t.fbo);this.gl.deleteTexture(t.tex)}}
  ensure(w,h){
   if(this.size?.[0]===w&&this.size?.[1]===h)return;
   this.release(this.targets);this.release(this.temporal);this.targets=[];this.temporal=[];this.size=null;this.reset();
@@ -58,9 +61,7 @@ class FXLabRenderer {
  unbindUnits(){for(let i=0;i<5;i++)this.bindUnit(i,null);this.gl.activeTexture(this.gl.TEXTURE0)}
  attach(target){const g=this.gl;if(!target){g.bindFramebuffer(g.FRAMEBUFFER,null);return}
   // Never leave an attached texture bound to a sampler from the last pass.
-  this.unbindUnits();g.bindFramebuffer(g.FRAMEBUFFER,this.framebuffer);
-  g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,target.tex,0);
-  if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('FX LAB incomplete framebuffer');
+  this.unbindUnits();g.bindFramebuffer(g.FRAMEBUFFER,target.fbo);
  }
  begin(frame){
   const active=labRegistry.ids.filter(k=>(frame.effects?.[k]?.amount??0)>.00001),w=this.canvas.width,h=this.canvas.height;
@@ -75,8 +76,8 @@ class FXLabRenderer {
   this.bindUnit(0,input);g.uniform1i(u.src,0);
   if(settings){
    const h=this.temporal;
-   for(let i=0;i<3;i++){this.bindUnit(i+1,h.length?h[this.history[i]]:input);g.uniform1i(u['old'+i],i+1)}
-   this.bindUnit(4,h.length?h[this.feedbackRead]:input);g.uniform1i(u.feedback,4);
+   for(let i=0;i<3;i++)if(u['old'+i]!==null){this.bindUnit(i+1,h.length?h[this.history[i]]:input);g.uniform1i(u['old'+i],i+1)}
+   if(u.feedback!==null){this.bindUnit(4,h.length?h[this.feedbackRead]:input);g.uniform1i(u.feedback,4);}
    g.uniform2f(u.res,input.w,input.h);g.uniform4f(u.prm,...settings.params.slice(0,4));g.uniform1f(u.prm5,settings.params[4]);
    g.uniform1f(u.amount,settings.amount);g.uniform1f(u.tm,frame.time);g.uniform1f(u.historyCount,this.historyCount);g.uniform1f(u.feedbackReady,this.feedbackReady?1:0);
    for(const k of ['beat','bass','mid','high'])g.uniform1f(u[k],frame.energy?.[k]??0);
@@ -95,12 +96,14 @@ class FXLabRenderer {
   const advancing=!frame.probe&&temporal?this.advance(t,key):false;
   try{
    const [base,a,b]=this.targets; // already filled by Renderer.drawBase
-   let current=base;for(let i=0;i<active.length;i++){const id=active[i],next=i%2?b:a;this.pass(this.programs.get(id),current,next,frame,frame.effects[id]);current=next}
+   // With no fade/history, the final effect can write directly to the screen.
+   const direct=!temporal&&(fade?.amount??0)===0;
+   let current=base;for(let i=0;i<active.length;i++){const id=active[i],next=direct&&i===active.length-1?null:i%2?b:a;this.pass(this.programs.get(id),current,next,frame,frame.effects[id]);current=next}
    if(advancing){
     this.pass(this.blit,base,this.temporal[this.pending],frame);this.pendingTime=t;
     this.pass(this.blit,current,this.temporal[this.feedbackWrite],frame);this.feedbackPending=true;
    }
-   this.pass(this.blit,current,null,frame,null,fade);
+   if(!direct)this.pass(this.blit,current,null,frame,null,fade);
   }finally{g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);g.activeTexture(g.TEXTURE0)}
  }
  dispose(){const g=this.gl;this.release(this.targets);this.release(this.temporal);this.targets=[];this.temporal=[];for(const p of this.programs.values())g.deleteProgram(p.p);this.programs.clear();this.failedPrograms.clear();g.deleteProgram(this.blit.p);g.deleteShader(this.vertex);g.deleteBuffer(this.buffer);g.deleteFramebuffer(this.framebuffer);this.reset()}
