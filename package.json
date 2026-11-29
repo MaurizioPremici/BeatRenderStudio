@@ -22,7 +22,7 @@
     "test:fxlab": "node tests/fx-lab.test.cjs",
     "test:themes": "node tests/theme.test.cjs",
     "test:overlay": "node tests/spectrum-overlay.test.cjs",
-    "test:export-core": "node tests/export-core.test.cjs",
+    "test:export-core": "node tests/export-core.test.cjs && node tests/export-integration.test.cjs",
     "test:export-stream": "node tests/export-stream.test.cjs && node tests/export-span.test.cjs"
   },
   "devDependencies": {
