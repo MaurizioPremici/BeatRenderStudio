@@ -1,3 +1,16 @@
+# 0.9.8 — Software-only, consegna per uso privato
+
+- Correzioni workspace, progetto, pannelli e Obsidian del candidato incluse.
+- Calibrazione comparata al percorso GPU/IPC già funzionante, budget ridotto, vantaggio stimato al netto della calibrazione, cache sessione; ottimizzazione buffer stream e fallback sicuro.
+- Verifica MP4 cancellabile; regressioni V8 e Node/FFmpeg reali CPU passate. Nessun nuovo motore hardware, nessuna certificazione di speedup M1.
+
+# 0.9.8 — Candidato di validazione (NO-GO consegna)
+
+- Migrazione workspace legacy mediaOpen e salvataggio dimensioni esplicite; schema 1 invariato.
+- Soft vignette, Spectrum Analyzer e Timeline aperti di default; Obsidian unica skin UI, luminosità e accento conservati anche da file legacy.
+- Calibrazione end-to-end MP4 su percorsi ammessi, endpoint binario locale opzionale, fallback IPC, diagnostica trasporto e verifica finale ffprobe.
+- Verifiche Node/FFmpeg CPU e simulazioni passate; collaudo Electron/M1 e margine prestazioni ancora aperti. Nessun ZIP.
+
 # 0.9.7 — Portable Project + Export
 
 - Open, Save, Save As, scorciatoie e recupero dello stato editabile in un unico file .beatrender con media incorporati.

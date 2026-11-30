@@ -16,6 +16,8 @@ const ThemeCore=(()=>{
   {id:'ocean',name:'Deep Ocean',hue:187,saturation:.38,shade:.81,accent:'#59d6da'}
  ];
  function normalize(input){const t=themes.find(t=>t.id===input?.themeId)||themes[0];return {version,themeId:t.id,brightness:Number.isFinite(input?.brightness)?Math.round(clamp(input.brightness,65,145)):100,accent:typeof input?.accent==='string'&&/^#[0-9a-f]{6}$/i.test(input.accent)?input.accent.toLowerCase():t.accent}}
+ // Retain legacy theme definitions for schema-1 validation, not selection.
+ function obsidian(raw){const t=themes.find(t=>t.id==='obsidian');return normalize({themeId:t.id,brightness:raw?.brightness,accent:raw?.accent})}
  function parse(hex){let h=hex.slice(1);if(h.length===3||h.length===4)h=[...h].map(c=>c+c).join('');return {r:parseInt(h.slice(0,2),16)/255,g:parseInt(h.slice(2,4),16)/255,b:parseInt(h.slice(4,6),16)/255,alpha:h.slice(6)}}
  function hsl({r,g,b}){const hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,l=(hi+lo)/2;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=hi===r?(g-b)/d+(g<b?6:0):hi===g?(b-r)/d+2:(r-g)/d+4;h*=60}return {h,s,l}}
  function hex({h,s,l},alpha=''){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(((h/60)%2)-1)),m=l-c/2;const rgb=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return '#'+rgb.map(v=>Math.round(clamp(v+m,0,1)*255).toString(16).padStart(2,'0')).join('')+alpha}
@@ -34,6 +36,6 @@ const ThemeCore=(()=>{
   }
   palette['#4c9aff']=settings.accent;return {type:'beatrender-ui-theme',...settings,themeName:theme.name,palette,note:'UI-only CSS palette. Does not modify visual effects, color grade, source media or export.'}
  }
- return {version,themes,paletteTokens,normalize,resolve};
+ return {version,themes,paletteTokens,normalize,resolve,obsidian};
 })();
 if(typeof module!=='undefined')module.exports=ThemeCore;

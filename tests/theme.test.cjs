@@ -14,4 +14,6 @@ for(const theme of T.themes){for(const brightness of [65,100,145]){
  }}
 eq(T.normalize({themeId:'bad',brightness:200,accent:'bad'}),{version:1,themeId:'graphite',brightness:145,accent:'#4c9aff'});
 eq(T.resolve({themeId:'ocean',accent:'#ff7700'}).palette['#4c9aff'],'#ff7700');
+eq(T.obsidian(null),{version:1,themeId:'obsidian',brightness:100,accent:'#b5c6e8'});
+for(const t of T.themes)eq(T.obsidian({themeId:t.id,brightness:117,accent:'#abcdef'}),{version:1,themeId:'obsidian',brightness:117,accent:'#abcdef'});
 console.log(n+' theme assertions passed');

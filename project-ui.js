@@ -25,7 +25,7 @@ const ProjectUI=(()=>{
    timeline:cleanSelection(JSON.parse(tlSnapshot())),undo:history(timeline.undo),redo:history(timeline.redo),razor:!!timeline.razor,cues:cueSnapshot(),drop:DropDiagnostic.snapshot(),dj:DJMixer.snapshot(),
    transport:{in:transport.in,out:transport.out,loop:transport.loop,monitorMuted:transport.monitorMuted},cursor:timeline.cursor,ui,take:liveTake?copy(liveTake):null,replay:performanceReplay(),
    collapsedTracks:[...tlCollapsedTracks],panels,workspace:WorkspaceProject.snapshot(),theme:ThemeUI.projectSnapshot(),fxTab:!by('effects').hidden,djOpen:!by('djConsole').hidden
-  },'0.9.7')
+  },'0.9.8')
  }
  function signature(p){const v=copy(p.state);delete v.cursor;delete v.panels;delete v.workspace;delete v.fxTab;delete v.djOpen;delete v.collapsedTracks;delete v.presetText;delete v.presetPicker;delete v.undo;delete v.redo;delete v.razor;delete v.timeline.selected;delete v.timeline.selectedFX;delete v.timeline.selectedFXIds;return JSON.stringify(v)}
  function hasWork(){return timeline.assets.length>0||!!audio.src||!!renderer?.hasLogo||timeline.regions.length>0||!!liveTake}
@@ -115,6 +115,7 @@ const ProjectUI=(()=>{
    const eq=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
    for(const k of ['assets','hasMusic','hasLogo','preset','timeline','undo','redo','cues','dj','transport','ui','take','replay'])if(!eq(check[k],s[k]))throw Error('Restored project state differs: '+k);
    if(s.drop&&!eq(check.drop?.preset,s.drop.preset))throw Error('Restored drop preset differs');
+   if(!eq(check.theme,ThemeCore.obsidian(s.theme)))throw Error('Restored project theme differs');
    await api().finish(result.token,true);committed=true;disposeAssets(oldMedia.assets);if(oldMedia.music.url&&oldMedia.music.url!==songURL)URL.revokeObjectURL(oldMedia.music.url);
    DiagnosticUI.disarm();fileName=result.name;saved=signature(capture());refreshName();status('Opened '+result.name+' · schema '+p.schemaVersion+' · music analysis regenerated');
   }catch(e){

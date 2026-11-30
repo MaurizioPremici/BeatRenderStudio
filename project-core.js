@@ -80,9 +80,19 @@ const ProjectCore=(()=>{
    last=t.start;for(const r of list(t.pads,10000,'take pads')){region(r,new Set(s.timeline.clips.map(c=>c.id)));if(!['pad','drop'].includes(r.key)||r.start<last-1e-7)fail('invalid take pads');last=r.start}
   }
   for(const n of list(s.collapsedTracks,1000,'collapsed tracks'))int(n,1,1000,'track');if(!obj(s.panels)||Object.keys(s.panels).length>100)fail('invalid panels');for(const [k,v] of Object.entries(s.panels)){if(!id(k))fail('invalid panel id');bool(v,'panel')}
-  keys(s.workspace,['left','right','preview'],'workspace');for(const n of Object.values(s.workspace))num(n,0,10000,'splitter');
+  // Schema-1 files created by 0.9.7 may contain the retired UI-only
+  // mediaOpen preference. Migrate just that documented field; unknown
+  // project data remains a hard error. panels.mediaPanel takes precedence.
+  keys(s.workspace,['left','right','preview','mediaOpen'],'workspace');
+  if(Object.hasOwn(s.workspace,'mediaOpen'))bool(s.workspace.mediaOpen,'legacy media panel');
+  for(const k of ['left','right','preview'])if(Object.hasOwn(s.workspace,k))num(s.workspace[k],0,10000,'splitter');
   if(!obj(s.theme))fail('invalid skin');d.validateTheme(s.theme);bool(s.fxTab,'FX tab');bool(s.djOpen,'DJ panel');
-  return copy(raw);
+  const result=copy(raw);
+  if(Object.hasOwn(result.state.workspace,'mediaOpen')){
+   if(!Object.hasOwn(result.state.panels,'mediaPanel'))result.state.panels.mediaPanel=result.state.workspace.mediaOpen;
+   delete result.state.workspace.mediaOpen;
+  }
+  return result;
  }
  return {FORMAT,SCHEMA,uiIds,envelope,validate};
 })();

@@ -110,7 +110,7 @@ async function audioGraph(){if(!ctx){ctx=new AudioContext();source=ctx.createMed
  analyser.connect(dryGain);analyser.connect(bassShelf);bassShelf.connect(kickBell);kickBell.connect(masterGain);masterGain.connect(masterCompressor);masterCompressor.connect(masterCeiling);masterCeiling.connect(wetGain);for(const node of [dryGain,wetGain]){node.connect(monitorGain);node.connect(streamDest)}monitorGain.connect(ctx.destination);audio.volume=1;audio.muted=false;
  }if(ctx.state==='suspended')await ctx.resume();if(typeof DJMixer!=='undefined')await DJMixer.connect(ctx,analyser,dryGain,bassShelf,wetGain)}
 audio.addEventListener('seeking',resetSpectrumPeaks);audio.addEventListener('loadedmetadata',resetSpectrumPeaks);audio.addEventListener('play',()=>audioGraph().catch(e=>say('Audio: '+e.message)));
-let nativeExporting=false,nativeCancelled=false,nativePreparing=false,nativeCancelTask=null,fastExportRejectedReason=null;
+let nativeExporting=false,nativeCancelled=false,nativePreparing=false,nativeCancelTask=null,fastExportRejectedReason=null,pipelineTransportRejectedReason=null;
 let average=0,beat=0,lastBeat=0;const bands=new Float32Array(16);
 function frame(now){requestAnimationFrame(frame);const fps=exporting?Number($('fps').value):60;if(now-lastFrame<1000/fps-2)return;lastFrame=now;if(!renderer||nativeExporting||timeline.importing)return;tlFrame();performanceTick();const t=timeline.cursor,state=performanceVisual(t);
  const sampleTime=(timeline.clips.length||timeline.regions.length)?timeline.cursor:audio.currentTime;let bass=0,mid=0,high=0,sub=0,beatBoost,beatGain;if(previewSpectrum&&(!audio.paused||timeline.clips.length||timeline.regions.length)){const e=sampleDrivenSpectrum(previewSpectrum,sampleTime,fps,state.response);sub=e.sub;bass=e.bass;mid=e.mid;high=e.high;beat=e.beat;beatBoost=e.beatBoost;beatGain=e.beatGain;bands.set(e.bands.map(v=>applySensitivity(v,state.response.gain)))}else{beat=0;bands.fill(0)}
@@ -133,8 +133,8 @@ $('cancel').onclick=()=>{if(nativeExporting){if(nativeCancelled)return;nativeCan
 $('preset').value='Elastic Phonk Extreme';reset('Elastic Phonk Extreme');previewSize();enabled();requestAnimationFrame(frame);
 
 async function nativeExport(){
- let started=false,decoderStarted=false,writer=null,accelerator=null,sourceTransfers=0,renderedFrames=0,progressStarted=false,outcome='failed',detail='',stageName='preparing';
- const timings={modelMs:0,sourceMs:0,drawSubmitMs:0,readbackMs:0,readbackSubmitMs:0,gpuWaitMs:0,transportWaitMs:0,drainMs:0,finalizeMs:0,probeMs:0};
+ let started=false,decoderStarted=false,writer=null,accelerator=null,sourceTransfers=0,renderedFrames=0,progressStarted=false,outcome='failed',detail='',stageName='preparing',failedFrameTransport=null;
+ const timings={modelMs:0,sourceMs:0,drawSubmitMs:0,readbackMs:0,readbackSubmitMs:0,gpuWaitMs:0,transportWaitMs:0,nativePipeMs:0,transportRoundTripMs:0,transportReceiveMs:0,drainMs:0,finalizeMs:0,probeMs:0};
  const phase=(name,message='')=>{stageName=name;ExportUI.phase(name,message)};
  try{
   const [start,end]=segment($('start').value,$('end').value,audio.duration),[,w,h,b]=format(),fps=Number($('fps').value),mb=$('quality').checked?b*(fps===60?1.5:1):Number($('bitrate').value),codec='mp4';
@@ -152,18 +152,22 @@ async function nativeExport(){
   let probe={path:'sync-rgba',pixelFormat:'rgba',reason:fastExportRejectedReason??'Compatibility path',probeMs:0,measurements:{},parity:{}};
   if(!fastExportRejectedReason&&window.nativeRender.fastExportVersion===1&&typeof window.nativeRender.frames==='function'&&typeof ExportAccelerator!=='undefined'&&timeline.clips.length&&total>=60&&(!renderer.hasLogo||renderer.logoSource)){
    phase('gpu-check','Selecting the fastest verified GPU readback');const indices=[0,Math.floor((total-1)/3),Math.floor((total-1)*2/3),total-1],samples=indices.map(i=>frameModel(start+i/fps).args);
-   accelerator=await ExportAccelerator.prepare({w,h,samples,logo:renderer.logoSource??null,canceled:()=>nativeCancelled});probe=accelerator.report;
+   const pipeline=!pipelineTransportRejectedReason&&typeof ExportPipeline!=='undefined'?ExportPipeline.create({api:window.nativeRender,w,h,fps,mb,total,signature:JSON.stringify(samples),canceled:()=>nativeCancelled}):null;
+   accelerator=await ExportAccelerator.prepare({w,h,samples,logo:renderer.logoSource??null,canceled:()=>nativeCancelled,pipeline});probe=accelerator.report;
   }
   timings.probeMs=probe.probeMs??0;ExportUI.acceleration?.(probe);
   if(nativeCancelled){outcome='canceled';detail='No output file saved';return}
   const pixelFormat=probe.pixelFormat,bytesPerPixel=pixelFormat==='rgb24'?3:4,size=w*h*bytesPerPixel;let result;
-  nativePreparing=true;phase('destination');try{result=await window.nativeRender.start({w,h,fps,mb,codec,start,end,exportId,encoderMode:'auto',transport:'raw',pixelFormat,clean:$('clean').checked,...performanceAudioSettings()},file,nativeSongId);started=!!result;ExportUI.selection(result)}finally{nativePreparing=false}
+  nativePreparing=true;phase('destination');try{result=await window.nativeRender.start({w,h,fps,mb,codec,start,end,exportId,encoderMode:'auto',transport:'raw',pixelFormat,...(probe.frameTransport?{frameTransport:probe.frameTransport}:{}),clean:$('clean').checked,...performanceAudioSettings()},file,nativeSongId);started=!!result;ExportUI.selection(result)}finally{nativePreparing=false}
   if(!started||nativeCancelled){outcome='canceled';detail='No output file saved';return}
   if((result?.pixelFormat??'rgba')!==pixelFormat)throw Error('Native encoder pixel format mismatch');
+  if(probe.pipelineEncoder&&result?.encoder&&probe.pipelineEncoder!==result.encoder){probe.encoderChanged=true;probe.reason+=' · production encoder differs from calibration';ExportUI.acceleration?.(probe)}
   const activeRenderer=accelerator?.renderer??renderer,reader=accelerator?.reader??null,pack=accelerator?.pack??null;
   activeRenderer.resetLabHistory();if(!accelerator?.renderer){canvas.width=w;canvas.height=h}
   const gl=activeRenderer.gl,batch=typeof window.nativeRender.frames==='function'?ExportCore.batchLimit(w,h,bytesPerPixel):1;
-  writer=ExportCore.createBatchWriter(size,batch,(bytes,count)=>typeof window.nativeRender.frames==='function'?window.nativeRender.frames(bytes,count):window.nativeRender.frame(bytes));
+  const ipcSend=(bytes,count)=>typeof window.nativeRender.frames==='function'?window.nativeRender.frames(bytes,count):window.nativeRender.frame(bytes);
+  const send=window.nativeRender.pipelineVersion&&typeof ExportPipeline!=='undefined'?ExportPipeline.sender(result,ipcSend,{canceled:()=>nativeCancelled,onBatch:x=>{timings.nativePipeMs+=x.pipeWriteMs;timings.transportRoundTripMs+=x.roundTripMs;timings.transportReceiveMs+=x.receiveMs}}):ipcSend;
+  writer=ExportCore.createBatchWriter(size,batch,async(bytes,count)=>{try{return await send(bytes,count)}catch(e){failedFrameTransport=result?.frameTransport??'ipc';throw e}});
   let spanRemaining=0;
   phase('decoding');
   if(timeline.clips.length&&!renderClips.length)activeRenderer.rawImage(1,1,new Uint8Array([0,0,0,255]));
@@ -200,8 +204,8 @@ async function nativeExport(){
   if(decoderStarted){await window.nativeMedia.close();decoderStarted=false}
   const drainStart=performance.now();try{if(await writer.finish()!==total)throw Error('Incomplete frame transfer')}finally{timings.drainMs+=performance.now()-drainStart}update();
   if(nativeCancelled){outcome='canceled';return}
-  phase('finalizing');say('Finalizing file…');const finalizeStart=performance.now();let saved;try{saved=await window.nativeRender.finish()}finally{timings.finalizeMs+=performance.now()-finalizeStart}update();started=false;$('result').textContent=saved;outcome='done';detail=saved;say('Video exported');
- }catch(e){outcome=nativeCancelled?'canceled':'failed';detail=String(e.message||e);if(outcome==='failed'&&accelerator?.renderer){fastExportRejectedReason='Accelerated path failed in this session';detail+=' · Next export uses compatibility readback'}say(nativeCancelled?'Export canceled':'Export: '+detail)}
+  phase('finalizing');say('Finalizing file…');const finalizeStart=performance.now();let saved;try{const final=await window.nativeRender.finish();if(final&&typeof final==='object'){saved=final.path;ExportUI.verified?.(final.verification)}else saved=final}finally{timings.finalizeMs+=performance.now()-finalizeStart}update();started=false;$('result').textContent=saved;outcome='done';detail=saved;say('Video exported');
+ }catch(e){outcome=nativeCancelled?'canceled':'failed';detail=String(e.message||e);if(outcome==='failed'&&failedFrameTransport==='stream'){pipelineTransportRejectedReason='Binary transport failed in this session';detail+=' · Next export uses existing GPU path with IPC'}else if(outcome==='failed'&&(accelerator?.renderer||accelerator?.report?.frameTransport==='stream')){fastExportRejectedReason='Accelerated path failed in this session';detail+=' · Next export uses compatibility readback'}say(nativeCancelled?'Export canceled':'Export: '+detail)}
  finally{
   if(started||nativeCancelTask)await cancelNativeJob();await writer?.wait();if(writer)ExportUI.update({...writer.stats(),rendered:renderedFrames},sourceTransfers,timings);
   if(decoderStarted)try{await window.nativeMedia.close()}catch{}

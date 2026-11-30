@@ -1,3 +1,15 @@
+## Recupero corrente 0.9.8 software-only
+
+Ramo experiment/0.9.1-spectra, leggi BEATRENDERUPDATE.md, AGENTS.md, docs/EXPORT-098.md e docs/PROJECT-FORMAT.md. Consegnato archivio sorgente per uso privato su richiesta utente, senza nuovo motore hardware. Non dichiarare speedup M1 verificato. 0.9.7 rollback. Se un nuovo report arriva, analizzarlo senza richiedere obbligatoriamente Codex o Metal. Sezione candidata sotto è storica.
+
+---
+
+## Recupero 0.9.8 candidato NON CONSEGNATO
+
+Il branch di sviluppo è experiment/0.9.8-validation, separato da experiment/0.9.1-spectra (0.9.7). Leggi checkpoint e docs/EXPORT-098.md, docs/PROJECT-FORMAT.md. Non generare ZIP fino al gate Mac, verificare reale margine di ottimizzazione senza abbassare qualità. Non confondere preflight sintetico o test Node/Linux con Apple VideoToolbox. Stato del bug workspace e migrazione skin nel checkpoint.
+
+---
+
 ## Recupero corrente 0.9.7
 
 Ramo experiment/0.9.1-spectra. Leggi BEATRENDERUPDATE.md, docs/PROJECT-FORMAT.md e docs/EXPORT-097.md. Il file .beatrender deve rimanere leggibile indipendentemente dalla versione applicativa che lo ha creato, mediante schema stabile/lettori/migrazioni; non ignorare dati sconosciuti. Collaudo privato Mac Save/Open e benchmark unico ancora da eseguire. Non promuovere a release definitiva.

@@ -45,7 +45,7 @@ void main(){int x=int(gl_FragCoord.x),y=int(gl_FragCoord.y),base=(x/3)*4,lane=x%
  // One automatic exporter; these are internal transfer strategies, not modes
  // exposed to the user. Test the actual project render arguments, not guessed
  // hardware speed. Do not select an unverified RGB packing or framebuffer.
- async function prepareWebGL2({w,h,samples,logo=null,canceled=()=>false}){
+ async function prepareWebGL2({w,h,samples,logo=null,canceled=()=>false,pipeline=null}){
   const report={path:'sync-rgba',pixelFormat:'rgba',reason:'',probeMs:0,measurements:{},parity:{}};const start=now();let ref=null,fast=null,pack=null,keep=false;
   const check=()=>{if(canceled())throw Error('Export canceled')};
   const release=r=>{try{r?.disposeExport()}catch{}};
@@ -73,17 +73,25 @@ void main(){int x=int(gl_FragCoord.x),y=int(gl_FragCoord.y),base=(x/3)*4,lane=x%
    // slower probe is not assumed to be faster just because it has a new API.
    const candidates=modes.filter(m=>m!=='sync-rgba'&&scores[m]<=scores['sync-rgba']*1.03).sort((a,b)=>scores[a]-scores[b]);
    let path=candidates[0]??'sync-rgba';if(candidates.includes('pbo-rgb24')&&scores['pbo-rgb24']<=scores[path]*1.03)path='pbo-rgb24';
-   if(path==='sync-rgba'){report.reason='Synchronous path won the local probe';return {report}}
-   report.path=path;report.pixelFormat=path==='pbo-rgb24'?'rgb24':'rgba';report.reason='Parity and local throughput gate passed';fast.resetLabHistory();
+   if(pipeline){
+    report.pipeline=await pipeline.benchmark(modes,async(mode,writer,count)=>{
+     const r=mode==='sync-rgba'?ref:fast,packed=mode==='pbo-rgb24';r.resetLabHistory();const reader=mode==='sync-rgba'?null:createReader(r,w,h,packed?'rgb24':'rgba',canceled,pack);let expected=0;
+     async function take(){await reader.wait();if(reader.take(writer.pixels())!==expected++)throw Error('Trial frame order mismatch');const p=writer.commit();if(p)await p}
+     try{for(let k=0;k<count;k++){check();draw(r,samples[k%samples.length]);if(reader){if(packed)pack.draw();reader.submit(k);if(reader.pending===reader.capacity)await take()}else{syncRead(r,writer.pixels());const p=writer.commit();if(p)await p}}if(reader)while(reader.pending)await take();if(reader&&expected!==count)throw Error('Trial frame count mismatch')}finally{reader?.dispose()}
+    },{baselinePath:path});
+    const chosen=report.pipeline.result?.chosen;if(chosen){path=chosen.path;report.frameTransport=chosen.transport;report.pipelineEncoder=chosen.encoder;report.reason='Verified MP4 trial versus existing preferred IPC path'}
+   }
+   if(path==='sync-rgba'){report.reason=report.reason||'Synchronous path won the local probe';return {report}}
+   report.path=path;report.pixelFormat=path==='pbo-rgb24'?'rgb24':'rgba';report.reason=report.reason||'Parity and local throughput gate passed';fast.resetLabHistory();
    const reader=createReader(fast,w,h,report.pixelFormat,canceled,pack);keep=true;
    if(report.pixelFormat!=='rgb24'){pack?.dispose();pack=null}
    return {report,renderer:fast,reader,pack,dispose(){reader.dispose();pack?.dispose();release(fast)}};
-  }catch(e){report.path='sync-rgba';report.pixelFormat='rgba';report.reason=String(e.message||e);return {report}}
+  }catch(e){report.path='sync-rgba';report.pixelFormat='rgba';delete report.frameTransport;delete report.pipelineEncoder;report.reason=String(e.message||e);return {report}}
   finally{report.probeMs=now()-start;release(ref);if(!keep){try{pack?.dispose()}catch{}release(fast)}}
  }
  // A WebGL1-only route can avoid the cross-context shader differences seen on M1.
  // Never select it unless both the FBO RGB and packing match the reference exactly.
- async function prepareLegacy({w,h,samples,logo=null,canceled=()=>false}){
+ async function prepareLegacy({w,h,samples,logo=null,canceled=()=>false,pipeline=null}){
   const report={path:'sync-rgba',pixelFormat:'rgba',reason:'',probeMs:0,measurements:{},parity:{}};const start=now();let ref=null,fast=null,pack=null,keep=false;
   const check=()=>{if(canceled())throw Error('Export canceled')},release=r=>{try{r?.disposeExport()}catch{}};
   function packedRead(dest){pack.draw();const g=fast.gl;g.readPixels(0,0,pack.width,h,g.RGBA,g.UNSIGNED_BYTE,dest);if(g.getError()!==g.NO_ERROR)throw Error('Legacy RGB24 readback failed')}
@@ -100,16 +108,21 @@ void main(){int x=int(gl_FragCoord.x),y=int(gl_FragCoord.y),base=(x/3)*4,lane=x%
     for(let i=0;i<count;i++){check();draw(r,samples[i%samples.length]);if(mode==='sync-rgba')syncRead(ref,rgba);else packedRead(rgb)}return (now()-begin)/count}
    for(let round=0;round<2;round++){const modes=round?['webgl1-rgb24','sync-rgba']:['sync-rgba','webgl1-rgb24'];for(const m of modes)(report.measurements[m]??=[]).push(await trial(m));await pause()}
    const scores=Object.fromEntries(Object.entries(report.measurements).map(([m,a])=>[m,a.reduce((x,y)=>x+y,0)/a.length]));report.meanMsPerFrame=scores;
-   if(scores['webgl1-rgb24']>scores['sync-rgba']*1.03){report.reason='WebGL1 packing lost local throughput gate';return {report}}
-   report.path='webgl1-rgb24';report.pixelFormat='rgb24';report.reason='Exact WebGL1 RGB parity and local throughput gate passed';fast.resetLabHistory();keep=true;
+   let path=scores['webgl1-rgb24']<=scores['sync-rgba']*1.03?'webgl1-rgb24':'sync-rgba';
+   if(pipeline){
+    report.pipeline=await pipeline.benchmark(['sync-rgba','webgl1-rgb24'],async(mode,writer,count)=>{const r=mode==='sync-rgba'?ref:fast;r.resetLabHistory();for(let i=0;i<count;i++){check();draw(r,samples[i%samples.length]);if(mode==='sync-rgba')syncRead(ref,writer.pixels());else packedRead(writer.pixels());const p=writer.commit();if(p)await p}},{baselinePath:path});
+    const chosen=report.pipeline.result?.chosen;if(chosen){path=chosen.path;report.frameTransport=chosen.transport;report.pipelineEncoder=chosen.encoder;report.reason='Verified MP4 trial versus existing preferred IPC path'}
+   }
+   if(path==='sync-rgba'){report.reason=report.reason||'WebGL1 packing lost local throughput gate';return {report}}
+   report.path='webgl1-rgb24';report.pixelFormat='rgb24';report.reason=report.reason||'Exact WebGL1 RGB parity and local throughput gate passed';fast.resetLabHistory();keep=true;
    return {report,renderer:fast,reader:null,pack,dispose(){pack.dispose();release(fast)}};
-  }catch(e){report.reason=String(e.message||e);return {report}}
+  }catch(e){report.path='sync-rgba';report.pixelFormat='rgba';delete report.frameTransport;delete report.pipelineEncoder;report.reason=String(e.message||e);return {report}}
   finally{report.probeMs=now()-start;release(ref);if(!keep){try{pack?.dispose()}catch{}release(fast)}}
  }
  async function prepare(options){
-  const first=await prepareWebGL2(options);if(first.renderer||options.canceled?.())return first;
+  const first=await prepareWebGL2(options);if(first.renderer||first.report.pipeline?.result||options.canceled?.())return first;
   const legacy=await prepareLegacy(options);const total=(first.report.probeMs||0)+(legacy.report.probeMs||0);
-  if(legacy.renderer){legacy.report.webgl2=first.report;legacy.report.probeMs=total;return legacy}
+  if(legacy.renderer||legacy.report.pipeline?.result){legacy.report.webgl2=first.report;legacy.report.probeMs=total;return legacy}
   first.report.webgl1=legacy.report;first.report.probeMs=total;return first
  }
  return {packRGB,rgbDelta,parity,prepare};

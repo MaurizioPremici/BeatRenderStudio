@@ -1,3 +1,15 @@
+# 0.9.8 private-use software-only update
+
+No new MCP tools. User requested delivery without new hardware engine development. Preserve project and export constraints. Read current checkpoint; historical candidate-only status below no longer blocks private use, but Mac performance remains unverified.
+
+---
+
+# 0.9.8 validation candidate
+
+No new MCP tools. User controls native project/export dialogs. Do not confuse an export panel action with actual completion. See docs/EXPORT-098.md and BEATRENDERUPDATE.md; candidate not authorized for ZIP distribution before Mac validation.
+
+---
+
 # 0.9.7 — Portable projects
 
 [Project format](PROJECT-FORMAT.md) and [export](EXPORT-097.md). Open/Save/Save As are native project controls, not new MCP tools. The user controls project file dialogs and export. Preserve project state/schema and original media. Do not replace project state silently or infer save completion from an MCP export panel call.

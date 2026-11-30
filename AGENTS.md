@@ -1,3 +1,15 @@
+# CURRENT CHECKPOINT — 0.9.8 private-use software-only delivery
+
+Read BEATRENDERUPDATE.md first. User authorizes one updated archive without additional hardware engine development. Preserve quality/FPS/audio timing, schema 1 and explicit legacy UI migration, all artistic state and original media. Main unchanged. Do not claim absolute optimum or Mac speedup from Linux tests. No need for Metal/IOSurface rewrite or Codex handoff unless user explicitly requests it. Historical validation-only status below is superseded for private delivery only.
+
+---
+
+# CURRENT CHECKPOINT — 0.9.8 validation candidate, NO-GO distribution
+
+Read BEATRENDERUPDATE.md, docs/PROJECT-FORMAT.md and docs/EXPORT-098.md. The candidate is on experiment/0.9.8-validation, separate from 0.9.7 distribution. User requests no intermediate ZIP and no claim that performance is exhausted without evidence. Preserve schema 1 and explicit legacy UI migration, all artistic state and original media. Only Obsidian is selectable; old skin definitions are for compatibility. Keep render quality gates, correct ordered frames, final file validation, bounded transport and cleanup. Do not claim zero-copy or Apple Silicon speed from Linux CPU or simulated Electron tests. Require real Mac acceptance before distribution.
+
+---
+
 # CURRENT CHECKPOINT — 0.9.7 Portable Project + Export
 
 Read BEATRENDERUPDATE.md, docs/PROJECT-FORMAT.md and docs/EXPORT-097.md. Preserve portable project schema independently from app version; future releases must retain readers or migrate old projects without dropping state. Reject unknown schemas/features safely; never overwrite unsupported files. Keep staged open/rollback, checksum and atomic save. No MCP contract change: project dialogs and actual export are user-controlled. Do not claim real Mac GPU speedup or end-to-end GUI validation before measured. Preserve render parity, FPS, timing and original media.
