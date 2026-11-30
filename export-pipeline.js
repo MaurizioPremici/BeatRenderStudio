@@ -93,8 +93,9 @@ const ExportPipeline=(()=>{
    const measured={count,rounds:2,probeMs,totalCalibrationMs:spent,budgetMs:limit,baselineKey,rows,result,complete:candidates.every(c=>rows.filter(r=>r.ok&&r.path===c.path&&r.transport===c.transport).length===2)};
    // A partial comparison may still establish a safe winner against the
    // established path. Cache only measured pairs in this process, so repeated
-   // exports do not repeatedly spend the same calibration budget.
-   if(result&&signature&&!canceled()){if(cache.size>=4)cache.delete(cache.keys().next().value);cache.set(cacheKey,measured)}
+   // exports do not repeatedly spend the same calibration budget. Negative
+   // results are cached too; they keep the existing GPU choice.
+   if(rows.length&&signature&&!canceled()){if(cache.size>=4)cache.delete(cache.keys().next().value);cache.set(cacheKey,measured)}
    return measured;
   }
   return {benchmark};
