@@ -10,7 +10,7 @@ function createFramePipe(){
  function open({write,frameBytes,maxBatch,total}){
   if(active)throw Error('Frame pipe already open');
   if(typeof write!=='function'||![frameBytes,maxBatch,total].every(Number.isSafeInteger)||frameBytes<1||maxBatch<1||maxBatch>8||total<1)throw Error('Invalid frame pipe');
-  const state={token:randomUUID(),seq:0,sent:0,busy:false,closed:false,failed:false,write,frameBytes,maxBatch,total};
+  const state={token:randomUUID(),seq:0,sent:0,busy:false,closed:false,failed:false,scratch:null,write,frameBytes,maxBatch,total};
   active=state;return {url:'beatframes://stream/'+state.token,close(){state.closed=true;if(active===state)active=null}};
  }
  async function handle(request){
@@ -24,9 +24,16 @@ function createFramePipe(){
   try{
    if(!request.body)throw Error('Frame pipe body missing');
    // Read exactly one bounded batch; never trust content-length alone.
-   const bytes=new Uint8Array(size);body=request.body.getReader();let used=0;
-   while(true){const {done,value}=await body.read();if(done)break;if(a.closed||active!==a)throw Error('Frame pipe closed');if(used+value.byteLength>size)throw Error('Frame pipe body too long');bytes.set(value,used);used+=value.byteLength}
-   if(used!==size)throw Error('Frame pipe body truncated');if(a.closed||active!==a)throw Error('Frame pipe closed');
+   let bytes=null;body=request.body.getReader();let used=0;
+   while(true){const {done,value}=await body.read();if(done)break;if(a.closed||active!==a)throw Error('Frame pipe closed');if(used+value.byteLength>size)throw Error('Frame pipe body too long');
+    if(!value.byteLength)continue;
+    // A complete incoming chunk needs no additional JS copy. Split chunks
+    // reuse one bounded scratch buffer only after the previous write settles.
+    if(!used&&value.byteLength===size)bytes=value;
+    else{if(!bytes){a.scratch??=new Uint8Array(a.frameBytes*a.maxBatch);bytes=a.scratch.subarray(0,size)}bytes.set(value,used)}
+    used+=value.byteLength;
+   }
+   if(used!==size||!bytes)throw Error('Frame pipe body truncated');if(a.closed||active!==a)throw Error('Frame pipe closed');
    const receiveMs=performance.now()-stamp,result=await a.write(bytes,count);
    if(a.closed||active!==a)throw Error('Frame pipe closed');
    a.sent+=count;a.seq++;return reply(200,{...result,submittedFrames:a.sent,sequence:seq,receiveMs});

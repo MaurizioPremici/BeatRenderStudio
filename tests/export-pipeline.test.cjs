@@ -6,13 +6,17 @@ const base=[row('sync-rgba','ipc',15),row('sync-rgba','ipc',15.2)];
 eq(P.select(base),null);
 const fast=[...base,row('pbo-rgba','ipc',11),row('pbo-rgba','ipc',12),row('pbo-rgb24','stream',9),row('pbo-rgb24','stream',9.4)];
 eq(P.select(fast,{total:6615}).chosen.key,'pbo-rgb24/stream');
+eq(P.select(fast,{total:6615,baselineKey:'pbo-rgba/ipc'}).baseline.key,'pbo-rgba/ipc');
+eq(P.select(fast,{total:6615,baselineKey:'pbo-rgba/ipc',probeMs:90000}).chosen.key,'pbo-rgba/ipc');
+eq(P.select(fast,{total:6615,baselineKey:'pbo-rgba/ipc'}).chosen.key,'pbo-rgb24/stream');
+eq(P.select(fast,{baselineKey:'missing/ipc'}),null);
 eq(P.select([...base,row('pbo-rgb24','ipc',1)]),null);
 eq(P.select([...base,row('pbo-rgb24','ipc',1,'libx264'),row('pbo-rgb24','ipc',1,'libx264')]),null);
 eq(P.select([...base,row('pbo-rgb24','ipc',1,'h264_videotoolbox',false),row('pbo-rgb24','ipc',1,'h264_videotoolbox',false)]),null);
 eq(P.select([...base,row('pbo-rgba','ipc',14.9),row('pbo-rgba','ipc',15)]).chosen.key,'sync-rgba/ipc');
 eq(P.select([...base,row('pbo-rgba','ipc',1),row('pbo-rgba','ipc',20)]).chosen.key,'sync-rgba/ipc');
 eq(P.select([...base,row('pbo-rgba','ipc',1),row('pbo-rgba','ipc',20),row('pbo-rgb24','ipc',12),row('pbo-rgb24','ipc',12.1)]).chosen.key,'pbo-rgb24/ipc');
-eq(P.create({api:{pipelineVersion:1},total:599}),null);
+eq(P.create({api:{pipelineVersion:1},total:1799}),null);
 eq(P.create({api:{},total:7000}),null);
 (async()=>{
  let sent=0,seen=[],metrics=[];
@@ -32,7 +36,7 @@ eq(P.create({api:{},total:7000}),null);
  const api={pipelineVersion:1,async probeStart(opts){if(trial)throw Error('Overlap');starts++;trial={id:String(starts),opts,sent:0};return {id:trial.id,encoder:'fixture',frameTransport:opts.frameTransport,streamURL:url}},async probeFrames(id,bytes,count){eq(id,trial.id);return write(bytes,count)},async probeFinish(id){eq(id,trial.id);eq(trial.sent,trial.opts.count);const frames=trial.sent;trial=null;finishes++;return {ms:1,submittedFrames:frames,verification:{frames}}},async probeCancel(){trial=null;cancels++}};
  globalThis.fetch=async(u,o)=>{const [sequence,count]=u.split('/').slice(-2).map(Number),r=await write(o.body,count);return {ok:true,json:async()=>({...r,sequence,receiveMs:.2})}};
  try{
-  const benchmark=P.create({api,w:4,h:4,fps:30,mb:8,total:800,signature:'fixture'});
+  const benchmark=P.create({api,w:4,h:4,fps:30,mb:8,total:2400,signature:'fixture'});
   const render=async(path,writer,count)=>{for(let i=0;i<count;i++){writer.pixels().fill(i);const pending=writer.commit();if(pending)await pending}};
   const measured=await benchmark.benchmark(['sync-rgba','pbo-rgb24'],render);eq(measured.rows.length,8);eq(measured.complete,true);eq(starts,8);eq(finishes,8);eq(cancels,0);eq(measured.rows.every(r=>r.ok&&r.verifiedFrames===24),true);
   const cached=await benchmark.benchmark(['sync-rgba','pbo-rgb24'],render);eq(cached.reused,true);eq(cached.probeMs,0);eq(starts,8);

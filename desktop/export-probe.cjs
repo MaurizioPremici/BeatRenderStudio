@@ -19,7 +19,8 @@ function createPipelineProbe(pipe,{select=E.selectEncoder,openEncoder=E.openEnco
   if(E.frameCount(o)!==raw.count)throw Error('Invalid trial frame count');
   const t={id:randomUUID(),controller:new AbortController(),dir:null,encoder:null,endpoint:null,clean:null,timer:null};active=t;
   try{
-   t.timer=setTimeout(()=>{if(active===t)void cancel().catch(console.error)},30000);t.timer.unref?.();
+   const timeout=Number.isFinite(raw.timeoutMs)?Math.max(1000,Math.min(30000,Math.round(raw.timeoutMs))):30000;
+   t.timer=setTimeout(()=>{if(active===t)void cancel().catch(console.error)},timeout);t.timer.unref?.();
    const selected=await select(o,{signal:t.controller.signal});current(t.id);
    t.dir=await fs.mkdtemp(path.join(os.tmpdir(),'beatrender-probe-'));current(t.id);
    const music=path.join(t.dir,'probe.wav'),out=path.join(t.dir,'probe.mp4');await fs.writeFile(music,silence(o.end+.15));current(t.id);

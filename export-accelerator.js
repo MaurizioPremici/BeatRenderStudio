@@ -78,15 +78,15 @@ void main(){int x=int(gl_FragCoord.x),y=int(gl_FragCoord.y),base=(x/3)*4,lane=x%
      const r=mode==='sync-rgba'?ref:fast,packed=mode==='pbo-rgb24';r.resetLabHistory();const reader=mode==='sync-rgba'?null:createReader(r,w,h,packed?'rgb24':'rgba',canceled,pack);let expected=0;
      async function take(){await reader.wait();if(reader.take(writer.pixels())!==expected++)throw Error('Trial frame order mismatch');const p=writer.commit();if(p)await p}
      try{for(let k=0;k<count;k++){check();draw(r,samples[k%samples.length]);if(reader){if(packed)pack.draw();reader.submit(k);if(reader.pending===reader.capacity)await take()}else{syncRead(r,writer.pixels());const p=writer.commit();if(p)await p}}if(reader)while(reader.pending)await take();if(reader&&expected!==count)throw Error('Trial frame count mismatch')}finally{reader?.dispose()}
-    });
-    const chosen=report.pipeline.result?.chosen;if(chosen){path=chosen.path;report.frameTransport=chosen.transport;report.pipelineEncoder=chosen.encoder;report.reason='Verified end-to-end native MP4 trial'}
+    },{baselinePath:path});
+    const chosen=report.pipeline.result?.chosen;if(chosen){path=chosen.path;report.frameTransport=chosen.transport;report.pipelineEncoder=chosen.encoder;report.reason='Verified MP4 trial versus existing preferred IPC path'}
    }
    if(path==='sync-rgba'){report.reason=report.reason||'Synchronous path won the local probe';return {report}}
    report.path=path;report.pixelFormat=path==='pbo-rgb24'?'rgb24':'rgba';report.reason=report.reason||'Parity and local throughput gate passed';fast.resetLabHistory();
    const reader=createReader(fast,w,h,report.pixelFormat,canceled,pack);keep=true;
    if(report.pixelFormat!=='rgb24'){pack?.dispose();pack=null}
    return {report,renderer:fast,reader,pack,dispose(){reader.dispose();pack?.dispose();release(fast)}};
-  }catch(e){report.path='sync-rgba';report.pixelFormat='rgba';report.reason=String(e.message||e);return {report}}
+  }catch(e){report.path='sync-rgba';report.pixelFormat='rgba';delete report.frameTransport;delete report.pipelineEncoder;report.reason=String(e.message||e);return {report}}
   finally{report.probeMs=now()-start;release(ref);if(!keep){try{pack?.dispose()}catch{}release(fast)}}
  }
  // A WebGL1-only route can avoid the cross-context shader differences seen on M1.
@@ -110,13 +110,13 @@ void main(){int x=int(gl_FragCoord.x),y=int(gl_FragCoord.y),base=(x/3)*4,lane=x%
    const scores=Object.fromEntries(Object.entries(report.measurements).map(([m,a])=>[m,a.reduce((x,y)=>x+y,0)/a.length]));report.meanMsPerFrame=scores;
    let path=scores['webgl1-rgb24']<=scores['sync-rgba']*1.03?'webgl1-rgb24':'sync-rgba';
    if(pipeline){
-    report.pipeline=await pipeline.benchmark(['sync-rgba','webgl1-rgb24'],async(mode,writer,count)=>{const r=mode==='sync-rgba'?ref:fast;r.resetLabHistory();for(let i=0;i<count;i++){check();draw(r,samples[i%samples.length]);if(mode==='sync-rgba')syncRead(ref,writer.pixels());else packedRead(writer.pixels());const p=writer.commit();if(p)await p}});
-    const chosen=report.pipeline.result?.chosen;if(chosen){path=chosen.path;report.frameTransport=chosen.transport;report.pipelineEncoder=chosen.encoder;report.reason='Verified end-to-end native MP4 trial'}
+    report.pipeline=await pipeline.benchmark(['sync-rgba','webgl1-rgb24'],async(mode,writer,count)=>{const r=mode==='sync-rgba'?ref:fast;r.resetLabHistory();for(let i=0;i<count;i++){check();draw(r,samples[i%samples.length]);if(mode==='sync-rgba')syncRead(ref,writer.pixels());else packedRead(writer.pixels());const p=writer.commit();if(p)await p}},{baselinePath:path});
+    const chosen=report.pipeline.result?.chosen;if(chosen){path=chosen.path;report.frameTransport=chosen.transport;report.pipelineEncoder=chosen.encoder;report.reason='Verified MP4 trial versus existing preferred IPC path'}
    }
    if(path==='sync-rgba'){report.reason=report.reason||'WebGL1 packing lost local throughput gate';return {report}}
    report.path='webgl1-rgb24';report.pixelFormat='rgb24';report.reason=report.reason||'Exact WebGL1 RGB parity and local throughput gate passed';fast.resetLabHistory();keep=true;
    return {report,renderer:fast,reader:null,pack,dispose(){pack.dispose();release(fast)}};
-  }catch(e){report.reason=String(e.message||e);return {report}}
+  }catch(e){report.path='sync-rgba';report.pixelFormat='rgba';delete report.frameTransport;delete report.pipelineEncoder;report.reason=String(e.message||e);return {report}}
   finally{report.probeMs=now()-start;release(ref);if(!keep){try{pack?.dispose()}catch{}release(fast)}}
  }
  async function prepare(options){

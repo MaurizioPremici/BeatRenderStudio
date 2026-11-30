@@ -161,6 +161,7 @@ async function nativeExport(){
   nativePreparing=true;phase('destination');try{result=await window.nativeRender.start({w,h,fps,mb,codec,start,end,exportId,encoderMode:'auto',transport:'raw',pixelFormat,...(probe.frameTransport?{frameTransport:probe.frameTransport}:{}),clean:$('clean').checked,...performanceAudioSettings()},file,nativeSongId);started=!!result;ExportUI.selection(result)}finally{nativePreparing=false}
   if(!started||nativeCancelled){outcome='canceled';detail='No output file saved';return}
   if((result?.pixelFormat??'rgba')!==pixelFormat)throw Error('Native encoder pixel format mismatch');
+  if(probe.pipelineEncoder&&result?.encoder&&probe.pipelineEncoder!==result.encoder){probe.encoderChanged=true;probe.reason+=' · production encoder differs from calibration';ExportUI.acceleration?.(probe)}
   const activeRenderer=accelerator?.renderer??renderer,reader=accelerator?.reader??null,pack=accelerator?.pack??null;
   activeRenderer.resetLabHistory();if(!accelerator?.renderer){canvas.width=w;canvas.height=h}
   const gl=activeRenderer.gl,batch=typeof window.nativeRender.frames==='function'?ExportCore.batchLimit(w,h,bytesPerPixel):1;
