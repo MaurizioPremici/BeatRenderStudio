@@ -33,7 +33,7 @@ const TOOLS=[
  tool('redo','Redo one real editor timeline transaction. Fresh revision required.',obj({revision:string},['revision']),false,true),
  tool('open_export','Open the existing export panel. The user must review settings and click Export to choose a destination. Does not render or overwrite any file.',obj({}),false)
 ];
-TOOLS.push(...require('./full-control-tools.cjs'),...require('./operation-tools.cjs'),...require('./specialist-tools.cjs'),...require('./lab-tools.cjs'));
+TOOLS.push(...require('./full-control-tools.cjs'),...require('./operation-tools.cjs'),...require('./specialist-tools.cjs'),...require('./lab-tools.cjs'),...require('./lyrics-tools.cjs'));
 const NAMES=new Set(TOOLS.map(t=>t.name));
 // Minimal validation of the JSON Schema subset used above, no dependencies.
 function validate(schema,v,path='arguments'){

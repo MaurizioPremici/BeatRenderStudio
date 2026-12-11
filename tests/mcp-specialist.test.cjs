@@ -30,5 +30,5 @@ validateCall('fx_lab_action',{revision:'r:1',action:'apply_quick',name:'Orbit Pu
 validateCall('performance_action',{revision:'r:1',action:'save',confirmed:true});
 validateCall('set_workspace',{revision:'r:1',djOpen:true,cueCollapsed:false,transitionDuration:.5});
 assert.equal(JSON.stringify(state),before);
-assert.equal(new Set(TOOLS.map(t=>t.name)).size,81);
+assert.equal(new Set(TOOLS.map(t=>t.name)).size,90);
 console.log('PASS advanced timeline model, specialist schema and atomic invalid-batch preservation');

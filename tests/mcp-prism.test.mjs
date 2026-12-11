@@ -41,7 +41,7 @@ await call('prism_action',{action:'midi_map',control:'cc:0:12',target:{kind:'par
 await call('prism_action',{action:'midi_map',control:'cc:1:13',target:{kind:'param',effect:'color',key:'gain'},confirmed:true});assert.equal(ctx.midi.mappings.length,1);assert.equal(ctx.midi.mappings[0].control,'cc:1:13');
 await assert.rejects(call('prism_action',{action:'midi_map',control:'cc:16:1',target:{kind:'action',action:'tap'},confirmed:true}),/MIDI control/);assert.equal(ctx.midi.mappings.length,1);
 await call('prism_action',{action:'midi_remove',control:'cc:1:13',confirmed:true});assert.equal(ctx.midi.mappings.length,0);
-assert.equal(new Set(TOOLS.map(t=>t.name)).size,81);
+assert.equal(new Set(TOOLS.map(t=>t.name)).size,90);
 validateCall('edit_prism_stack',{prismRevision:'prism:1',action:'binding',uid:'u1',param:'gain',binding:null});
 assert.throws(()=>validateCall('start_prism_import',{revision:'r:1',prismRevision:'p:1',kind:'image',path:'/tmp/image.png'}));
 assert.throws(()=>validateCall('set_prism_controls',{prismRevision:'p:1',bpm:221}));
