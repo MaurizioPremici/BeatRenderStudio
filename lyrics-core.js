@@ -81,7 +81,7 @@ const LyricsCore=(()=>{
  }
  function retime(c,start,end){
   const k=(end-start)/(c.end-c.start);
-  return {...c,start,end,verified:false,words:c.words.map(w=>({...w,start:round(start+(w.start-c.start)*k),end:round(start+(w.end-c.start)*k),timing:k===1?w.timing:'estimated'}))}
+  return {...c,start,end,verified:false,words:c.words.map(w=>({...w,start:round(start+(w.start-c.start)*k),end:round(start+(w.end-c.start)*k),timing:Math.abs(k-1)<1e-8?w.timing:'estimated'}))}
  }
  function trim(c,start,end){
   if(start>=c.end||end<=c.start||end-start<MIN)fail('invalid trim');

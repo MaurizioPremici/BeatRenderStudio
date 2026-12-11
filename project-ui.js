@@ -20,6 +20,7 @@ const ProjectUI=(()=>{
   const panels={};for(const e of document.querySelectorAll('details')){const k=panelKey(e);if(k)panels[k]=e.open}
   const history=arr=>arr.map(x=>JSON.stringify(cleanSelection(JSON.parse(x))));
   return ProjectCore.envelope({
+   ...(typeof LyricsUI!=='undefined'&&LyricsUI.hasDocument()?{lyrics:LyricsUI.snapshot()}:{}),
    assets:timeline.assets.map(a=>({id:a.id,name:a.name,kind:a.kind==='image'?'image':'video',duration:a.duration,width:a.width,height:a.height})),hasMusic,hasLogo,musicDuration:hasMusic?audio.duration:0,
    preset:snapshot(),presetPicker:by('preset').value,presetText:by('presetJSON').value,
    timeline:cleanSelection(JSON.parse(tlSnapshot())),undo:history(timeline.undo),redo:history(timeline.redo),razor:!!timeline.razor,cues:cueSnapshot(),drop:DropDiagnostic.snapshot(),dj:DJMixer.snapshot(),
@@ -28,7 +29,7 @@ const ProjectUI=(()=>{
   },'0.9.8')
  }
  function signature(p){const v=copy(p.state);delete v.cursor;delete v.panels;delete v.workspace;delete v.fxTab;delete v.djOpen;delete v.collapsedTracks;delete v.presetText;delete v.presetPicker;delete v.undo;delete v.redo;delete v.razor;delete v.timeline.selected;delete v.timeline.selectedFX;delete v.timeline.selectedFXIds;return JSON.stringify(v)}
- function hasWork(){return timeline.assets.length>0||!!audio.src||!!renderer?.hasLogo||timeline.regions.length>0||!!liveTake}
+ function hasWork(){return timeline.assets.length>0||!!audio.src||!!renderer?.hasLogo||timeline.regions.length>0||!!liveTake||(typeof LyricsUI!=='undefined'&&LyricsUI.hasDocument())}
  function dirty(){if(!hasWork()&&!saved)return false;try{return saved===null||signature(capture())!==saved}catch{return true}}
  function status(t){by('projectStatus').textContent=t;by('projectStatus').title=t;say(t)}
  function blocked(){return busy||logoPending||exporting||timeline.importing||performanceIsRecording()||DiagnosticUI.live()||SpectraUI.running()}
@@ -88,6 +89,7 @@ const ProjectUI=(()=>{
   logoFile=media.logo?.file??null;inputFile('logo',logoFile);if(logoFile)renderer.setLogo(media.logo.image);else renderer.clearLogo();
   timeline.activeVideo?.pause();timeline.activeVideo=null;timeline.lastStill=null;timeline.lastSourceId=null;timeline.blank=false;timeline.ignoreSeek=undefined;photoReady=false;
   timeline.assets=media.assets;Object.assign(timeline,copy(s.timeline),{undo:s.undo.slice(),redo:s.redo.slice(),razor:s.razor});tlCollapsedTracks.clear();for(const n of s.collapsedTracks)tlCollapsedTracks.add(n);
+  if(typeof LyricsUI!=='undefined')LyricsUI.restoreProject(s.lyrics??null);
   CueUI.restoreFull(s.cues);applyPreset(s.preset,true);by('preset').value=s.presetPicker;if(!by('preset').value)by('preset').value='Custom';by('presetJSON').value=s.presetText;
   DJMixer.set(s.dj,'project',true);if(s.drop)DropDiagnostic.restore(s.drop);
   for(const [id,v] of Object.entries(s.ui)){const el=by(id);if(typeof v==='boolean')el.checked=v;else el.value=String(v)}
@@ -114,6 +116,7 @@ const ProjectUI=(()=>{
    const check=capture().state,canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
    const eq=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
    for(const k of ['assets','hasMusic','hasLogo','preset','timeline','undo','redo','cues','dj','transport','ui','take','replay'])if(!eq(check[k],s[k]))throw Error('Restored project state differs: '+k);
+   if(!eq(check.lyrics??null,s.lyrics??null))throw Error('Restored project lyrics differ');
    if(s.drop&&!eq(check.drop?.preset,s.drop.preset))throw Error('Restored drop preset differs');
    if(!eq(check.theme,ThemeCore.obsidian(s.theme)))throw Error('Restored project theme differs');
    await api().finish(result.token,true);committed=true;disposeAssets(oldMedia.assets);if(oldMedia.music.url&&oldMedia.music.url!==songURL)URL.revokeObjectURL(oldMedia.music.url);

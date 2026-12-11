@@ -3,7 +3,7 @@
 // belong here, not in UI-specific version checks. Never silently discard unknown data.
 const ProjectCore=(()=>{
  const FORMAT='BeatRenderProject',SCHEMA=1,MAX_TIME=86400;
- const fail=m=>{throw Error('Project: '+m)},obj=v=>v&&typeof v==='object'&&!Array.isArray(v),copy=v=>JSON.parse(JSON.stringify(v));
+ const own=(o,k)=>Object.hasOwn(o,k),fail=m=>{throw Error('Project: '+m)},obj=v=>v&&typeof v==='object'&&!Array.isArray(v),copy=v=>JSON.parse(JSON.stringify(v));
  const id=v=>typeof v==='string'&&v.length>0&&v.length<=512;
  const num=(v,a,b,k)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<a-1e-8||v>b+1e-8)fail('invalid '+k);return v};
  const int=(v,a,b,k)=>{num(v,a,b,k);if(!Number.isInteger(v))fail('invalid '+k);return v};
@@ -24,7 +24,7 @@ const ProjectCore=(()=>{
  function validate(raw,d){
   jsonTree(raw);exact(raw,['format','schemaVersion','createdWith','state'],'envelope');if(raw.format!==FORMAT||raw.schemaVersion!==SCHEMA)fail('unsupported schema; original file left untouched');
   if(typeof raw.createdWith!=='string'||raw.createdWith.length>100)fail('invalid creator metadata');
-  const s=exact(raw.state,stateKeys,'state'),ids=new Set(),assets=list(s.assets,20,'assets');let images=0,videos=0;
+  const s=keys(raw.state,[...stateKeys,'lyrics'],'state');for(const k of stateKeys)if(!own(s,k))fail('missing state.'+k);const ids=new Set(),assets=list(s.assets,20,'assets');let images=0,videos=0;
   for(const a of assets){exact(a,['id','name','kind','duration','width','height'],'asset');if(typeof a.id!=='string'||!/^[a-zA-Z0-9_-]{1,128}$/.test(a.id)||ids.has(a.id)||typeof a.name!=='string'||!a.name.length||a.name.length>1024||!['image','video'].includes(a.kind))fail('invalid asset');ids.add(a.id);a.kind==='image'?images++:videos++;num(a.duration,.001,MAX_TIME,'asset duration');int(a.width,1,65536,'width');int(a.height,1,65536,'height')}
   if(images>16||videos>4)fail('too many assets');bool(s.hasMusic,'music flag');bool(s.hasLogo,'logo flag');num(s.musicDuration,s.hasMusic?.001:0,s.hasMusic?MAX_TIME:0,'music duration');
   const fx=new Set(d.fx.map(x=>x[0])),bands=['bass','sub','beat','mid','high'],transitions=['black','white','wipe-left','wipe-right','wipe-up'];
@@ -88,6 +88,7 @@ const ProjectCore=(()=>{
   for(const k of ['left','right','preview'])if(Object.hasOwn(s.workspace,k))num(s.workspace[k],0,10000,'splitter');
   if(!obj(s.theme))fail('invalid skin');d.validateTheme(s.theme);bool(s.fxTab,'FX tab');bool(s.djOpen,'DJ panel');
   const result=copy(raw);
+  if(own(s,'lyrics')){const L=typeof module!=='undefined'?require('./lyrics-core'):LyricsCore;result.state.lyrics=L.validate(s.lyrics,s.hasMusic?s.musicDuration:Math.max(0,d.timeline.total(s.timeline.clips)))}
   if(Object.hasOwn(result.state.workspace,'mediaOpen')){
    if(!Object.hasOwn(result.state.panels,'mediaPanel'))result.state.panels.mediaPanel=result.state.workspace.mediaOpen;
    delete result.state.workspace.mediaOpen;
