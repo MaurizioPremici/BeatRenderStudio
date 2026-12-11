@@ -1,5 +1,22 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## AGGIORNAMENTO — collaudo MCP 0.9.8 su macOS ARM64 (11/12/2026)
+
+**Base applicativa invariata:** `9d6bbbccbd23ab25cd9aa9489c85bba410752106`, branch `experiment/0.9.1-spectra`, 0.9.8. Rollback 0.9.7 conservato. L'utente ha richiesto la prosecuzione dello sviluppo e il collaudo del server MCP già esistente. Nessuna modifica applicativa, nessun nuovo ZIP.
+
+### Evidenze ricevute dall'utente
+- Fase A, diagnostico 1.0, 18:33:46 UTC: 9/9 tool PASS su darwin arm64 / Node v26.7.0. Server incorporato verificato tramite blob Git: server.cjs c2d0b9022e967fb2a57a3b8617b38ae2dd37dc4d, tools.cjs 95806b12678a823780b57988291c864c8017903e, local-transport.cjs 0acbc2db8a9c2f3360f7e38ab5de46b8cf8ed35f. Connessione reale stdio + socket privato + editor appVersion 0.9.8. Primo tentativo senza sessione MCP: FAIL; successivo con sessione attiva: PASS. Preview inizialmente BLOCKED per playback, poi PASS in pausa. PRISM: campione 212 attacchi, 15 finestre; Spectra: 220.48 s, 11024 frame, 854 attacchi, 18 sezioni, 18 candidati, tutte le otto viste interrogate con paginazione campionata. Foto, proposta montaggio e JPEG preview PASS; stato editing hash identico prima/dopo. Video rinviato alla fase B. Non confondere tempi di risposta cached con durata analisi completa.
+- Fase B, diagnostico 2.0-phaseB, 18:42:28 UTC: 10/10 tool PASS su copia dichiarata sacrificabile dall'utente; il percorso del progetto non è verificabile via MCP. Identità dei tre blob server come fase A. Video JPEG 640x360 e rifiuto timestamp fuori range PASS. Apply montage append su V3, nove operazioni edit_timeline, Undo/Redo, seek e preview, tre driver, Spectrum overlay, cancel Spectra, applicazione Director e open_export (nessun export avviato). Revisioni stale, sovrapposizioni, batch invalido atomico, colore non HEX, ID analisi obsoleto e campi Director fuori contratto respinti. Clip/asset/FX preesistenti preservati; copia di test deliberatamente modificata (2→5 clip, 0→1 FX).
+- Totale 19/19 tool esercitati con PASS per i percorsi effettivamente testati; non copertura esaustiva delle combinazioni, né collaudo artistico o export. Report forniti dall'utente, non nuove esecuzioni effettuate dall'agente remoto; identità completa dell'eseguibile Electron non attestata dal solo appVersion.
+
+### Limite visuale individuato nel diagnostico
+L'anteprima dopo Spectrum e quella dopo Director hanno SHA-256 identico. Revisione del sorgente del diagnostico PhaseB: cue manuale [0,2] con vignette 55, playhead 0.5 s, ma già presente regione vignette a 28 sul clip di prova [0.15,0.65]. `app.js` resolveVisualEffects (righe 55–68) assegna esplicitamente la priorità alle regioni timeline dello stesso effetto. L'uguaglianza è coerente con tale precedenza, non dimostra un difetto del renderer; il test PASS del Director vale per accettazione configurazione e metadati, non per effetto visivo isolato. Non cambiare la precedenza o attribuire il risultato a una regressione senza riproduzione.
+
+### Prossimo gate
+Test mirato di resa Director con parametro colore o FX non già governato da regioni timeline, stessa foto/tempo, confronto A/B di JPEG a frame stabile, controllo visivo e negativo/ripetibilità. Poi un agente MCP indipendente (client locale documentato Codex, o altro client stdio compatibile) deve creare un breve montaggio su copia di prova usando asset ID, mappe Spectra e revisioni effettivi; verificare stato e anteprime. Nessuna sostituzione del progetto originale, nessuna modifica media, nessun export automatico. NON ripetere fasi A/B già superate salvo regressione o modifica del server. GO limitato a comandi esercitati; NO-GO qualificazione completa (fedeltà visuale, agente indipendente, stress e casi limite ancora da verificare). Non incrementare la versione o creare nuove build solo per documentare il test.
+
+---
+
 ## STATO CORRENTE — 0.9.8 software-only, consegna unica per uso privato (30/11/2026)
 
 **Branch:** `experiment/0.9.1-spectra`. Codice candidato rifinito a `2e91abfde6cde616e24a2f83740a33d8fb5fbad4`; branch di validazione `experiment/0.9.8-validation`. Rollback applicativo 0.9.7: `a1d2bf405ea083cdc998b36be5a518d68df0686e`. Main invariato.
