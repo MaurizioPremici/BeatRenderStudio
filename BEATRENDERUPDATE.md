@@ -1,5 +1,11 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## COLLAUDO INDIPENDENTE MAC — MCP dev.2 (11/12/2026)
+
+Report Hermes sul commit `c971d13bd7ed078532d35d6222a86d1e6d22fa19`: [docs/qa/MCP-099-c971d13-report.md](docs/qa/MCP-099-c971d13-report.md), pubblicato al commit `555c3a98fb81b6bc876420a1221f6b41e72f3408`. 54/54 strumenti esercitati su Electron/macOS ARM64 reale con sole risposte dei picker sostituite ove necessario; 320 chiamate MCP. Download CC0 reale, MP4 H.264/AAC reale con 30 frame verificati, reset RGB MAE 75.052→3.028 (JPEG/ridimensionamento), differenza visuale Director e preservazione FX Lab confermate. Dopo riapertura progetto attendere PRISM ready; la prima lettura senza attesa ha causato 51/54, poi 54/54 senza patch. Dialog nativo: annullamento import PASS; selezioni positive import, open/save/save-as ed export NOT TESTED (timeout automazione, non difetto app dimostrato). Suite 31/38; sei fallimenti baseline invariati e uno nuovo nel fixture director. Fix fixture: adattatori MCPFullControl/MCPOperations simulati esplicitamente, aggiunte quattro asserzioni di job busy/identità/preservazione. Nessuna asserzione rimossa; nessuna modifica applicativa in questo commit. Da rieseguire in Node/macOS e verificare separatamente dialog nativi. NO-GO distribuzione; specialistici ancora in sviluppo.
+
+---
+
 ## SVILUPPO SEPARATO — MCP Full Control 0.9.9 (11/12/2026)
 
 Branch `experiment/0.9.9-mcp-full-control`; baseline stabile `cf2f684d5a3cfe49a0228210988ef1b3a17d3e9b`. Mandato utente: estendere soltanto MCP e i suoi adattatori, non riscrivere il motore, dare a Hermes accesso operativo completo e capacità diagnostiche. Modalità sviluppo Hermes usa strumenti nativi file/Git/terminale, non shell/eval dentro MCP. Un solo branch/checkpoint; evitare modifiche concorrenti sugli stessi file.
