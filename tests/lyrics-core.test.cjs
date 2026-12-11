@@ -1,0 +1,25 @@
+'use strict';
+const A=require('node:assert/strict'),L=require('../lyrics-core');
+let n=0,serial=0;const id=()=> 'l'+(++serial),eq=(a,b)=>{A.deepEqual(a,b);n++},ok=x=>{A.ok(x);n++},bad=(fn,re)=>{A.throws(fn,re);n++};
+const empty=L.empty(),add=(d,ops)=>L.edit(d,ops,20,id);
+let d=add(empty,[{type:'add',start:1,end:3,text:'One two three'},{type:'add',start:4,end:6,text:'Four five'}]);eq(empty.cues.length,0);eq(d.cues.length,2);eq(L.at(d,.99),null);eq(L.at(d,3),null);eq(L.cueText(L.at(d,1)),'One two three');
+const a=d.cues[0].id,b=d.cues[1].id,before=JSON.stringify(d);
+bad(()=>add(d,[{type:'delete',id:b},{type:'move',id:'unknown',start:0}]),/unknown block/);eq(JSON.stringify(d),before);
+bad(()=>add(d,[{type:'move',id:b,start:2}]),/overlapping/);bad(()=>add(d,[{type:'retime',id:a,start:0,end:0}]),/block end|end/);
+let x=add(d,[{type:'text',id:a,text:'ONE two three'}]);eq(x.cues[0].words.map(w=>w.start),d.cues[0].words.map(w=>w.start));eq(x.cues[0].verified,false);
+x=add(x,[{type:'word',id:a,index:0,start:1.1},{type:'verify',id:a,verified:true}]);eq(x.cues[0].words[0].timing,'manual');eq(x.cues[0].verified,true);
+bad(()=>add(x,[{type:'word',id:a,index:1,start:1.01}]),/word start/);
+x=add(x,[{type:'retime',id:a,start:0,end:2}]);eq(x.cues[0].start,0);eq(x.cues[0].verified,false);
+x=add(d,[{type:'split',id:a,time:2.1}]);eq(x.cues.length,3);eq(x.cues[0].end,2.1);eq(x.cues[1].start,2.1);eq(L.cueText(x.cues[0])+' '+L.cueText(x.cues[1]),'One two three');
+x=add(x,[{type:'merge',id:x.cues[0].id,nextId:x.cues[1].id}]);eq(x.cues.length,2);eq(L.cueText(x.cues[0]),'One two three');
+x=add(d,[{type:'duplicate',id:a,start:8},{type:'shift_all',delta:.25}]);eq(x.cues.length,3);eq(x.cues[2].start,8.25);
+x=add(d,[{type:'preset',name:'Phonk impact'},{type:'style',id:a,style:{size:9,fill:'#ff0044'}}]);eq(x.style.font,'impact');eq(x.cues[0].style.fill,'#FF0044');eq(L.frame(x,1.5).style.size,9);eq(L.frame(x,4.2).style.font,'impact');
+bad(()=>add(d,[{type:'style',style:{font:'url(x)'}}]),/font/);bad(()=>add(d,[{type:'style',style:{size:999}}]),/size/);
+for(const animation of L.animations){const q=add(d,[{type:'style',style:{animation}}]);const f=L.frame(q,1.5,{beat:.8});ok([f.alpha,f.scale,f.dx,f.dy,f.angle].every(Number.isFinite));eq(L.frame(q,1.5,{beat:.8}),f)}
+const srt='1\n00:00:01,000 --> 00:00:03,000\nHello world\n\n2\n00:00:04,000 --> 00:00:06,000\nAgain\n';const s=L.parseSRT(srt,20,id);eq(L.toSRT(s),srt);bad(()=>L.parseSRT(srt.replace('00:00:04,000','00:00:02,000'),20,id),/overlapping/);
+const lrc=L.parseLRC('[offset:100]\n[00:01.00]First line\n[00:04.25]Next line\n[00:07.00]',20,id);eq(lrc.cues[0].start,1.1);eq(lrc.cues[0].end,4.35);eq(lrc.cues[1].end,7.1);
+const raw={result:{language:'it'},transcription:[{offsets:{from:1000,to:2600},text:' Ciao mondo',tokens:[{text:' Ciao',offsets:{from:1100,to:1500}},{text:' mon',offsets:{from:1600,to:1900}},{text:'do',offsets:{from:1900,to:2300}},{text:'[_TT_]',id:999}]},{offsets:{from:3000,to:4000},text:' test nuovo',tokens:[]}]};
+const w=L.fromWhisper(raw,{offset:5,limit:20,id});eq(w.document.language,'it');eq(w.stats.asrWords,2);eq(w.stats.estimatedWords,2);eq(w.document.cues[0].words[1],{text:'mondo',start:6.6,end:7.3,timing:'asr'});eq(w.document.cues[1].words[0].timing,'estimated');eq(w.stats.reviewRequired,true);
+eq(L.validate(w.document,20),w.document);
+const off=add(d,[{type:'enable',enabled:false}]);eq(L.frame(off,1.2),null);
+console.log(n+' LyricsCore assertions PASS (model, atomic edits, timing, style, SRT/LRC, Whisper JSON fixture; not ASR accuracy or GPU)');
