@@ -24,5 +24,11 @@ assert.throws(()=>validateCall('set_workspace',{revision:'r:1',panels:{arbitrary
 assert.throws(()=>validateCall('performance_action',{revision:'r:1',action:'execute'}));
 assert.throws(()=>validateCall('get_performance_take',{limit:101}));
 assert.throws(()=>validateCall('select_timeline',{revision:'r:1',effectIds:['e'],code:'x'}));
-assert.equal(new Set(TOOLS.map(t=>t.name)).size,80);
+a=edit([{type:'duplicate_effect',effectId:'e',start:1.75}]);assert.equal(a.regions.length,2);assert.equal(a.regions[1].start,1.75);assert.equal(a.regions[1].end,2.75);assert.deepEqual(a.regions[1].settings,state.regions[0].settings);
+assert.throws(()=>edit([{type:'duplicate_effect',effectId:'e',start:2.5}]),/effect end/);
+validateCall('fx_lab_action',{revision:'r:1',action:'apply_quick',name:'Orbit Pulse',confirmed:true});
+validateCall('performance_action',{revision:'r:1',action:'save',confirmed:true});
+validateCall('set_workspace',{revision:'r:1',djOpen:true,cueCollapsed:false,transitionDuration:.5});
+assert.equal(JSON.stringify(state),before);
+assert.equal(new Set(TOOLS.map(t=>t.name)).size,81);
 console.log('PASS advanced timeline model, specialist schema and atomic invalid-batch preservation');

@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {createPrismBridge}=require('../desktop/prism-bridge.cjs');
+async function main(){
+ const handlers=new Map(),sent=[],timers=new Map();let id=0,dead=false;
+ const wc={isDestroyed:()=>dead,send:(channel,req)=>sent.push({channel,req})};
+ const window={isDestroyed:()=>dead,webContents:wc};
+ const bridge=createPrismBridge({ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},getWindow:()=>window,setTimer:fn=>{timers.set(++id,fn);return id},clearTimer:i=>timers.delete(i)});
+ const good={sender:wc,senderFrame:{url:'prismapp://lab/index.html'}},evil={sender:{},senderFrame:{url:'prismapp://lab/index.html'}},frame={sender:wc,senderFrame:{url:'prismapp://lab/other.html'}};
+ const ready=handlers.get('prism:bridge-ready'),reply=handlers.get('prism:bridge-reply');
+ await assert.rejects(bridge.call('get_prism_state',{}),/Open PRISM/);
+ assert.throws(()=>ready(evil),/Unauthorized/);assert.throws(()=>ready(frame),/Unauthorized/);
+ assert.equal(ready(good),true);assert.equal(bridge.connected(),true);
+ await assert.rejects(bridge.call('execute',{code:'x'}),/Unknown PRISM/);
+ await assert.rejects(bridge.call('import_file',{}),/Unknown PRISM/);
+ const first=bridge.call('get_prism_state',{});assert.equal(bridge.busy(),true);assert.equal(sent[0].channel,'prism:bridge-request');
+ await assert.rejects(bridge.call('get_prism_schema',{}),/already active/);
+ assert.equal(reply(evil,sent[0].req.id,{bad:true},null),false);
+ assert.equal(reply(good,'wrong',{bad:true},null),false);
+ assert.equal(reply(good,sent[0].req.id,{ok:true},null),true);
+ assert.deepEqual(await first,{ok:true});assert.equal(bridge.busy(),false);assert.equal(timers.size,0);
+ const expired=bridge.call('get_prism_state',{});const t=timers.values().next().value;t();await assert.rejects(expired,/timed out/);
+ assert.equal(reply(good,sent[1].req.id,{late:true},null),false);assert.equal(bridge.busy(),false);
+ const disconnected=bridge.call('get_prism_schema',{});bridge.reset();await assert.rejects(disconnected,/disconnected/);assert.equal(bridge.connected(),false);
+ ready(good);
+ const imported=bridge.call('import_file',{kind:'image'},{internal:true});assert.equal(sent.at(-1).req.name,'import_file');reply(good,sent.at(-1).req.id,{status:'done'},null);assert.equal((await imported).status,'done');
+ const huge=bridge.call('get_prism_state',{});reply(good,sent.at(-1).req.id,{data:'x'.repeat(1800001)},null);await assert.rejects(huge,/exceeds limit/);
+ dead=true;assert.equal(bridge.connected(),false);await assert.rejects(bridge.call('get_prism_state',{}),/Open PRISM/);
+ console.log('PASS isolated PRISM IPC sender, window, command, request, timeout and response guards (simulated Electron)');
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

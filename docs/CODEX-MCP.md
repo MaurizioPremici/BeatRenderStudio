@@ -1,3 +1,9 @@
+# Current development MCP contract — 0.9.9-dev.5
+
+The 81-tool candidate on experiment/0.9.9-mcp-full-control extends the original 19-tool contract below. Read [MCP-099-HANDOFF.md](MCP-099-HANDOFF.md) for the current tool families, live test gates and safety boundaries. Discover tools/list rather than assuming an old fixed count. Read get_state and its mcpVersion; use fresh revisions, get_editor_schema, get_visual_state and get_prism_state for separate PRISM revision. Native import/download/project/export and warmup use job polling. Preserve original media and verify real output. No automatic release promotion. The historical instructions below still apply to the stable 0.9.8 and to compatible paths, except where explicitly extended by the new contract.
+
+---
+
 # 0.9.8 private-use software-only update
 
 No new MCP tools. User requested delivery without new hardware engine development. Preserve project and export constraints. Read current checkpoint; historical candidate-only status below no longer blocks private use, but Mac performance remains unverified.

@@ -6,7 +6,7 @@ const MCPLab=(()=>{
  async function importLogo(args,ctx){
   if(renderer?.hasLogo&&args.confirmed!==true)throw Error('Explicit confirmation required to replace logo');
   if(!renderer||logoPending)throw Error('Logo decoder unavailable or busy');
-  const before=logoGeneration;
+  const before=logoGeneration;let ownedGeneration=null;
   ctx.progress({phase:'choose_logo'});
   timeline.importing=true;audio.pause();transportSilentPause();tlRender();enabled();
   try{
@@ -15,13 +15,13 @@ const MCPLab=(()=>{
    if(before!==logoGeneration)throw Error('Logo changed while picker was open');
    const f=new File([result.bytes],result.name,{type:result.mime});
    ctx.progress({phase:'decode_logo'});
-   logoPending=true;
+   ownedGeneration=++logoGeneration;logoPending=true;
    const decoded=await decodeLogoSource(f);
-   if(before!==logoGeneration)throw Error('Logo changed during decode');
+   if(ownedGeneration!==logoGeneration)throw Error('Logo changed during decode');
    const t=new DataTransfer();t.items.add(f);
-   renderer.setLogo(decoded);$('logo').files=t.files;logoFile=f;logoGeneration++;say('Logo loaded');
+   renderer.setLogo(decoded);$('logo').files=t.files;logoFile=f;say('Logo loaded');
    return {status:'done',logo:{...logo(),pending:false}};
-  }finally{logoPending=false;timeline.importing=false;tlRender();enabled();tlPreview(timeline.cursor)}
+  }finally{if(ownedGeneration!==null&&ownedGeneration===logoGeneration)logoPending=false;timeline.importing=false;tlRender();enabled();tlPreview(timeline.cursor)}
  }
  async function call(name,args,api,startJob){
   if(labNames.has(name)){api.idle({allowReplay:true});return window.nativeMedia.prismCall(name,args)}

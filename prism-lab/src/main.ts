@@ -169,6 +169,7 @@ function main(): void {
   function startRecording(o: ExportOptions): void {
     if(recorder.recording || recordingReport?.status === 'recording' || recordingReport?.status === 'starting') return;
     recordingReport={status:'starting',options:{...o}};
+    try {
     audio.ensureContext();
     setAspect(o.aspect);
     view.outputHeight = o.resolution === 'source' ? null : Number(o.resolution);
@@ -184,7 +185,6 @@ function main(): void {
       setPlaying(true);
     }
     const track = audio.hasFile || audio.micActive ? audio.recordTrack : null;
-    try {
       recorder.start(canvas, track, o.format, (blob, ext) => {
         if (endedHandler) audio.audioEl.removeEventListener('ended', endedHandler);
         endedHandler = null;
@@ -201,6 +201,8 @@ function main(): void {
       recordingReport={status:recorder.recording?'recording':'failed',options:{...o}};
       toast(o.duration === 'audio' ? 'Recording until the audio ends… click Stop to finish early.' : 'Recording… click Stop to finish.');
     } catch (err) {
+      if(endedHandler)audio.audioEl.removeEventListener('ended',endedHandler);
+      endedHandler=null;
       view.outputHeight = null;
       audio.audioEl.loop = true;
       recordingReport={status:'failed',options:{...o},error:(err as Error).message};

@@ -1,5 +1,15 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## MCP FULL CONTROL — candidato dev.5, 81 strumenti (11/12/2026)
+
+Mandato utente: solo server MCP e adattatori necessari, massimo controllo nativo da Hermes; nessuna riscrittura renderer/audio né nuova GUI. Ramo `experiment/0.9.9-mcp-full-control`. Stabile ferma a cf2f684, nessuna distribuzione.
+- 924986a: 67 tool; Performance REC/replay/pad/take, Drop, Solo/warmup, workspace, fade/resize/duplicate/edit/split FX. 120 asserzioni preliminari su moduli/fixture JavaScript riletti da GitHub.
+- 5c43224: 80 tool; logo, PRISM Lab sandboxed typed bridge, stack/params/bindings/transport/preset/snapshot/import/record. 29 asserzioni specialist + 24 PRISM fixture, catalogo 80 univoci riletti.
+- b5abdff: 81 tool; FX Lab quick/block/release, MIDI software, preset PRISM save/rename/delete, Autopilot settings, workspace e duplicazione FX. Fix successivo: conteggi test, IPC guard tests, generazione logo e report start recording. Nessuna build TypeScript/Electron o collaudo reale di questo blocco eseguito dall'agente remoto; il Mac è il gate.
+- Consultare [docs/MCP-099-HANDOFF.md](docs/MCP-099-HANDOFF.md) per inventario, limiti e collaudo. Il report 54/54 del candidato precedente non si trasferisce automaticamente al nuovo. Native picker positive, sei gruppi baseline e fixture Director corretto restano da verificare. GO/NO-GO solo dopo report. Nessun ZIP intermedio.
+
+---
+
 ## COLLAUDO INDIPENDENTE MAC — MCP dev.2 (11/12/2026)
 
 Report Hermes sul commit `c971d13bd7ed078532d35d6222a86d1e6d22fa19`: [docs/qa/MCP-099-c971d13-report.md](docs/qa/MCP-099-c971d13-report.md), pubblicato al commit `555c3a98fb81b6bc876420a1221f6b41e72f3408`. 54/54 strumenti esercitati su Electron/macOS ARM64 reale con sole risposte dei picker sostituite ove necessario; 320 chiamate MCP. Download CC0 reale, MP4 H.264/AAC reale con 30 frame verificati, reset RGB MAE 75.052→3.028 (JPEG/ridimensionamento), differenza visuale Director e preservazione FX Lab confermate. Dopo riapertura progetto attendere PRISM ready; la prima lettura senza attesa ha causato 51/54, poi 54/54 senza patch. Dialog nativo: annullamento import PASS; selezioni positive import, open/save/save-as ed export NOT TESTED (timeout automazione, non difetto app dimostrato). Suite 31/38; sei fallimenti baseline invariati e uno nuovo nel fixture director. Fix fixture: adattatori MCPFullControl/MCPOperations simulati esplicitamente, aggiunte quattro asserzioni di job busy/identità/preservazione. Nessuna asserzione rimossa; nessuna modifica applicativa in questo commit. Da rieseguire in Node/macOS e verificare separatamente dialog nativi. NO-GO distribuzione; specialistici ancora in sviluppo.
