@@ -151,11 +151,11 @@ class Renderer {
  draw(time,colors,fx,bands,fit,zoom,x,y,ring,energy,fade={amount:0,white:0},vignette=0,drop={},lab=null){
   this.overlayError=null;this.drawFX(time,colors,fx,bands,fit,zoom,x,y,ring,energy,fade,vignette,drop,lab);
   if(lab?.spectrumLayers?.length)try{if(!this.spectrumOverlay)this.spectrumOverlay=new SpectrumOverlayRenderer(this.gl);this.spectrumOverlay.draw(lab.spectrumLayers,bands,fade,this.canvas.width,this.canvas.height,this.outputFramebuffer);if(!lab.deferErrorCheck){const e=this.gl.getError();if(e!==this.gl.NO_ERROR)throw Error('WebGL error 0x'+e.toString(16))}}catch(e){this.overlayError='Spectrum Visualizer: '+e.message;if(lab.strict||lab.probe)throw Error(this.overlayError)}
-  this.drawLyrics(lab?.lyrics??null,!!(lab?.strict||lab?.probe));
+  this.drawLyrics(lab?.lyrics??null,!!(lab?.strict||lab?.probe),!!lab?.deferErrorCheck&&!lab?.probe);
  }
- drawLyrics(frame,strict=false){
+ drawLyrics(frame,strict=false,deferErrorCheck=false){
   this.lyricsError=null;if(!frame)return;
-  try{if(!this.lyricsOverlay)this.lyricsOverlay=new LyricsRenderer(this.gl);this.lyricsOverlay.draw(frame,this.canvas.width,this.canvas.height,this.outputFramebuffer);const e=this.gl.getError();if(e!==this.gl.NO_ERROR)throw Error('WebGL error 0x'+e.toString(16))}
+  try{if(!this.lyricsOverlay)this.lyricsOverlay=new LyricsRenderer(this.gl);this.lyricsOverlay.draw(frame,this.canvas.width,this.canvas.height,this.outputFramebuffer,this.texture);if(!deferErrorCheck){const e=this.gl.getError();if(e!==this.gl.NO_ERROR)throw Error('WebGL error 0x'+e.toString(16))}}
   catch(e){this.lyricsError='Lyrics: '+e.message;if(strict)throw Error(this.lyricsError)}
  }
  prepareLab(ids){if(!ids.length)return 0;if(!this.lab)this.lab=new FXLabRenderer(this.gl,this.canvas,this.outputFramebuffer);this.labFault=null;this.labError=null;return this.lab.prepare(ids,{retry:true})}

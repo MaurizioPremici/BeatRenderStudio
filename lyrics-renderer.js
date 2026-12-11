@@ -52,10 +52,12 @@ const LyricsRenderer=(()=>{
    try{v=compile(gl.VERTEX_SHADER,vertex);f=compile(gl.FRAGMENT_SHADER,fragment);const p=this.program=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));this.pos=gl.getAttribLocation(p,'pos');this.u=Object.fromEntries(['center','extent','angle','textTexture','opacity'].map(k=>[k,gl.getUniformLocation(p,k)]));this.buffer=gl.createBuffer();this.texture=gl.createTexture();if(!this.buffer||!this.texture)throw Error('Lyrics texture allocation failed');gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW)}
    catch(e){this.dispose();throw e}finally{if(v)gl.deleteShader(v);if(f)gl.deleteShader(f)}
   }
-  draw(frame,w,h,fbo){
+  draw(frame,w,h,fbo,restoreTexture){
    if(!frame||frame.alpha<=0||!frame.words.length)return;
    const g=this.gl,s=frame.style,highlight=s.animation==='karaoke'?frame.spoken:s.animation==='word_pop'?frame.active:-1,key=JSON.stringify([w,h,frame.words,s,highlight,frame.reveal]);
-   const active=g.getParameter(g.ACTIVE_TEXTURE);g.activeTexture(g.TEXTURE0);const bound=g.getParameter(g.TEXTURE_BINDING_2D);
+   // The enclosing Renderer owns texture unit 0. Restore its binding explicitly;
+   // do not query GL state at every animated frame.
+   g.activeTexture(g.TEXTURE0);
    try{
     g.bindTexture(g.TEXTURE_2D,this.texture);
     if(this.key!==key){
@@ -74,7 +76,7 @@ const LyricsRenderer=(()=>{
     g.bindFramebuffer(g.FRAMEBUFFER,fbo);g.viewport(0,0,w,h);g.useProgram(this.program);g.bindBuffer(g.ARRAY_BUFFER,this.buffer);g.enableVertexAttribArray(this.pos);g.vertexAttribPointer(this.pos,2,g.FLOAT,false,0,0);
     g.uniform2f(this.u.center,x,y);g.uniform2f(this.u.extent,ex,ey);g.uniform1f(this.u.angle,frame.angle);g.uniform1f(this.u.opacity,frame.alpha);g.uniform1i(this.u.textTexture,0);
     g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);try{g.drawArrays(g.TRIANGLES,0,6);this.stats.draws++}finally{g.disable(g.BLEND)}
-   }finally{g.bindTexture(g.TEXTURE_2D,bound);g.activeTexture(active)}
+   }finally{g.bindTexture(g.TEXTURE_2D,restoreTexture??null);g.activeTexture(g.TEXTURE0)}
   }
   dispose(){const g=this.gl;if(this.texture)g.deleteTexture(this.texture);if(this.buffer)g.deleteBuffer(this.buffer);if(this.program)g.deleteProgram(this.program);this.key=null}
  }

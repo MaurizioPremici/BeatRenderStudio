@@ -152,7 +152,11 @@ async function nativeExport(){
   }
   let probe={path:'sync-rgba',pixelFormat:'rgba',reason:fastExportRejectedReason??'Compatibility path',probeMs:0,measurements:{},parity:{}};
   if(!fastExportRejectedReason&&window.nativeRender.fastExportVersion===1&&typeof window.nativeRender.frames==='function'&&typeof ExportAccelerator!=='undefined'&&timeline.clips.length&&total>=60&&(!renderer.hasLogo||renderer.logoSource)){
-   phase('gpu-check','Selecting the fastest verified GPU readback');const indices=[0,Math.floor((total-1)/3),Math.floor((total-1)*2/3),total-1],samples=indices.map(i=>frameModel(start+i/fps).args);
+   phase('gpu-check','Selecting the fastest verified GPU readback');const indices=[0,Math.floor((total-1)/3),Math.floor((total-1)*2/3),total-1];
+   // Include a representative active text frame in the existing parity gate.
+   // The caption is never encoded in a separate pass.
+   if(lyricsExport?.enabled){const cue=lyricsExport.cues.find(c=>c.start<end&&c.end>start);if(cue){const i=Math.max(0,Math.min(total-1,Math.floor(((Math.max(start,cue.start)+Math.min(end,cue.end))/2-start)*fps)));if(!indices.includes(i))indices.push(i)}}
+   const samples=indices.map(i=>frameModel(start+i/fps).args);
    const pipeline=!pipelineTransportRejectedReason&&typeof ExportPipeline!=='undefined'?ExportPipeline.create({api:window.nativeRender,w,h,fps,mb,total,signature:JSON.stringify(samples),canceled:()=>nativeCancelled}):null;
    accelerator=await ExportAccelerator.prepare({w,h,samples,logo:renderer.logoSource??null,canceled:()=>nativeCancelled,pipeline});probe=accelerator.report;
   }
@@ -189,7 +193,7 @@ async function nativeExport(){
     spanRemaining--;
    }
    timings.sourceMs+=performance.now()-stamp;stamp=performance.now();
-   if(timeline.clips.length&&!hit){activeRenderer.clearBlack();activeRenderer.drawLyrics(args.at(-1)?.lyrics,true)}else activeRenderer.draw(...args);
+   if(timeline.clips.length&&!hit){activeRenderer.clearBlack();activeRenderer.drawLyrics?.(args.at(-1)?.lyrics,true,true)}else activeRenderer.draw(...args);
    timings.drawSubmitMs+=performance.now()-stamp;stamp=performance.now();
    if(reader){
     pack?.draw();reader.submit(i);renderedFrames=i+1;timings.readbackSubmitMs+=performance.now()-stamp;

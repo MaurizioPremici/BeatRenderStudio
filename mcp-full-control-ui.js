@@ -72,7 +72,8 @@ const MCPFullControl=(()=>{
  async function diagnose(revision){
   const startRev=revision(),p=current(),issues=[],c=coverage(),s=SpectraUI.status();
   if(!renderer)issues.push({severity:'error',code:'RENDERER_UNAVAILABLE'});
-  if(renderer?.labError||renderer?.overlayError)issues.push({severity:'error',code:'SHADER_ERROR',detail:String(renderer.labError||renderer.overlayError)});
+  if(renderer?.labError||renderer?.overlayError||renderer?.lyricsError)issues.push({severity:'error',code:'SHADER_ERROR',detail:String(renderer.labError||renderer.overlayError||renderer.lyricsError)});
+  if(typeof LyricsUI!=='undefined'){const l=LyricsUI.summary();if(l.enabled&&l.blocks>l.verifiedBlocks)issues.push({severity:'info',code:'LYRICS_REVIEW_REQUIRED',unreviewedBlocks:l.blocks-l.verifiedBlocks,estimatedWords:l.estimatedWords})}
   if(!audioReady)issues.push({severity:'warning',code:'AUDIO_NOT_READY'});
   if(c.gapCount)issues.push({severity:'warning',code:'VISIBLE_TIMELINE_GAPS',count:c.gapCount});
   if(p.director?.enabled&&timeline.regions.some(r=>r.settings))issues.push({severity:'info',code:'DIRECTOR_REGION_PRECEDENCE',effectIds:[...new Set(timeline.regions.filter(r=>r.settings).map(r=>r.key))]});

@@ -15,7 +15,7 @@ const LyricsUI=(()=>{
  function history(action){guard(false);const from=action==='undo'?undo:action==='redo'?redo:null,to=action==='undo'?redo:undo;if(!from?.length)throw Error('Nothing to '+action);const next=L.validate(from.at(-1),limit());push(to,doc);from.pop();doc=next;update();return summary()}
  function summary(){return {enabled:doc.enabled,language:doc.language,blocks:doc.cues.length,words:doc.cues.reduce((n,c)=>n+c.words.length,0),verifiedBlocks:doc.cues.filter(c=>c.verified).length,estimatedWords:doc.cues.reduce((n,c)=>n+c.words.filter(w=>w.timing==='estimated').length,0),style:copy(doc.style),selected,undo:undo.length,redo:redo.length,recognizing:busy,lastRecognition:report?copy(report):null}}
  function page({cursor=0,limit:count=20}={}){if(!Number.isInteger(cursor)||cursor<0||cursor>doc.cues.length||!Number.isInteger(count)||count<1||count>100)throw Error('Invalid lyrics page');const rows=[];let bytes=0,i=cursor;for(;i<doc.cues.length&&i<cursor+count;i++){const c=doc.cues[i],row={...copy(c),text:L.cueText(c)},n=JSON.stringify(row).length;if(bytes+n>160000&&rows.length)break;rows.push(row);bytes+=n}return {...summary(),cursor,nextCursor:i<doc.cues.length?i:null,cues:rows}}
- function select(value,seek=false){if(value!==null&&!doc.cues.some(c=>c.id===value))throw Error('Unknown text block');selected=value;wordIndex=0;if(seek&&current())tlSeek(current().start);renderTrack(true);renderEditor()}
+ function select(value,seek=false){if(value!==null&&!doc.cues.some(c=>c.id===value))throw Error('Unknown text block');selected=value;wordIndex=0;if(value!==null){timeline.selected=null;timeline.selectedFX=null;timeline.selectedFXIds=[];if(typeof tlSelected==='function')tlSelected()}if(seek&&current())tlSeek(current().start);renderTrack(true);renderEditor()}
  const create=(tag,attrs={},text='')=>{const el=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k==='className')el.className=v;else if(k==='type')el.type=v;else el.setAttribute(k,String(v))}el.textContent=text;return el};
  const clock=t=>Number(t).toFixed(3);
  function snapTime(t,frameSnap=true){
@@ -27,7 +27,7 @@ const LyricsUI=(()=>{
  function bindDrag(el,c,mode){
   el.addEventListener('pointerdown',e=>{
    if(e.button!==0||blocked())return;e.preventDefault();e.stopPropagation();
-   selected=c.id;wordIndex=0;renderEditor();for(const x of by('lyricsTrack').querySelectorAll('.lyricsClip'))x.classList.toggle('selected',x.dataset.id===selected);
+   selected=c.id;wordIndex=0;timeline.selected=null;timeline.selectedFX=null;timeline.selectedFXIds=[];if(typeof tlSelected==='function')tlSelected();el.closest('.lyricsClip').focus({preventScroll:true});renderEditor();for(const x of by('lyricsTrack').querySelectorAll('.lyricsClip'))x.classList.toggle('selected',x.dataset.id===selected);
    const target=el.closest('.lyricsClip'),track=by('lyricsTrack'),width=Math.max(1,track.getBoundingClientRect().width),span=tlSpan(),range=bounds(c),startX=e.clientX,sc=by('timelineScroll'),scroll=sc.scrollLeft;
    let a=c.start,b=c.end,moved=false,finished=false;el.setPointerCapture(e.pointerId);target.classList.add('dragging');
    function clean(){if(finished)return;finished=true;el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',cancel);el.removeEventListener('lostpointercapture',cancel);target.classList.remove('dragging')}
@@ -62,7 +62,7 @@ const LyricsUI=(()=>{
   ['background','Background','color'],['backgroundOpacity','Background opacity','number',[0,100,1]],['opacity','Opacity','number',[0,100,1]],['animation','Animation','select',L.animations],['intensity','Motion intensity','number',[0,100,1]],['enter','Entrance (s)','number',[0,2,.05]],['exit','Exit (s)','number',[0,2,.05]]
  ];
  function styleScope(){return by('lyricsStyleScope').value==='block'&&current()?current().id:null}
- function renderStyle(){const c=styleScope()?current():null,s={...doc.style,...c?.style};for(const [k] of controls)by('lyricsStyle-'+k).value=String(s[k]);by('lyricsStyleScope').querySelector('option[value="block"]').disabled=!current()}
+ function renderStyle(){const c=styleScope()?current():null,s={...doc.style,...c?.style};for(const [k] of controls){const el=by('lyricsStyle-'+k);if(el)el.value=String(s[k])}by('lyricsStyleScope').querySelector('option[value="block"]').disabled=!current()}
  function renderEditor(){
   const c=current(),chooser=by('lyricsBlocks');if(!chooser)return;
   chooser.replaceChildren(create('option',{value:''},'Select a text block'));
@@ -84,7 +84,7 @@ const LyricsUI=(()=>{
   const c=current();if(!c)throw Error('Select a text block');const i=wordIndex,w=c.words[i],t=Number(audio.currentTime);
   const a=i?c.words[i-1].start:c.start,b=i+1<c.words.length?c.words[i+1].start:c.end;
   if(!Number.isFinite(t)||t<a||t>=b)throw Error('Playhead must be inside the selected word neighbourhood');
-  const ops=[];if(i&&c.words[i-1].end>t)ops.push({type:'word',id:c.id,index:i-1,end:t});ops.push({type:'word',id:c.id,index:i,start:t,end:Math.max(t+.001,Math.min(b,Math.max(w.end,t+.001)))});
+  const ops=[];if(i&&c.words[i-1].end>t)ops.push({type:'word',id:c.id,index:i-1,end:t});ops.push({type:'word',id:c.id,index:i,start:t,end:Math.min(b,Math.max(w.end,t+.001))});
   edit(ops);wordIndex=Math.min(c.words.length-1,i+1);renderEditor();status('Word start set from song clock')
  }
  function importText(format,text,replaceExisting=false){

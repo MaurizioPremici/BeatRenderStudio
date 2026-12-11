@@ -32,3 +32,13 @@ const migrated=P.validate(legacy,deps);check(migrated.state.panels.mediaPanel===
 legacy.state.panels.mediaPanel=false;check(P.validate(legacy,deps).state.panels.mediaPanel===false,'explicit panel state wins');
 const future=copy(legacy);future.state.workspace.futureFeature=true;reject(future,'unknown workspace field');legacy.state.workspace.mediaOpen='false';reject(legacy,'malformed legacy field');
 console.log(n+' portable project model assertions passed');
+
+// Optional schema-1 lyrics extension is validated and round-trips; old
+// projects still return byte-equivalent state without a synthetic extension.
+const Lyrics=require('../lyrics-core');
+const withText=P.envelope({...state,lyrics:Lyrics.edit(Lyrics.empty(),[{type:'add',start:1,end:3,text:'Test title'}],15,()=> 'caption-1')},'0.9.10');
+assert.deepStrictEqual(P.validate(withText,deps),withText);
+const invalidText=copy(withText);invalidText.state.lyrics.cues[0].end=16;reject(invalidText,'text outside source music duration');
+const invalidStyle=copy(withText);invalidStyle.state.lyrics.style.font='unknown';reject(invalidStyle,'invalid typography');
+assert.ok(!Object.hasOwn(P.validate(P.envelope(state,'0.9.8'),deps).state,'lyrics'));
+console.log('PASS schema-1 optional lyrics extension and legacy compatibility');
