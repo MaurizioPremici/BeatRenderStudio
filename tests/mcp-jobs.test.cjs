@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {create}=require('../mcp-job-core.js');
+const {validateCall,TOOLS}=require('../mcp/tools.cjs');
+async function main(){
+ let n=0,clock=0,queue=[];
+ const J=create({id:()=>String(++n),now:()=>++clock,schedule:fn=>queue.push(fn),maxRecords:3});
+ let runs=0;
+ const j=J.start('import',async()=>{runs++;return {status:'done',assets:[{id:'a'}]}});
+ assert.equal(j.status,'queued');assert.equal(runs,0);assert.throws(()=>J.start('other',()=>{}),/active/);
+ await queue.shift()();assert.equal(J.get(j.id).status,'done');assert.equal(J.get(j.id).result.assets[0].id,'a');assert.equal(J.active(),null);
+ const q=J.start('download',()=>{runs++;return {status:'done'}});assert.equal((await J.cancel(q.id)).status,'canceled');await queue.shift()();assert.equal(runs,1);
+ let release;let asked=false;
+ const d=J.start('download',async ctx=>{ctx.progress({phase:'download',percent:12});await new Promise(r=>release=r);return {status:ctx.cancelRequested()?'canceled':'done'}},{cancel:async()=>{asked=true;release()}});
+ const running=queue.shift()();assert.equal(J.get(d.id).progress.percent,12);await J.cancel(d.id);await running;assert.equal(asked,true);assert.equal(J.get(d.id).status,'canceled');
+ const f=J.start('broken',()=>{throw Error('fixture failure')});await queue.shift()();assert.equal(J.get(f.id).status,'failed');assert.match(J.get(f.id).error,/fixture failure/);assert.throws(()=>J.get(j.id),/Unknown/);
+ const p=J.start('partial',()=>({status:'partial',assets:[1],errors:['bad']}));await queue.shift()();assert.equal(J.get(p.id).status,'partial');assert.equal(J.list().length,3);
+ assert.equal(TOOLS.length,54);
+ validateCall('start_media_import',{revision:'r:1',kind:'images'});
+ validateCall('start_video_download',{revision:'r:1',url:'https://example.com/video',authorized:true});
+ validateCall('start_export',{revision:'r:1',authorized:true});
+ validateCall('edit_cues',{revision:'r:1',operations:[{type:'add',time:1,name:'Intro'}]});
+ assert.throws(()=>validateCall('start_media_import',{revision:'r:1',kind:'images',path:'/tmp/test'}));
+ assert.throws(()=>validateCall('start_video_download',{revision:'r:1',url:'https://example.com/video'}));
+ assert.throws(()=>validateCall('start_export',{revision:'r:1',authorized:true,path:'/tmp/out.mp4'}));
+ assert.throws(()=>validateCall('edit_cues',{revision:'r:1',operations:[{type:'add',time:-1}]}));
+ assert.throws(()=>validateCall('get_diagnostic_report',{limit:101}));
+ console.log('PASS bounded job lifecycle, queue cancellation, real terminal results and MCP schema');
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

@@ -41,8 +41,8 @@ const ProjectUI=(()=>{
   if(FXLabUI.soloActive())throw Error('Clear FX LAB Solo before saving; the solo monitor is not part of the project');
   const p=ProjectCore.validate(capture(),deps());begin('Saving project and original media…');
   try{const logo=p.state.hasLogo?{name:logoFile.name,bytes:new Uint8Array(await logoFile.arrayBuffer())}:null;
-   const result=await api().save(p,as,nativeSongId,logo);if(!result){status('Save canceled');return}
-   fileName=result.name;saved=signature(p);refreshName();status('Saved '+result.name+' · '+(result.bytes/1048576).toFixed(1)+' MiB');
+   const result=await api().save(p,as,nativeSongId,logo);if(!result){status('Save canceled');return {status:'canceled'}}
+   fileName=result.name;saved=signature(p);refreshName();status('Saved '+result.name+' · '+(result.bytes/1048576).toFixed(1)+' MiB');return {status:'done',name:result.name,bytes:result.bytes};
   }finally{end()}
  }
  function dataFile(x,type){return x?new File([x.bytes],x.name,{type}):null}
@@ -97,14 +97,14 @@ const ProjectUI=(()=>{
   syncAudioMix();syncMonitorAudio();performanceRefresh();tlZoom();switchTab(s.fxTab);WorkspaceProject.restore(s.workspace);ThemeUI.restoreProject(s.theme);restorePanels(s);by('djConsole').hidden=!s.djOpen;
   renderer.resetLabHistory();if(!timeline.clips.length)tlRestorePhoto();tlRender();tlSeek(s.cursor,false);if(media.music.file)await seek(Math.min(s.cursor,Math.max(0,audio.duration-.001)));timeline.cursor=s.cursor;tlPosition();transportUpdate();enabled();
  }
- async function open(){
+ async function open({mcp=false,discardUnsaved=false}={}){
   if(!api())throw Error('Restart BeatRender desktop to enable projects');if(blocked())throw Error('Stop active operations before opening a project');
-  if(dirty()&&!confirm('Open another project? Unsaved edits in the current project will be replaced only after the new project has been validated. Save first if you want to keep them.'))return;
+  if(dirty()){if(mcp){if(!discardUnsaved)throw Error('Unsaved project; explicit discard authorization required')}else if(!confirm('Open another project? Unsaved edits in the current project will be replaced only after the new project has been validated. Save first if you want to keep them.'))return {status:'canceled'}}
   if(!renderer)throw Error('WebGL renderer unavailable');const previous=capture().state,oldMedia={assets:timeline.assets.slice(),music:{file:by('song').files[0]??null,url:songURL??null,id:nativeSongId,decoded:decodedAudio,spectrum:previewSpectrum},logo:logoFile?{file:logoFile,image:renderer.logoSource}:null};
   const oldName=fileName,oldSaved=saved;let result=null,activated=false,committed=false,staged={assets:[],music:null,logo:null};
   begin('Opening and verifying project…');restoring=true;
   try{
-   result=await api().prepare();if(!result){status('Open canceled');return}
+   result=await api().prepare();if(!result){status('Open canceled');return {status:'canceled'}}
    const p=ProjectCore.validate(result.project,deps()),s=p.state;
    if(!!result.music!==s.hasMusic||!!result.logo!==s.hasLogo||result.assets.length!==s.assets.length)throw Error('Project media mismatch');
    for(const a of result.assets)staged.assets.push(await prepareAsset(a));
@@ -117,7 +117,7 @@ const ProjectUI=(()=>{
    if(s.drop&&!eq(check.drop?.preset,s.drop.preset))throw Error('Restored drop preset differs');
    if(!eq(check.theme,ThemeCore.obsidian(s.theme)))throw Error('Restored project theme differs');
    await api().finish(result.token,true);committed=true;disposeAssets(oldMedia.assets);if(oldMedia.music.url&&oldMedia.music.url!==songURL)URL.revokeObjectURL(oldMedia.music.url);
-   DiagnosticUI.disarm();fileName=result.name;saved=signature(capture());refreshName();status('Opened '+result.name+' · schema '+p.schemaVersion+' · music analysis regenerated');
+   DiagnosticUI.disarm();fileName=result.name;saved=signature(capture());refreshName();status('Opened '+result.name+' · schema '+p.schemaVersion+' · music analysis regenerated');return {status:'done',name:result.name,schemaVersion:p.schemaVersion};
   }catch(e){
    if(result&&!committed){try{await api().finish(result.token,false)}catch(err){console.error('Project native rollback:',err);throw Error(e.message+'; native rollback failed: '+err.message)}}
    if(activated&&!committed){try{await apply(previous,oldMedia);fileName=oldName;saved=oldSaved;refreshName()}catch(err){throw Error(e.message+'; workspace rollback failed: '+err.message)}}
@@ -131,5 +131,5 @@ const ProjectUI=(()=>{
   window.addEventListener('beforeunload',e=>{if(busy||dirty()){e.preventDefault();e.returnValue=false}})
  }
  window.addEventListener('DOMContentLoaded',init);
- return {restoring:()=>restoring,busy:()=>busy};
+ return {restoring:()=>restoring,busy:()=>busy,mcpName:()=>fileName||null,mcpStatus:()=>({name:fileName||null,dirty:dirty(),busy:blocked()}),mcpOpen:discardUnsaved=>open({mcp:true,discardUnsaved}),mcpSave:as=>save(as)};
 })();

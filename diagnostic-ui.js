@@ -46,7 +46,7 @@ const DiagnosticUI=(()=>{
   by('diagToggle').textContent='Diagnostics ON';by('diagToggle').setAttribute('aria-pressed','true');by('diagStop').disabled=false;by('diagSave').disabled=true;status('Capturing local diagnostics…');
  }
  function note(id,kind,detail={}){if(cap)cap.event({...clock(),id,kind,...detail})}
- function stop(reason='manual stop',extra={}){
+ function stop(reason='manual stop',extra={}){clearTimeout(mcpTimer);mcpTimer=null;
   if(!cap)return lastReport;
   captureState(true);collectOnsets();cap.finish(clock(),reason);
   lastReport=cap.report(true);Object.assign(lastReport,{onsets,analysis,...extra});cap=null;segment=null;DJMixer.telemetry(false);
@@ -248,5 +248,32 @@ const DiagnosticUI=(()=>{
  window.addEventListener('error',e=>{note('window','error',{message:String(e.message||'JavaScript error').slice(0,300)})});
  window.addEventListener('unhandledrejection',e=>{note('window','error',{message:String(e.reason?.message||'Unhandled rejection').slice(0,300)})});
  function disarm(){if(!runner){armed=null;by('diagRun').disabled=true}}
- return {live,frame,armPlan,disarm};
+ let mcpTimer=null;
+ function mcpStart(seconds,pixelProbe){
+  if(runner||cap)throw Error('Diagnostic capture already active');
+  if(!Number.isInteger(seconds)||seconds<1||seconds>120||typeof pixelProbe!=='boolean')throw Error('Invalid diagnostic capture options');
+  disarm();by('diagPixels').checked=pixelProbe;start();
+  mcpTimer=setTimeout(()=>{if(cap)try{stop('MCP duration elapsed')}catch(e){status('Diagnostic stop: '+e.message)}},seconds*1000);
+  return {status:'capturing',durationSeconds:seconds,pixelProbe};
+ }
+ function mcpStop(){
+  if(runner)throw Error('Stop the local diagnostic plan from its UI');
+  const r=stop('MCP stop');
+  return {status:r?'completed':'not_available',counts:r?.counts??null,dropped:r?.dropped??null,ended:r?.ended??null};
+ }
+ function mcpPage(section,cursor,limit){
+  if(!['summary','frames','events','stateChanges','pixelSamples','coverage','analysis','onsets'].includes(section)||!Number.isInteger(cursor)||cursor<0||!Number.isInteger(limit)||limit<1||limit>100)throw Error('Invalid diagnostic page');
+  if(!lastReport)return {status:cap?'capturing':'not_available'};
+  const rows=lastReport[section]??[];
+  if(!Array.isArray(rows)||cursor>rows.length)throw Error('Invalid diagnostic cursor');
+  const page=[];let size=0,i=cursor;
+  for(;i<rows.length&&i<cursor+limit;i++){
+   const row=rows[i],n=JSON.stringify(row).length;
+   if(n>200000){page.push({omitted:true,index:i,reason:'Single record exceeds MCP page size; use local Save JSON'});continue}
+   if(size+n>200000&&page.length)break;
+   page.push(row);size+=n;
+  }
+  return {status:'completed',section,cursor,total:rows.length,nextCursor:i<rows.length?i:null,rows:page,meta:{appVersion:lastReport.meta.appVersion,startedAt:lastReport.meta.startedAt,pixelProbe:lastReport.meta.pixelProbe},counts:lastReport.counts,dropped:lastReport.dropped,ended:lastReport.ended,limitations:lastReport.limitations};
+ }
+ return {live,frame,armPlan,disarm,mcpStart,mcpStop,mcpPage};
 })();

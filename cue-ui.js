@@ -26,6 +26,27 @@ const CueUI=(()=>{
  function consume(take,id){if(id&&take)usedByTake.get(take)?.add(id)}
  function fullSnapshot(){return {current:snapshot(),undo:CueCore.copy(undo),redo:CueCore.copy(redo),collapsed}}
  function restoreFull(s){undo=CueCore.copy(s.undo);redo=CueCore.copy(s.redo);collapsed=!!s.collapsed;restore(s.current)}
+ function mcpEdit(operations){
+  if(!allowed()||performanceIsRecording()||performanceReplay())throw Error('Cue editing unavailable');
+  if(!Array.isArray(operations)||!operations.length||operations.length>100)throw Error('Invalid cue operations');
+  const before=fullSnapshot();let next=CueCore.copy(cues),nextSelected=selected,nextSerial=serial,created=[];
+  try{
+   if(operations.some(op=>op.type==='undo'||op.type==='redo')){
+    if(operations.length!==1)throw Error('Cue undo/redo must be a single operation');
+    const from=operations[0].type==='undo'?undo:redo,to=operations[0].type==='undo'?redo:undo;
+    if(!from.length)throw Error('Nothing to '+operations[0].type);history(from,to);
+   }else{
+    for(const op of operations){
+     if(op.type==='add'){const id=tlId();nextSerial++;next=CueCore.add(next,{id,time:op.time,name:op.name??'Cue '+nextSerial,color:op.color??'#e55757'},duration());created.push(id);nextSelected=id}
+     else if(op.type==='edit'){const patch={};for(const k of ['time','name','color'])if(Object.hasOwn(op,k))patch[k]=op[k];if(!Object.keys(patch).length)throw Error('Empty cue edit');next=CueCore.edit(next,op.cueId,patch,duration());nextSelected=op.cueId}
+     else if(op.type==='remove'){if(!next.some(c=>c.id===op.cueId))throw Error('Unknown cue ID');next=CueCore.remove(next,op.cueId);if(nextSelected===op.cueId)nextSelected=null}
+     else throw Error('Unknown cue operation');
+    }
+    mutate(next,nextSelected,nextSerial);
+   }
+  }catch(e){restoreFull(before);throw e}
+  return {cues:CueCore.copy(cues),created,undo:undo.length,redo:redo.length};
+ }
  function init(){
   by('cueAdd').onclick=add;by('cueList').onchange=()=>{selected=by('cueList').value||null;render()};by('cueApply').onclick=edit;by('cueDelete').onclick=remove;by('cuePrev').onclick=()=>navigate(-1);by('cueNext').onclick=()=>navigate(1);
   by('cueUndo').onclick=()=>history(undo,redo);by('cueRedo').onclick=()=>history(redo,undo);by('cueFold').onclick=()=>{collapsed=!collapsed;render()};
@@ -33,5 +54,5 @@ const CueUI=(()=>{
   render();position();
  }
  init();
- return {render,position,resetSong,snap,consume,get:()=>CueCore.copy(cues),fullSnapshot,restoreFull};
+ return {render,position,resetSong,snap,consume,get:()=>CueCore.copy(cues),fullSnapshot,restoreFull,mcpEdit};
 })();
