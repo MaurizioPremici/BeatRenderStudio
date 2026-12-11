@@ -40,9 +40,16 @@ const MCPVisualCore=(()=>{
   }
   // Existing GUI preset semantics clear omitted director and lab. Always carry
   // them through validation; only explicitly touched sections are committed.
-  const validated=validatePreset(raw,before,COLORS,FX),next=copy(before);
-  for(const key of touched)next[key]=validated[key]??null;
-  return {next,touched:[...touched],controlKeys:Object.keys(raw.controls??{})};
+  const controlKeys=Object.keys(raw.controls??{}),validationBase=copy(before);
+  // An unrelated invalid export range must not prevent a visual-only patch.
+  // Never silently repair the real range; validate it whenever either bound is written.
+  if(!controlKeys.some(k=>k==='start'||k==='end'))validationBase.controls.end=0;
+  const validated=validatePreset(raw,validationBase,COLORS,FX),next=copy(before);
+  for(const key of touched){
+   if(key==='controls')for(const k of controlKeys)next.controls[k]=validated.controls[k];
+   else next[key]=validated[key]??null;
+  }
+  return {next,touched:[...touched],controlKeys};
  }
  return {plan,scopes};
 })();

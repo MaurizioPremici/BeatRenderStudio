@@ -54,5 +54,5 @@ const CueUI=(()=>{
   render();position();
  }
  init();
- return {render,position,resetSong,snap,consume,get:()=>CueCore.copy(cues),fullSnapshot,restoreFull,mcpEdit};
+ return {render,position,resetSong,snap,consume,get:()=>CueCore.copy(cues),fullSnapshot,restoreFull,mcpEdit,historyCounts:()=>[undo.length,redo.length]};
 })();

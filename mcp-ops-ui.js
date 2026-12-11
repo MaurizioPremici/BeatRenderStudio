@@ -130,7 +130,7 @@ const MCPOperations=(()=>{
      return {status:report.status,report,...(report.status==='failed'?{error:report.failure?.message??'Export failed'}:{})};
     },()=>{$('cancel').onclick()});
    }
-   case 'edit_cues':api.requireRevision(args);return {revision:api.revision(),...CueUI.mcpEdit(args.operations),revisionAfter:api.revision()};
+   case 'edit_cues':{api.requireRevision(args);const result=CueUI.mcpEdit(args.operations);return {...result,revision:api.revision()}}
    case 'get_preset_library':return {revision:api.revision(),current:snapshot().name,presets:library()};
    case 'get_preset':return {revision:api.revision(),preset:args.name?copy(findPreset(args.name)):snapshot()};
    case 'preset_action':return presetAction(args,api);
@@ -140,5 +140,5 @@ const MCPOperations=(()=>{
    default:throw Error('Unknown editor operation');
   }
  }
- return {has:name=>names.has(name),call,active:jobs.active,signature:()=>[ProjectUI.mcpName(),$('cueSnap').checked,$('cueTolerance').value,CueUI.fullSnapshot().undo.length,CueUI.fullSnapshot().redo.length]};
+ return {has:name=>names.has(name),call,active:jobs.active,signature:()=>[ProjectUI.mcpName(),$('cueSnap').checked,$('cueTolerance').value,...CueUI.historyCounts()]};
 })();

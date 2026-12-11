@@ -1,5 +1,18 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## SVILUPPO SEPARATO — MCP Full Control 0.9.9 (11/12/2026)
+
+Branch `experiment/0.9.9-mcp-full-control`; baseline stabile `cf2f684d5a3cfe49a0228210988ef1b3a17d3e9b`. Mandato utente: estendere soltanto MCP e i suoi adattatori, non riscrivere il motore, dare a Hermes accesso operativo completo e capacità diagnostiche. Modalità sviluppo Hermes usa strumenti nativi file/Git/terminale, non shell/eval dentro MCP. Un solo branch/checkpoint; evitare modifiche concorrenti sugli stessi file.
+
+- `87c371a89db5ca2300c81cefd0d4df174578a5a7`: visual settings, DJ, trasporto e diagnostica strutturale, 38 strumenti.
+- `ae69b9987fdb23a8b71934c564c212554c1fbe19`: job asincroni limitati per media/download/progetti/export, cue, preset, cattura diagnostica paginata; 54 strumenti. Readback esatto dei moduli e 64 asserzioni JavaScript PASS, non collaudo Node/Electron/macOS. App/package rimangono 0.9.8; server annuncia 0.9.9-dev.2 finché non qualificato.
+- Fix successivo: revisioni cue post-edit, cronologia cue senza copie inutili, isolamento dell'intervallo export dalle modifiche visive, test adapter con renderer simulato. Dettagli e limiti in [docs/MCP-099-HANDOFF.md](docs/MCP-099-HANDOFF.md).
+- Report Hermes ricevuto dall'utente: ambiente DEV separato e backup Git verificato, smoke reale macOS ARM64 della baseline e test FFmpeg riusciti; 32/38 gruppi baseline PASS, sei fallimenti riprodotti su 0.9.8 (preset-ui, media-bridge, transport, curves, gaps-groups, test:adaptive). Non attribuirli alla nuova implementazione, non occultarli, verificare gli stessi gruppi sul candidato.
+
+**Gate:** Hermes collauda il candidato esatto sul Mac, senza modificare la stabile o applicare correzioni concorrenti. Eseguire npm run test:director, verificare catalogo, reset neutro A/B, preservazione dei media/audio/timeline, tutte le nuove scritture e rifiuti, cue revisioni/rollback, job media/progetto/export reali, diagnostica. File e destinazione restano selezionati nei dialog nativi. Nessuna prova di parità completa o GO produzione. Restano da qualificare e completare controlli specialistici (Performance REC/replay, Drop, Solo/warm-up, logo, workspace, PRISM Lab separato e operazioni clip non ancora esposte). Non distribuire nuova versione prima del collaudo.
+
+---
+
 ## AGGIORNAMENTO — collaudo MCP 0.9.8 su macOS ARM64 (11/12/2026)
 
 **Base applicativa invariata:** `9d6bbbccbd23ab25cd9aa9489c85bba410752106`, branch `experiment/0.9.1-spectra`, 0.9.8. Rollback 0.9.7 conservato. L'utente ha richiesto la prosecuzione dello sviluppo e il collaudo del server MCP già esistente. Nessuna modifica applicativa, nessun nuovo ZIP.
