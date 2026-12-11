@@ -15,7 +15,7 @@
     "test:prism-driver": "node tests/prism-driver.test.mjs",
     "build:prism-driver": "node tools/build-prism-driver.cjs",
     "mcp": "node mcp/server.cjs",
-    "test:director": "node tests/director.test.cjs && node tests/director-mcp.test.cjs",
+    "test:director": "node tests/director.test.cjs && node tests/director-mcp.test.cjs && node tests/mcp-full-control.test.cjs",
     "test:update089": "node tests/update089.test.cjs && node tests/dj.test.cjs",
     "test:adaptive": "node tests/adaptive-fx.test.cjs && node tests/adaptive-fx-integration.test.cjs",
     "test:spectra": "node tests/spectra.test.cjs",
