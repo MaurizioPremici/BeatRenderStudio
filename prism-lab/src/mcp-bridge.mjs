@@ -17,7 +17,7 @@ export function createPrismMCP(ctx,hooks,{session=crypto.randomUUID()}={}){
  const snapSummary=()=>snapshots.list.map(({id,name,state})=>({id,name,effects:state.effects.length,seed:state.seed}));
  const presets=()=>hooks.getPresets().map(({id,name,builtIn,effects})=>({id,name,builtIn:!!builtIn,effects:effects.length}));
  function revision(){
-  const s=JSON.stringify([store.serialize(),store.selected,view.playing,view.aspect,view.pan,view.resMode,view.perform,view.abHeld,view.autopilot,view.morphTime,view.outputHeight,tempo.auto,tempo.auto?null:tempo.bpm,audio.fileName,audio.precision.enabled,audio.precision.offsetMs,media.active.id,mediaSummary(),snapSummary(),recorder.recording,importing]);
+  const s=JSON.stringify([store.serialize(),store.selected,view.playing,view.aspect,view.pan,view.resMode,view.perform,view.abHeld,view.autopilot,view.morphTime,view.outputHeight,tempo.auto,tempo.auto?null:tempo.bpm,audio.fileName,audio.precision.enabled,audio.precision.offsetMs,media.active.id,mediaSummary(),snapSummary(),presets(),ctx.midi?.mappings??[],hooks.autopilotSettings?.()??null,recorder.recording,importing]);
   if(s!==last){last=s;counter++}return session+':'+counter
  }
  function state(args={}){
@@ -25,7 +25,7 @@ export function createPrismMCP(ctx,hooks,{session=crypto.randomUUID()}={}){
   if(!Number.isInteger(cursor)||cursor<0||cursor>store.effects.length||!Number.isInteger(limit)||limit<1||limit>100)fail('Invalid PRISM stack page');
   return {prismRevision:revision(),stack:{seed:store.seed,selected:store.selected,total:store.effects.length,cursor,nextCursor:cursor+limit<store.effects.length?cursor+limit:null,effects:clone(store.effects.slice(cursor,cursor+limit)),canUndo:store.canUndo,canRedo:store.canRedo},
    view:{playing:view.playing,time:view.time,aspect:view.aspect,pan:clone(view.pan),resMode:view.resMode,perform:view.perform,bypass:view.abHeld,autopilot:view.autopilot,morphTime:view.morphTime,outputHeight:view.outputHeight,interacting:view.interacting},
-   audio:{name:audio.fileName,playing:audio.playing,duration:Number.isFinite(audio.audioEl.duration)?audio.audioEl.duration:null,time:audio.audioEl.currentTime,precision:{enabled:audio.precision.enabled,status:audio.precision.status,offsetMs:audio.precision.offsetMs,eventCount:audio.precision.eventCount},bpm:tempo.bpm,tempoAuto:tempo.auto},media:mediaSummary(),activeMediaId:media.active.id,snapshots:snapSummary(),presets:presets(),recording:{active:recorder.recording,elapsed:recorder.elapsed,report:hooks.recordReport()},importing,renderSize:ctx.renderer.renderSize};
+   audio:{name:audio.fileName,playing:audio.playing,duration:Number.isFinite(audio.audioEl.duration)?audio.audioEl.duration:null,time:audio.audioEl.currentTime,precision:{enabled:audio.precision.enabled,status:audio.precision.status,offsetMs:audio.precision.offsetMs,eventCount:audio.precision.eventCount},bpm:tempo.bpm,tempoAuto:tempo.auto},media:mediaSummary(),activeMediaId:media.active.id,snapshots:snapSummary(),presets:presets(),autopilotSettings:hooks.autopilotSettings?.()??null,midi:ctx.midi?{mappings:clone(ctx.midi.mappings),supported:ctx.midi.supported,connected:ctx.midi.connected,devices:ctx.midi.devices,learning:ctx.midi.learning}:null,recording:{active:recorder.recording,elapsed:recorder.elapsed,report:hooks.recordReport()},importing,renderSize:ctx.renderer.renderSize};
  }
  function requireRevision(args,{stack=false}={}){
   if(args.prismRevision!==revision())fail('Stale PRISM revision; read get_prism_state and review');
@@ -67,27 +67,59 @@ export function createPrismMCP(ctx,hooks,{session=crypto.randomUUID()}={}){
   return state();
  }
  async function controls(args){
-  requireRevision(args);const keys=['playing','aspect','panX','panY','resMode','perform','bypass','bpm','tempoAuto','precision','offsetMs','autopilot','confirmed'];object(args,['prismRevision',...keys]);
+  requireRevision(args);const keys=['playing','aspect','panX','panY','resMode','perform','bypass','bpm','tempoAuto','precision','offsetMs','autopilot','autopilotSettings','confirmed'];object(args,['prismRevision',...keys]);
   for(const k of ['playing','perform','bypass','tempoAuto','precision','autopilot','confirmed'])if(own(args,k))boolean(args[k],k);
   if(own(args,'aspect'))choose(args.aspect,ASPECTS,'aspect');if(own(args,'resMode'))choose(args.resMode,['full','draft'],'resolution mode');
   for(const k of ['panX','panY'])if(own(args,k))number(args[k],-1,1,k);
   if(own(args,'bpm'))number(args.bpm,40,220,'BPM');if(own(args,'offsetMs')&&(!Number.isInteger(args.offsetMs)||Math.abs(args.offsetMs)>250))fail('Invalid precision offset');
   if(args.autopilot===true&&!view.autopilot)confirmed(args);
+  if(own(args,'autopilotSettings')){
+   const p=object(args.autopilotSettings,['pool','every','order','morph']);
+   if(own(p,'pool'))choose(p.pool,['presets','snapshots','both'],'autopilot pool');
+   if(own(p,'every'))choose(p.every,['1B','2B','4B','8B','16B','4b','8b','16b','32b','64b','5s','10s','20s','30s','60s'],'autopilot interval');
+   if(own(p,'order'))choose(p.order,['sequence','random'],'autopilot order');
+   if(own(p,'morph'))number(p.morph,0,4,'morph time');
+  }
   if(recorder.recording&&['aspect','resMode','panX','panY'].some(k=>own(args,k)))fail('Stop recording before changing framing');
   if(args.aspect!==undefined)hooks.setAspect(args.aspect);if(args.resMode!==undefined)hooks.setResMode(args.resMode);
   if(args.panX!==undefined)view.pan.x=args.panX;if(args.panY!==undefined)view.pan.y=args.panY;
   if(args.perform!==undefined)ctx.togglePerform(args.perform);if(args.bypass!==undefined)hooks.setBypass(args.bypass);
   if(args.bpm!==undefined)tempo.setBpm(args.bpm);if(args.tempoAuto!==undefined)tempo.setAuto(args.tempoAuto);
   if(args.precision!==undefined)audio.setPrecision(args.precision);if(args.offsetMs!==undefined)audio.precision.setOffset(args.offsetMs);
+  if(args.autopilotSettings!==undefined)hooks.configureAutopilot(args.autopilotSettings);
   if(args.autopilot!==undefined&&args.autopilot!==view.autopilot)ctx.toggleAutopilot(args.autopilot);
   if(args.playing!==undefined){ctx.setPlaying(args.playing);if(args.playing&&audio.hasFile)await audio.play()}
   return state();
  }
  async function action(args){
-  requireRevision(args);const a=args.action,fields={apply_preset:['id','confirmed'],snapshot_add:[],snapshot_recall:['id','confirmed'],snapshot_delete:['id','confirmed'],snapshot_rename:['id','name'],media_activate:['id'],media_remove:['id','confirmed'],seek:['time'],rewind:[],feedback_reset:['uid'],tempo_resync:[],open_export:[],record_start:['confirmed','aspect','resolution','format','duration'],record_stop:[],save_project:['confirmed'],export_frame:['confirmed']}[a];
+  requireRevision(args);const a=args.action,fields={apply_preset:['id','confirmed'],preset_save:['name','confirmed'],preset_rename:['id','name','confirmed'],preset_delete:['id','confirmed'],midi_map:['control','target','confirmed'],midi_remove:['control','confirmed'],midi_clear:['confirmed'],snapshot_add:[],snapshot_recall:['id','confirmed'],snapshot_delete:['id','confirmed'],snapshot_rename:['id','name'],media_activate:['id'],media_remove:['id','confirmed'],seek:['time'],rewind:[],feedback_reset:['uid'],tempo_resync:[],open_export:[],record_start:['confirmed','aspect','resolution','format','duration'],record_stop:[],save_project:['confirmed'],export_frame:['confirmed']}[a];
   if(!Array.isArray(fields))fail('Unknown PRISM action');object(args,['prismRevision','action',...fields]);
   let note=null;
   if(a==='apply_preset'){confirmed(args);if(view.autopilot)fail('Disable autopilot before selecting a preset');const p=hooks.getPresets().find(p=>p.id===args.id);if(!p)fail('Unknown PRISM preset');hooks.applyPreset(p)}
+  else if(a==='preset_save'){confirmed(args);hooks.savePreset(text(args.name,40,'preset name'))}
+  else if(a==='preset_rename'){confirmed(args);hooks.renamePreset(text(args.id,150,'preset ID'),text(args.name,40,'preset name'))}
+  else if(a==='preset_delete'){confirmed(args);hooks.deletePreset(text(args.id,150,'preset ID'))}
+  else if(a==='midi_map'||a==='midi_remove'||a==='midi_clear'){
+   confirmed(args);const midi=ctx.midi;if(!midi)fail('MIDI mapping unavailable');
+   if(a==='midi_clear')midi.clear();
+   else{
+    const control=text(args.control,20,'MIDI control'),m=/^(cc|note):(\d{1,2}):(\d{1,3})$/.exec(control);
+    if(!m||Number(m[2])>15||Number(m[3])>127||control!==m[1]+':'+Number(m[2])+':'+Number(m[3]))fail('Invalid MIDI control: cc/note channel 0-15 number 0-127');
+    if(a==='midi_remove'){if(!midi.mappings.some(m=>m.control===control))fail('Unknown MIDI mapping');midi.remove(control)}
+    else{
+     const t=args.target;object(t,['kind','effect','key','index','id','action']);let target;
+     if(t.kind==='param'){object(t,['kind','effect','key']);const e=definitions.get(t.effect),p=e?.params.find(p=>p.key===t.key);if(!p)fail('Unknown MIDI parameter target');target={kind:'param',effect:e.id,key:p.key,label:e.name+' · '+(p.label??p.key)}}
+     else if(t.kind==='snapshot'){object(t,['kind','index']);if(!Number.isInteger(t.index)||t.index<0||t.index>=snapshots.list.length)fail('Unknown snapshot slot');target={kind:'snapshot',index:t.index,label:'Snapshot '+(t.index+1)}}
+     else if(t.kind==='preset'){object(t,['kind','id']);const p=hooks.getPresets().find(p=>p.id===t.id);if(!p)fail('Unknown MIDI preset target');target={kind:'preset',id:p.id,label:p.name}}
+     else if(t.kind==='action'){object(t,['kind','action']);choose(t.action,['tap','autopilot','play'],'MIDI action');target={kind:'action',action:t.action,label:t.action}}
+     else fail('Unknown MIDI target');
+     const same=(x,y)=>x?.kind===y.kind&&(y.kind==='param'?x.effect===y.effect&&x.key===y.key:y.kind==='snapshot'?x.index===y.index:y.kind==='preset'?x.id===y.id:x.action===y.action);
+     const next=midi.mappings.filter(m=>m.control!==control&&!same(m.target,target));
+     if(next.length>=256)fail('MIDI mapping limit');midi.replaceAll([...next,{control,target}]);
+    }
+   }
+   note='Software mapping changed; no hardware connection or MIDI permission granted';
+  }
   else if(a==='snapshot_add'){if(snapshots.full)fail('All snapshot slots are occupied');const n=snapshots.list.length;await ctx.takeSnapshot();if(snapshots.list.length!==n+1)fail('Snapshot not created')}
   else if(a.startsWith('snapshot_')){
    const i=snapshots.list.findIndex(s=>s.id===args.id);if(i<0)fail('Unknown snapshot ID');

@@ -68,6 +68,13 @@ const DirectorCore=(()=>{
      if(r.settings){const v={...r.settings};for(const k of settings)v[k]=op[k];if(typeof v.on!=='boolean'||!['constant','react','both'].includes(v.mode)||!bands.includes(v.band))fail('Invalid effect setting');integer(v.value,0,100,'effect intensity');next.settings=v}
      regions=regions.map(x=>x.id===r.id?next:x);break
     }
+    case 'duplicate_effect':{
+     keys(op,['type','effectId','start','clipId'],'duplicate effect');const r=regions.find(x=>x.id===op.effectId);if(!r)fail('Unknown effect region');
+     const clipId=Object.hasOwn(op,'clipId')?op.clipId===null?null:getId(op.clipId):r.clipId??null,b=clipId&&T.bounds(clips).find(x=>x.c.id===clipId);
+     if(clipId&&!b)fail('Unknown effect clip');const lo=b?b.start:0,hi=b?b.end:(s.audioDuration>0?s.audioDuration:T.total(clips));
+     const start=number(op.start,lo,hi,'effect start'),end=number(start+r.end-r.start,start+MIN,hi,'effect end');
+     regions.push({...clone(r),id:id(),clipId,start,end});break
+    }
     case 'split_effect':keys(op,['type','effectId','time'],'split effect');regions=T.splitRegion(regions,op.effectId,number(op.time,0,limits(s),'split time'),id());break;
     case 'transition':keys(op,['type','track','time','style','duration'],'transition');{const lane=integer(op.track,1,1000,'track');clips=T.transitionAtCut(clips,lane,number(op.time,0,limits(s),'cut time'),op.style,number(op.duration,.04,60,'transition duration'),.001)}break;
     case 'effect':keys(op,['type','effect'],'effect operation');regions.push(effectFrom(op.effect,clips,s,catalog,id(),refs));break;

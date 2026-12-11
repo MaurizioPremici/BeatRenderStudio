@@ -9,7 +9,7 @@ import { toast } from './toast';
 type Pool = 'presets' | 'snapshots' | 'both';
 type Order = 'sequence' | 'random';
 
-interface Settings {
+export interface Settings {
   pool: Pool;
   every: string; // "4B" = 4 bars on the tempo clock, "8b" = 8 detected beats, "10s" = 10 seconds
   order: Order;
@@ -37,6 +37,8 @@ function load(): Settings {
 export interface Autopilot {
   tick(dt: number): void;
   toggle(force?: boolean): void;
+  snapshot(): Settings;
+  configure(patch: Partial<Settings>): void;
 }
 
 /** Hands-free VJ: switches looks every N beats (or seconds), morphing between them. */
@@ -58,6 +60,7 @@ export function mountAutopilot(ctx: AppContext, sec: HTMLElement, presets: Prese
   toggleBtn.addEventListener('click', () => api.toggle());
   midiTarget(toggleBtn, { kind: 'action', action: 'autopilot', label: 'Auto-pilot on/off' });
 
+  const syncSegments: (()=>void)[]=[];
   const seg = <T extends string>(opts: [T, string][], get: () => T, set: (v: T) => void) => {
     const wrap = h('div', { class: 'seg seg-full' });
     const btns = opts.map(([v, label]) => {
@@ -71,6 +74,7 @@ export function mountAutopilot(ctx: AppContext, sec: HTMLElement, presets: Prese
       wrap.append(b);
       return b;
     });
+    syncSegments.push(()=>btns.forEach((b,i)=>b.classList.toggle('on',opts[i][0]===get())));
     return wrap;
   };
 
@@ -149,6 +153,12 @@ export function mountAutopilot(ctx: AppContext, sec: HTMLElement, presets: Prese
 
   let statusTimer = 0;
   const api: Autopilot = {
+    snapshot:()=>({...settings}),
+    configure(patch){
+      Object.assign(settings,patch);
+      everySel.value=settings.every;morph.value=String(settings.morph);ctx.view.morphTime=settings.morph;
+      syncSegments.forEach(fn=>fn());syncMorph();save();resetCounter();
+    },
     toggle(force) {
       ctx.view.autopilot = force ?? !ctx.view.autopilot;
       toggleBtn.classList.toggle('on', ctx.view.autopilot);

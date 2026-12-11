@@ -73,6 +73,34 @@ const FXLabUI=(()=>{
  function resetAll(){if(busy()||!confirm('Reset every FX LAB effect?'))return;
   if(director()){for(const id of L.ids)AdaptiveUI.updateOverride('fxLab',id,L.defaults(id,false))}else config.effects={};
   solo=null;rebuild();enabled();readJSON();note('FX LAB reset; release overrides to resume director')}
+ function mcpLibrary(){
+  const raw=localStorage.getItem('BeatRender.fxLab.block.v1');
+  return {quickPresets:quick.map(([name,ids])=>({name,ids:[...ids]})),savedBlock:raw?L.validate(JSON.parse(raw)):null};
+ }
+ function mcpAction(args){
+  if(busy()||warming)throw Error('FX LAB busy');
+  const action=args.action,key='BeatRender.fxLab.block.v1';
+  if(action==='save_block'){
+   if(localStorage.getItem(key)!==null&&args.confirmed!==true)throw Error('Explicit confirmation required to overwrite saved block');
+   localStorage.setItem(key,JSON.stringify(blockForExport()));
+  }else{
+   if(args.confirmed!==true)throw Error('Explicit user confirmation required');
+   if(action==='apply_quick'){
+    const p=quick.find(([name])=>name===args.name);if(!p)throw Error('Unknown FX LAB quick preset');
+    applyBlock({version:1,enabled:true,effects:Object.fromEntries(p[1].map((id,i)=>[id,{...L.defaults(id,true),amount:[55,36,23][i]}]))});
+    by('labQuick').value=String(quick.indexOf(p));
+   }else if(action==='load_block'){
+    const raw=localStorage.getItem(key);if(!raw)throw Error('No saved FX LAB block');applyBlock(JSON.parse(raw));
+   }else if(action==='reset_all'){
+    if(director()){for(const id of L.ids)AdaptiveUI.updateOverride('fxLab',id,L.defaults(id,false))}else config.effects={};
+    solo=null;rebuild();refresh();enabled();readJSON();
+   }else if(action==='release'){
+    if(!L.ids.includes(args.effectId))throw Error('Unknown FX LAB shader');release(args.effectId);
+    if(solo===args.effectId){solo=null;rebuild();refresh();enabled()}
+   }else throw Error('Unknown FX LAB action');
+  }
+  note('MCP FX LAB '+action);return {action,fxLab:snapshot(),solo,library:mcpLibrary()};
+ }
  function mcpSolo(id){
   if(busy()||warming)throw Error('FX LAB busy');
   if(id!==null&&!L.ids.includes(id))throw Error('Unknown FX LAB shader');
@@ -108,5 +136,5 @@ const FXLabUI=(()=>{
   refresh();
  }
  window.addEventListener('DOMContentLoaded',init);
- return {snapshot,set,clear,base,filter,inUse,assertAvailable,rebuild,refresh,show,soloActive:()=>!!solo,soloId:()=>solo,mcpSolo,mcpWarmup:warmup};
+ return {snapshot,set,clear,base,filter,inUse,assertAvailable,rebuild,refresh,show,soloActive:()=>!!solo,soloId:()=>solo,mcpSolo,mcpWarmup:warmup,mcpLibrary,mcpAction};
 })();

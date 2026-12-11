@@ -93,7 +93,7 @@ const MCPFullControl=(()=>{
    const allowRecording=name==='set_global_effects'||name==='set_color_grading'||name==='set_editor_controls'&&Object.keys(args.controls??{}).every(k=>liveKeys.has(k));
    requireRevision(args,{allowRecording});const result=commitVisual(name,args,revision);
    if(typeof performanceIsRecording==='function'&&performanceIsRecording())performanceTick();
-   return result
+   return {...result,revision:revision()}
   }
   const rev=()=>resultRevision(revision);
   switch(name){
@@ -101,7 +101,7 @@ const MCPFullControl=(()=>{
    case 'get_editor_schema':return schema();
    case 'get_global_effects':return {...rev(),effects:current().effects};
    case 'get_color_grading':return {...rev(),colors:current().colors,limits:schema().colors};
-   case 'get_fx_lab':return {...rev(),fxLab:FXLabUI.snapshot(),solo:FXLabUI.soloActive(),schema:FXLabCore.schema()};
+   case 'get_fx_lab':return {...rev(),fxLab:FXLabUI.snapshot(),solo:FXLabUI.soloActive(),soloId:FXLabUI.soloId(),schema:FXLabCore.schema(),library:FXLabUI.mcpLibrary()};
    case 'get_director':return {...rev(),director:AdaptiveUI.snapshot()};
    case 'get_editor_controls':return {...rev(),controls:current().controls,schema:PRESET_CONTROLS};
    case 'get_dj_mixer':return {...rev(),...DJMixer.read(),schema:DJMixer.schema()};

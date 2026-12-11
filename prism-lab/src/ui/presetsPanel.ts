@@ -11,6 +11,9 @@ export interface PresetsPanel {
   userPresets(): Preset[];
   onChange(fn: () => void): void;
   setActive(id: string | null): void;
+  saveCurrent(name:string): Preset;
+  renameUser(id:string,name:string): void;
+  deleteUser(id:string): void;
 }
 
 export function mountPresetsPanel(ctx: AppContext, sec: HTMLElement): PresetsPanel {
@@ -140,6 +143,22 @@ export function mountPresetsPanel(ctx: AppContext, sec: HTMLElement): PresetsPan
     setActive(id) {
       activeId = id;
       render();
+    },
+    saveCurrent(name) {
+      if(!name.trim()||name.length>40||user.length>=100)throw Error('Invalid preset name or library limit');
+      const p:Preset={id:newUid('preset'),name:name.trim(),description:ctx.store.effects.length+' effects · user preset',effects:cloneStack(ctx.store.effects)};
+      const next=[...user,p];if(!saveUserPresets(next))throw Error('Could not save preset');user=next;activeId=p.id;
+      listeners.forEach(fn=>fn());render();return p;
+    },
+    renameUser(id,name) {
+      if(!name.trim()||name.length>40||!user.some(p=>p.id===id))throw Error('Unknown user preset or invalid name');
+      const next=user.map(p=>p.id===id?{...p,name:name.trim()}:p);if(!saveUserPresets(next))throw Error('Could not save preset');user=next;
+      listeners.forEach(fn=>fn());render();
+    },
+    deleteUser(id) {
+      if(!user.some(p=>p.id===id))throw Error('Unknown user preset');
+      const next=user.filter(p=>p.id!==id);if(!saveUserPresets(next))throw Error('Could not save preset');user=next;if(activeId===id)activeId=null;
+      listeners.forEach(fn=>fn());render();
     },
   };
 }

@@ -167,7 +167,7 @@ function main(): void {
   let recordingReport: Record<string, unknown> | null = null;
 
   function startRecording(o: ExportOptions): void {
-    if(recorder.recording || recordingReport?.status === 'finalizing') return;
+    if(recorder.recording || recordingReport?.status === 'recording' || recordingReport?.status === 'starting') return;
     recordingReport={status:'starting',options:{...o}};
     audio.ensureContext();
     setAspect(o.aspect);
@@ -485,6 +485,8 @@ function main(): void {
     catalog:EFFECTS,
     getPresets:()=>[...presets.builtIns,...presets.userPresets()],
     applyPreset:p=>{ctx.applyPreset(p);presets.setActive(p.id)},
+    savePreset:name=>presets.saveCurrent(name),renamePreset:(id,name)=>presets.renameUser(id,name),deletePreset:id=>presets.deleteUser(id),
+    autopilotSettings:()=>autopilot!.snapshot(),configureAutopilot:patch=>autopilot!.configure(patch),
     setAspect,setResMode,
     setBypass:enabled=>{view.abHeld=enabled;layout.viewer.classList.toggle('ab',enabled)},
     loadProject:file=>loadProjectFile(file,true),
