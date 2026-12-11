@@ -9,3 +9,6 @@ node_modules/
 *.mp3
 .env
 .env.*
+
+.install-ok
+qa-results/

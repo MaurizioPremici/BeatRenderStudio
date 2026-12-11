@@ -1,3 +1,9 @@
+# ACTIVE DEVELOPMENT CHECKPOINT — 0.9.10 Lyrics + Video Editor
+
+Read docs/LYRICS-VIDEO-010.md and docs/HERMES-LYRICS-EDITOR.txt first. The user authorized expanding Lyrics and video editing beyond MCP. Preserve 0.9.9 branch and stable 0.9.8. Current 94-tool candidate uses version-isolated same-user socket and local Whisper; no remote audio upload. Maintain source-time captions and clip motion, strict export, independent QA and original media preservation. Test real Mac renderer and native ASR before certification.
+
+---
+
 # ACTIVE DEVELOPMENT CHECKPOINT — MCP Full Control 0.9.9-dev.5
 
 User requested the MCP-only development track. Use branch experiment/0.9.9-mcp-full-control, preserve 0.9.8 stable. Read BEATRENDERUPDATE.md and docs/MCP-099-HANDOFF.md first. 81 tools in candidate, real Mac validation pending. Keep native controls, original media, project schema and rendering behavior. PRISM Lab uses its own prismRevision and sandboxed typed IPC. Do not inject arbitrary code or bypass native file dialogs. User authorization required for destructive operations and actual export. Use job polling and verify actual output; no release GO before test evidence. For source changes use Hermes DEV checkout, not the live MCP. Historical instructions below describe earlier versions and are superseded where the explicit current MCP contract differs.

@@ -1,5 +1,11 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## 0.9.10 Lyrics Studio + Video Editor — candidato
+
+Vedi [Lyrics & Video 0.9.10](docs/LYRICS-VIDEO-010.md) e [prompt Hermes](docs/HERMES-LYRICS-EDITOR.txt). Sviluppo completato sul ramo dedicato; 94 tool MCP, installazione isolata e gate automatici. Base f9f7a1175250b6bc9b9b6022e1908ad3ba357ebe intatta. Preflight modello 107 asserzioni passate, verifica catalogo 94, test mock compositing precedente 33. Native ASR, GPU, suite regressioni e prestazioni della nuova versione non ancora misurati su Mac. NON promuovere a stabile senza evidenze.
+
+---
+
 ## Chiusura collaudo dev.5 — aggiornamento test legacy (11/12/2026)
 
 Report indipendente [MCP-099-dev5-9ec23eb-report.md](docs/qa/MCP-099-dev5-9ec23eb-report.md) pubblicato in f7e39bde2c5d405c15f6d0c79fd46d9948344221: 81/81 PASS funzionali, 633 chiamate Electron reali, build PRISM PASS, 36/42 gruppi PASS, nessuna nuova regressione; picker Classic import, Save As, export PASS, riapertura positiva non completata. Logo/PRISM picker verificati tramite fixture; output PRISM verificati su disco. Non ripetere l'intero collaudo AI.

@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),net=require('node:net'),crypto=require('node:crypto');
 const {validateCall}=require('./tools.cjs');
 const MAX=1024*1024,MAX_RESPONSE=2*1024*1024;
-const sessionDir=()=>path.join(os.homedir(),'.beatrender-mcp');
+const sessionDir=()=>path.join(os.homedir(),'.beatrender-mcp-010');
 function privateDir(dir,create=false){if(create)fs.mkdirSync(dir,{recursive:true,mode:0o700});const st=fs.lstatSync(dir);if(!st.isDirectory()||st.isSymbolicLink()||(st.mode&0o077)!==0||(process.getuid&&st.uid!==process.getuid()))throw Error('MCP directory is not private: '+dir);return dir}
 function secureFile(file){const st=fs.lstatSync(file);if(!st.isFile()||st.isSymbolicLink()||(st.mode&0o077)!==0||(process.getuid&&st.uid!==process.getuid()))throw Error('Untrusted session file');return st}
 function live(pid){if(!Number.isInteger(pid)||pid<1)return false;try{process.kill(pid,0);return true}catch(e){return e.code==='EPERM'}}

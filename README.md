@@ -1,3 +1,11 @@
+# BeatRender Studio 0.9.10 — Lyrics Studio + Video Editor
+
+Candidate on `experiment/0.9.10-lyrics-studio`. Local Whisper lyrics, editable text track, typography animation, waveform, magnetic editing, ripple/rolling cuts, clip motion keyframes and rhythm montage planning. 94 MCP tools. [New features and acceptance](docs/LYRICS-VIDEO-010.md) · [Hermes prompt](docs/HERMES-LYRICS-EDITOR.txt).
+
+The online installer is pinned to one commit and runs the Mac gates before updating Hermes. The 0.9.9 and 0.9.8 versions remain available. Native acceptance of 0.9.10 is pending until local reports pass.
+
+---
+
 # BeatRender Studio 0.9.8
 
 Private-use software-only update. Download the source archive, extract and run Avvia-Mac.command using existing Node/npm/FFmpeg dependencies. Existing FFmpeg VideoToolbox support retained, no new Metal/IOSurface engine.

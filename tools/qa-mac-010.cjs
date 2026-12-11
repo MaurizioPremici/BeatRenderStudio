@@ -53,7 +53,7 @@ async function runSuite(w,report){
  report.browser=await js(`({webgl:!!renderer?.gl && !renderer.gl.isContextLost(),sandbox:typeof require==='undefined',ipc:!!window.nativeMedia})`);A.ok(report.browser.webgl&&report.browser.sandbox&&report.browser.ipc);
  if(await js(`document.querySelector('#directorConnect').textContent==='MCP OFF'`))await js(`document.querySelector('#directorConnect').click()`);
  await until(()=>js(`document.querySelector('#directorConnect').textContent==='MCP ON'`),5000,'MCP ON');
- const sessionDir=p.join(os.homedir(),'.beatrender-mcp');A.deepEqual(fs.readdirSync(sessionDir).filter(n=>/^session-\d+\.json$/.test(n)),[`session-${process.pid}.json`]);
+ const sessionDir=p.join(os.homedir(),'.beatrender-mcp-010');A.deepEqual(fs.readdirSync(sessionDir).filter(n=>/^session-\d+\.json$/.test(n)),[`session-${process.pid}.json`]);
  const c=child();let currentCase='discovery';
  try{
  report.identity=await c.ask('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'BeatRenderDEV-independent-qa',version:'1'}});
