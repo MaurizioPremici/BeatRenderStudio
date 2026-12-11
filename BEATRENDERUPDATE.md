@@ -1,5 +1,11 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## PREFLIGHT FINALE DEV.5 — evidenze remote (11/12/2026)
+
+Codice candidato `0ec0ad1cf9f9ebe05ed7e62ed7bc3a3d05dfc77f`: catalogo 81 nomi univoci, 193 asserzioni PASS eseguite nel harness JavaScript su moduli riletti da GitHub (48 scope/preset, 22 job/schema, 21 adapter UI simulata/rollback, 35 timeline/specialist, 41 PRISM Store/context simulato, 26 guard IPC Electron simulato). Non sono test nativi Node/Electron né prova GPU/macOS. Parsing JS/CJS verificato; build TypeScript/Vite, test:director e collaudo target ancora da eseguire. Confronto ricorsivo Git con stabile cf2f684: 24 file aggiunti, 24 modificati, zero cancellati; app.js, renderer.js, desktop/encode.cjs, desktop/video.cjs, fx-lab-shaders.js, prism-lab/src/engine/shaders.ts identici per SHA. Stabile invariata. Questo checkpoint aggiunge solo documentazione. Il collaudo deve seguire docs/MCP-099-HANDOFF.md, includere i sei gruppi baseline, fixture Director, picker nativi con selezione positiva, PRISM Lab e tutti gli 81 tool reali con evidenze. NO-GO distribuzione fino al collaudo Mac; non trasferire il precedente 54/54 al nuovo candidato.
+
+---
+
 ## MCP FULL CONTROL — candidato dev.5, 81 strumenti (11/12/2026)
 
 Mandato utente: solo server MCP e adattatori necessari, massimo controllo nativo da Hermes; nessuna riscrittura renderer/audio né nuova GUI. Ramo `experiment/0.9.9-mcp-full-control`. Stabile ferma a cf2f684, nessuna distribuzione.
