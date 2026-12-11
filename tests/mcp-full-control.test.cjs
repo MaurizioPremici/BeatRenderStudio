@@ -22,7 +22,7 @@ const badRange=JSON.parse(before);badRange.controls.start=10;badRange.controls.e
 p=plan(badRange,'reset_visual_effects',{scopes:['all_global']},deps);eq(p.next.controls.start,10);eq(p.next.controls.end,2);assert.ok(Object.values(p.next.effects).every(v=>!v.on));
 p=plan(badRange,'set_editor_controls',{controls:{sensitivity:350}},deps);eq(p.next.controls.sensitivity,350);eq(p.next.controls.end,2);
 assert.throws(()=>plan(badRange,'set_editor_controls',{controls:{end:3}},deps));
-eq(JSON.stringify(current),before);eq(new Set(TOOLS.map(t=>t.name)).size,67);
+eq(JSON.stringify(current),before);eq(new Set(TOOLS.map(t=>t.name)).size,80);
 validateCall('set_global_effects',{revision:'test:1',effects:{bloom:{on:false}}});validateCall('set_color_grading',{revision:'test:1',colors:{brightness:123}});
 assert.throws(()=>validateCall('set_global_effects',{revision:'test:1',effects:{unknown:{on:true}}}));assert.throws(()=>validateCall('set_editor_controls',{revision:'test:1',controls:{path:'/tmp'}}));assert.throws(()=>validateCall('set_dj_mixer',{revision:'test:1',settings:{enabled:'true'}}));assert.throws(()=>validateCall('reset_visual_effects',{scopes:['all_global']}));assert.throws(()=>validateCall('get_visual_state',{code:'anything'}));
-console.log('PASS full-control settings plans, preservation, validation and 67-tool catalog (pure native validators; no real editor)');
+console.log('PASS full-control settings plans, preservation, validation and 80-tool catalog (pure native validators; no real editor)');

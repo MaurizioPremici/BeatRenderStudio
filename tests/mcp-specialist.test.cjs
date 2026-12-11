@@ -24,5 +24,5 @@ assert.throws(()=>validateCall('set_workspace',{revision:'r:1',panels:{arbitrary
 assert.throws(()=>validateCall('performance_action',{revision:'r:1',action:'execute'}));
 assert.throws(()=>validateCall('get_performance_take',{limit:101}));
 assert.throws(()=>validateCall('select_timeline',{revision:'r:1',effectIds:['e'],code:'x'}));
-assert.equal(new Set(TOOLS.map(t=>t.name)).size,67);
+assert.equal(new Set(TOOLS.map(t=>t.name)).size,80);
 console.log('PASS advanced timeline model, specialist schema and atomic invalid-batch preservation');

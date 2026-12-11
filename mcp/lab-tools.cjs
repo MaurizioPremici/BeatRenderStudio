@@ -1,0 +1,25 @@
+'use strict';
+// PRISM Lab has its own live editor/revision. No generic JavaScript or IPC call tool.
+const id={type:'string',minLength:1,maxLength:150},bool={type:'boolean'},name={type:'string',minLength:1,maxLength:40};
+const obj=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
+const num=(minimum,maximum)=>({type:'number',minimum,maximum}),int=(minimum,maximum)=>({type:'integer',minimum,maximum}),choice=(...values)=>({type:'string',enum:values});
+const tool=(name,description,schema,readOnlyHint=true,destructiveHint=false,openWorldHint=false)=>({name,description,inputSchema:schema,annotations:{readOnlyHint,destructiveHint,openWorldHint}});
+const local=(name,description,props={},required=[],destructive=false,external=false)=>tool(name,description,obj({revision:id,...props},['revision',...required]),false,destructive,external);
+const lab=(name,description,props,required,destructive=false,external=false)=>tool(name,description,obj({prismRevision:id,...props},['prismRevision',...required]),false,destructive,external);
+const binding={type:['object','null'],properties:{source:choice('none','low','mid','high','energy','beat','tempo','sine','triangle','square','saw','random'),amount:num(-1,1),smoothing:num(0,.95),invert:bool,rate:num(.02,4),sync:bool,beats:num(.25,16)},required:['source','amount','smoothing','invert'],additionalProperties:false};
+const aspect=choice('source','16:9','9:16','1:1','4:5');
+module.exports=[
+ tool('get_logo','Read current imported logo metadata and native scale/opacity. No file contents or paths.',obj({})),
+ local('start_logo_import','Choose a PNG/JPEG/WebP logo using the native dialog, decode it and install it. Returns job ID. Replacing an existing logo requires confirmed=true.',{confirmed:bool},[],true,true),
+ local('remove_logo','Remove the logo from the editor, not the original file. Requires confirmed=true.',{confirmed:bool},['confirmed'],true),
+ tool('get_prism_lab','Read whether the separately sandboxed PRISM Lab is built, open and connected to its typed bridge. Classic and PRISM Lab projects are independent.',obj({})),
+ local('open_prism_lab','Open or focus PRISM Lab using the existing native window. Returns job ID.',{},[]),
+ local('close_prism_lab','Close PRISM Lab after explicit user confirmation. Refuses an active recording or pending import. Unsaved PRISM state may be lost.',{confirmed:bool},['confirmed'],true),
+ tool('get_prism_state','Read actual PRISM Lab stack, separate prismRevision, playback, precision, media IDs, presets, snapshots and recording state. Use its revision for PRISM edits. Returns bounded stack page.',obj({cursor:int(0,10000),limit:int(1,100)})),
+ tool('get_prism_schema','Read registered PRISM shaders and parameter ranges, available bindings and supported controls. Does not expose shader code.',obj({})),
+ lab('edit_prism_stack','Apply one native PRISM stack operation with Undo history. Use shader IDs from get_prism_schema and instance UIDs from get_prism_state. Index is final zero-based position; reset/remove/randomize require confirmed=true. Disable autopilot before editing.',{action:choice('add','remove','duplicate','move','enable','lock','reset','param','binding','select','undo','redo','randomize'),uid:{type:['string','null']},effectId:id,index:int(0,9999),enabled:bool,locked:bool,param:id,value:num(-1000000,1000000),binding,seed:int(0,4294967295),confirmed:bool},['action'],true),
+ lab('set_prism_controls','Patch PRISM playback, aspect/pan, Full/Draft, perform and A/B bypass, tempo, precision and autopilot. Read actual state after the change. Starting autopilot can replace the current stack.',{playing:bool,aspect,panX:num(-1,1),panY:num(-1,1),resMode:choice('full','draft'),perform:bool,bypass:bool,bpm:num(40,220),tempoAuto:bool,precision:bool,offsetMs:int(-250,250),autopilot:bool,confirmed:bool},[],true),
+ lab('prism_action','Operate PRISM presets, snapshots, imported media, seek, feedback, tempo, frame/project download requests or its native recording. Destructive and file-producing actions require confirmed=true. For file output distinguish download request or generated blob from verified saved file.',{action:choice('apply_preset','snapshot_add','snapshot_recall','snapshot_delete','snapshot_rename','media_activate','media_remove','seek','rewind','feedback_reset','tempo_resync','open_export','record_start','record_stop','save_project','export_frame'),id,uid:id,name,time:num(0,86400),confirmed:bool,aspect,resolution:choice('720','1080','source'),format:choice('webm','mp4'),duration:choice('manual','audio')},['action'],true,true),
+ tool('preview_prism_frame','Capture the actual next rendered PRISM Lab frame as a small JPEG, not a file export. Pause for a stable A/B comparison.',obj({})),
+ local('start_prism_import','Choose one photo, video, audio or PRISM JSON project through the native picker. Returns job ID; poll get_job. Uses PRISM Lab native decoder, not Classic media. Audio/project replacement requires confirmed=true.',{prismRevision:id,kind:choice('image','video','audio','project'),confirmed:bool},['prismRevision','kind'],true,true)
+];

@@ -1,4 +1,5 @@
 import './style.css';
+import { installPrismMCP } from './mcp-bridge.mjs';
 import { ASPECTS, type AppContext, type AspectMode, type CaptureOptions, type ViewState } from './app';
 import { TempoClock } from './audio/tempo';
 import { MidiController } from './midi/midi';
@@ -163,8 +164,11 @@ function main(): void {
 
   // ---------------------------------------------------------------- recording
   let endedHandler: (() => void) | null = null;
+  let recordingReport: Record<string, unknown> | null = null;
 
   function startRecording(o: ExportOptions): void {
+    if(recorder.recording || recordingReport?.status === 'finalizing') return;
+    recordingReport={status:'starting',options:{...o}};
     audio.ensureContext();
     setAspect(o.aspect);
     view.outputHeight = o.resolution === 'source' ? null : Number(o.resolution);
@@ -186,6 +190,7 @@ function main(): void {
         endedHandler = null;
         audio.audioEl.loop = true;
         view.outputHeight = null;
+        recordingReport={status:blob.size?'generated':'failed',options:{...o},bytes:blob.size,format:ext,mimeType:blob.type,savedFileVerified:false};
         if (blob.size) {
           downloadBlob(blob, `prism-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${ext}`);
           toast(`Video exported (${(blob.size / 1e6).toFixed(1)} MB).`, 'success');
@@ -193,10 +198,12 @@ function main(): void {
           toast('Recording produced no data.', 'error');
         }
       });
+      recordingReport={status:recorder.recording?'recording':'failed',options:{...o}};
       toast(o.duration === 'audio' ? 'Recording until the audio ends… click Stop to finish early.' : 'Recording… click Stop to finish.');
     } catch (err) {
       view.outputHeight = null;
       audio.audioEl.loop = true;
+      recordingReport={status:'failed',options:{...o},error:(err as Error).message};
       toast(`Could not start recording: ${(err as Error).message}`, 'error');
     }
   }
@@ -208,7 +215,7 @@ function main(): void {
   let mediaPanelRef: ReturnType<typeof mountMediaPanel> | null = null;
   let autopilot: Autopilot | null = null;
 
-  async function loadProjectFile(file: File): Promise<void> {
+  async function loadProjectFile(file: File, strict = false): Promise<void> {
     try {
       const p = await readProject(file);
       store.loadStack(p.effects, p.seed);
@@ -224,6 +231,7 @@ function main(): void {
       toast(names.length ? `Project loaded. Re-select: ${names.join(', ')}` : 'Project loaded.', 'success', 6000);
     } catch (err) {
       toast((err as Error).message, 'error');
+      if(strict) throw err;
     }
   }
 
@@ -406,6 +414,10 @@ function main(): void {
     return b;
   });
   resBtns[0].classList.add('on');
+  function setResMode(mode: ViewState['resMode']): void {
+    view.resMode=mode;
+    resBtns.forEach((b,i)=>b.classList.toggle('on',['full','draft'][i]===mode));
+  }
 
   // Auto-drop to Draft while dragging a parameter slider.
   document.addEventListener('pointerdown', (e) => {
@@ -469,6 +481,19 @@ function main(): void {
   store.loadStack(initial.effects);
   store.clearHistory();
   presets.setActive(initial.id);
+  installPrismMCP(ctx,{
+    catalog:EFFECTS,
+    getPresets:()=>[...presets.builtIns,...presets.userPresets()],
+    applyPreset:p=>{ctx.applyPreset(p);presets.setActive(p.id)},
+    setAspect,setResMode,
+    setBypass:enabled=>{view.abHeld=enabled;layout.viewer.classList.toggle('ab',enabled)},
+    loadProject:file=>loadProjectFile(file,true),
+    refreshMedia:()=>mediaPanelRef?.refresh(),
+    startRecording,
+    recordReport:()=>recordingReport?.status==='recording'&&!recorder.recording?{...recordingReport,status:'finalizing'}:recordingReport,
+    recordingSupported:()=>VideoRecorder.supported(),
+    mp4Supported:()=>VideoRecorder.mp4Supported()
+  });
 
   // ---------------------------------------------------------------- loop
   let last = performance.now();
