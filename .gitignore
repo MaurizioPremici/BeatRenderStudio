@@ -12,3 +12,8 @@ node_modules/
 
 .install-ok
 qa-results/
+
+.install-runtime/
+/Avvia con Hermes.command
+/Ripristina MCP precedente.command
+/package-lock.json
