@@ -55,7 +55,7 @@ const LyricsCore=(()=>{
  function wordsFromText(text,start,end,kind='estimated'){
   const parts=str(text,500,'text').split(/\s+/u);if(parts.length>MAX_WORDS)fail('too many words in one block');
   const weights=parts.map(p=>Math.max(1,Array.from(p).length)),sum=weights.reduce((a,b)=>a+b,0);let t=start;
-  return parts.map((p,i)=>{const a=t;t=i===parts.length-1?end:t+(end-start)*weights[i]/sum;return {text:p,start:round(a),end:round(t),timing:kind}})
+  return parts.map((p,i)=>{const a=t;t=i===parts.length-1?end:t+(end-start)*weights[i]/sum;return {text:p,start:a,end:t,timing:kind}})
  }
  function word(w,c,previous){
   obj(w,['text','start','end','timing'],'word');
@@ -81,7 +81,7 @@ const LyricsCore=(()=>{
  }
  function retime(c,start,end){
   const k=(end-start)/(c.end-c.start);
-  return {...c,start,end,verified:false,words:c.words.map(w=>({...w,start:round(start+(w.start-c.start)*k),end:round(start+(w.end-c.start)*k),timing:Math.abs(k-1)<1e-8?w.timing:'estimated'}))}
+  return {...c,start,end,verified:false,words:c.words.map(w=>({...w,start:Math.min(end,Math.max(start,start+(w.start-c.start)*k)),end:Math.min(end,Math.max(start,start+(w.end-c.start)*k)),timing:Math.abs(k-1)<1e-8?w.timing:'estimated'}))}
  }
  function trim(c,start,end){
   if(start>=c.end||end<=c.start||end-start<MIN)fail('invalid trim');
@@ -176,7 +176,7 @@ const LyricsCore=(()=>{
    if(!r.length||r.some(x=>x.a===null||x.b===null||x.b<x.a))return estimated();
    const a=clamp(Math.min(...r.map(x=>x.a)),start,end),b=clamp(Math.max(...r.map(x=>x.b)),start,end);
    if(a<last-1e-6||b-a<.005)return estimated();
-   out.push({text:m[0],start:round(a),end:round(b),timing:'asr'});last=b
+   out.push({text:m[0],start:a,end:b,timing:'asr'});last=b
   }return out.length?out:estimated()
  }
  function fromWhisper(raw,{offset=0,limit=MAX_TIME,id,maxWords=7}={}){
@@ -190,7 +190,7 @@ const LyricsCore=(()=>{
    // Whisper may return long segments; split into bounded editing blocks.
    let words;try{words=whisperWords(s,start,end,offset)}catch{
     const parts=text.split(/\s+/u),step=(end-start)/parts.length;
-    words=parts.map((p,j)=>({text:p,start:round(start+j*step),end:round(start+(j+1)*step),timing:'estimated'}))
+    words=parts.map((p,j)=>({text:p,start:Math.min(end,start+j*step),end:j===parts.length-1?end:Math.min(end,start+(j+1)*step),timing:'estimated'}))
    }
    for(let j=0;j<words.length;j+=maxWords){
     const block=words.slice(j,j+maxWords),a=Math.max(start,block[0].start),b=Math.min(end,block.at(-1).end);

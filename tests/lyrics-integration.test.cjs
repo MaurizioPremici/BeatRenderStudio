@@ -38,7 +38,7 @@ const app=read('app.js'),a=app.indexOf('  function frameModel(t){'),b=app.indexO
 const model=new Function('performanceVisual','sampleDrivenSpectrum','spectrum','fps','reactiveEnergy','resolveVisualEffects','TimelineCore','renderClips','applySensitivity','DropCore','performanceRegions','songGeneration','LyricsCore','lyricsExport',app.slice(a,b)+'\nreturn frameModel;')(()=>({response:{gain:1},fit:'cover',zoom:1,panX:0,panY:0,ring:{},vignette:0}),()=>({bands:[0],beat:.5}),{},30,e=>e,()=>({colors:[],effects:[],lab:{},spectrumLayers:[]}),{locate:()=>({clip:{id:'photo'}}),fadeAt:()=>({})},[],v=>v,{at:()=>({})},()=>[],1,L,documentModel);
 eq(model(1.1).args.at(-1).lyrics,f);eq(model(.8).args.at(-1).lyrics,null);eq(model(4).args.at(-1).lyrics,null);
 ok(app.includes("samples=indices.map(i=>frameModel(start+i/fps).args)"),'same native model for GPU parity samples');
-ok(app.includes("activeRenderer.drawLyrics?.(args.at(-1)?.lyrics,true,true)")&&app.includes('activeRenderer.draw(...args)'),'blank and visible render paths');
+ok(app.includes("if(args.at(-1)?.lyrics)activeRenderer.drawLyrics(args.at(-1).lyrics,true,true)")&&app.includes('activeRenderer.draw(...args)'),'blank and visible render paths');
 ok(app.includes('lyrics:typeof lyricsExport'), 'export text is frozen at export start');
 const html=read('index.html');ok(html.includes('id="lyricsTrack"')&&html.includes('id="lyricsWords"'));ok(html.indexOf('src="lyrics-core.js"')<html.indexOf('src="renderer.js"'));ok(html.indexOf('src="lyrics-ui.js"')<html.indexOf('src="mcp-ops-ui.js"'));
 eq(new Set(TOOLS.map(t=>t.name)).size,94);

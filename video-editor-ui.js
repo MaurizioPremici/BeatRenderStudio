@@ -20,7 +20,7 @@ const VideoEditorUI=(()=>{
   return attackList
  }
  const lane=()=>Number(by('videoEditTrack').value)||1;
- const tolerance=()=>Math.max(.001,Math.min(.5,Number(by('videoSnapMs').value||80)/1000));
+ const tolerance=()=>{const v=Number(by('videoSnapMs').value||80);return Math.max(.001,Math.min(.5,(Number.isFinite(v)?v:80)/1000))};
  function analysis(args={}){return {...E.analysis(model(),attacks(),args.tolerance??tolerance(),args.track??lane()),analysisStatus:prismAnalysis.status,analysisAvailable:prismAnalysis.status==='ready'}}
  function plan(args){return E.plan(model(),prismAnalysis.status==='ready'?prismAnalysis.data:null,args,Number(by('beatOffset').value)/1000)}
  function snapPlacement(t,clipId,track,alt=false){
@@ -33,7 +33,7 @@ const VideoEditorUI=(()=>{
   return Math.max(0,Math.round(best*1e6)/1e6)
  }
  function waveform(){
-  const audioClip=by('audioTrack')?.querySelector('.audioClip');if(!audioClip||!by('videoWaveform').checked||!decodedAudio){waveCanvas?.remove();return}
+  const audioClip=by('audioTrack')?.querySelector('.audioClip');if(!decodedAudio){waveCanvas?.remove();waveCanvas=null;waveSource=null;return}if(!audioClip||!by('videoWaveform').checked){waveCanvas?.remove();return}
   if(waveSource!==decodedAudio||!waveCanvas){
    waveSource=decodedAudio;const channels=Array.from({length:Math.min(2,decodedAudio.numberOfChannels)},(_,i)=>decodedAudio.getChannelData(i)),peaks=E.peaks(channels);
    const c=document.createElement('canvas');c.width=Math.max(1,peaks.length);c.height=48;c.className='videoWaveform';c.setAttribute('aria-label','Audio waveform overview');const ctx=c.getContext('2d');

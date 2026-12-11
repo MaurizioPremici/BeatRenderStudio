@@ -15,7 +15,7 @@ async function main(){
  const running=queue.shift()();assert.equal(J.get(d.id).progress.percent,12);await J.cancel(d.id);await running;assert.equal(asked,true);assert.equal(J.get(d.id).status,'canceled');
  const f=J.start('broken',()=>{throw Error('fixture failure')});await queue.shift()();assert.equal(J.get(f.id).status,'failed');assert.match(J.get(f.id).error,/fixture failure/);assert.throws(()=>J.get(j.id),/Unknown/);
  const p=J.start('partial',()=>({status:'partial',assets:[1],errors:['bad']}));await queue.shift()();assert.equal(J.get(p.id).status,'partial');assert.equal(J.list().length,3);
- assert.equal(TOOLS.length,90);
+ assert.equal(TOOLS.length,94);
  validateCall('start_media_import',{revision:'r:1',kind:'images'});
  validateCall('start_video_download',{revision:'r:1',url:'https://example.com/video',authorized:true});
  validateCall('start_export',{revision:'r:1',authorized:true});

@@ -83,5 +83,5 @@ ipcMain.handle('video:start',async(e,clips,o)=>{check(e);if(videoJob||!job)throw
 ipcMain.handle('video:next',async e=>{check(e);if(!videoJob)throw Error('Decoder not running');const r=await videoJob.next();return {w:r.w,h:r.h,bytes:new Uint8Array(r.bytes.buffer,r.bytes.byteOffset,r.bytes.byteLength)}});
 ipcMain.handle('video:next-span',async e=>{check(e);if(!videoJob)throw Error('Decoder not running');const r=await videoJob.nextSpan();return {w:r.w,h:r.h,count:r.count,bytes:new Uint8Array(r.bytes.buffer,r.bytes.byteOffset,r.bytes.byteLength)}});
 ipcMain.handle('video:close',async e=>{check(e);await closeVideo()});
-app.on('will-quit',()=>{void pipelineProbe.cancel().catch(console.error);directorBridge.stop();downloadController?.abort();if(tempRoot)try{fs.rmSync(tempRoot,{recursive:true,force:true})}catch{}});
+app.on('will-quit',()=>{void pipelineProbe.cancel().catch(console.error);directorBridge.stop();downloadController?.abort();lyricsEngine.cancel();if(tempRoot)try{fs.rmSync(tempRoot,{recursive:true,force:true})}catch{}});
 app.whenReady().then(()=>{installMediaProtocol();create();app.on('activate',()=>{if(!win)create()})});app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()});

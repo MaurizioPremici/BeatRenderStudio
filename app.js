@@ -193,7 +193,7 @@ async function nativeExport(){
     spanRemaining--;
    }
    timings.sourceMs+=performance.now()-stamp;stamp=performance.now();
-   if(timeline.clips.length&&!hit){activeRenderer.clearBlack();activeRenderer.drawLyrics?.(args.at(-1)?.lyrics,true,true)}else activeRenderer.draw(...args);
+   if(timeline.clips.length&&!hit){activeRenderer.clearBlack();if(args.at(-1)?.lyrics)activeRenderer.drawLyrics(args.at(-1).lyrics,true,true)}else activeRenderer.draw(...args);
    timings.drawSubmitMs+=performance.now()-stamp;stamp=performance.now();
    if(reader){
     pack?.draw();reader.submit(i);renderedFrames=i+1;timings.readbackSubmitMs+=performance.now()-stamp;
