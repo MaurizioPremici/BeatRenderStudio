@@ -42,3 +42,8 @@ const invalidText=copy(withText);invalidText.state.lyrics.cues[0].end=16;reject(
 const invalidStyle=copy(withText);invalidStyle.state.lyrics.style.font='unknown';reject(invalidStyle,'invalid typography');
 assert.ok(!Object.hasOwn(P.validate(P.envelope(state,'0.9.8'),deps).state,'lyrics'));
 console.log('PASS schema-1 optional lyrics extension and legacy compatibility');
+
+const Motion=require('../clip-motion');
+const withMotion=copy(withText);withMotion.state.timeline.clips[0].motion=Motion.preset('Slow push',withMotion.state.timeline.clips[0]);assert.deepStrictEqual(P.validate(withMotion,deps),withMotion);
+const badMotion=copy(withMotion);badMotion.state.timeline.clips[0].motion.keys[0].zoom=99;reject(badMotion,'invalid clip framing');
+console.log('PASS source-anchored clip camera keys survive portable project validation');

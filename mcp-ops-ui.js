@@ -106,6 +106,7 @@ const MCPOperations=(()=>{
   return {revision:api.revision(),action:args.action,name:args.name,presets:library(),current:snapshot()};
  }
  async function call(name,args,api){
+  if(MCPVideoEditor.has(name))return MCPVideoEditor.call(name,args,api);
   if(MCPLyrics.has(name))return MCPLyrics.call(name,args,api,start);
   if(MCPLab.has(name))return MCPLab.call(name,args,api,start);
   if(MCPSpecialist.has(name))return MCPSpecialist.call(name,args,api,start);
@@ -143,5 +144,5 @@ const MCPOperations=(()=>{
    default:throw Error('Unknown editor operation');
   }
  }
- return {has:name=>names.has(name)||MCPSpecialist.has(name)||MCPLab.has(name)||MCPLyrics.has(name),call,active:jobs.active,signature:()=>[ProjectUI.mcpName(),$('cueSnap').checked,$('cueTolerance').value,...CueUI.historyCounts(),MCPSpecialist.signature(),MCPLab.signature(),MCPLyrics.signature()]};
+ return {has:name=>names.has(name)||MCPSpecialist.has(name)||MCPLab.has(name)||MCPLyrics.has(name)||MCPVideoEditor.has(name),call,active:jobs.active,signature:()=>[ProjectUI.mcpName(),$('cueSnap').checked,$('cueTolerance').value,...CueUI.historyCounts(),MCPSpecialist.signature(),MCPLab.signature(),MCPLyrics.signature()]};
 })();

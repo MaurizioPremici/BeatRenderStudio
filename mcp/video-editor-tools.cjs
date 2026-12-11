@@ -1,0 +1,15 @@
+'use strict';
+const M=require('../clip-motion');
+const id={type:'string',minLength:1,maxLength:150},time={type:'number',minimum:0,maximum:86400},bool={type:'boolean'},track={type:'integer',minimum:1,maximum:1000};
+const num=(minimum,maximum)=>({type:'number',minimum,maximum}),choice=(...values)=>({type:'string',enum:values}),obj=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
+const key=obj({time,zoom:num(1,2),panX:num(-1,1),panY:num(-1,1),ease:choice(...M.schema().easing)},['time','zoom','panX','panY','ease']);
+const motionSchema=obj({version:{type:'integer',enum:[1]},fit:choice(...M.schema().fits),keys:{type:'array',items:key,maxItems:100}},['version','fit','keys']);
+const op=(type,p,req)=>obj({type:{type:'string',const:type},...p},['type',...req]);
+const edits={oneOf:[op('ripple_delete',{clipId:id},['clipId']),op('ripple_trim',{clipId:id,in:time,out:time,speed:num(.25,4)},['clipId']),op('close_gaps',{track,keepLeading:bool},['track']),op('insert_gap',{track,time,duration:num(.04,60)},['track','time','duration']),op('fill_gap',{assetId:id,track,start:time,end:time},['assetId','track','start','end']),op('roll_cut',{leftId:id,rightId:id,time},['leftId','rightId','time']),op('split_all',{track,time},['time']),op('set_motion',{clipId:id,motion:{...motionSchema,type:['object','null']}},['clipId','motion']),op('motion_preset',{clipId:id,name:choice(...M.schema().presets)},['clipId','name'])]};
+const read=(name,description,p={})=>({name,description,inputSchema:obj(p),annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false}});
+module.exports={motionSchema,TOOLS:[
+ read('get_video_editor_schema','Read advanced timeline edit policies and source-anchored clip camera schema.'),
+ read('get_edit_analysis','Read visible timeline gaps and actual measured attack distances at adjacent cuts. Does not claim genre, beats or musical section labels.',{track,tolerance:num(.001,.5)}),
+ read('plan_rhythm_montage','Build a non-mutating, variable-length montage using measured PRISM attacks, local relative energy and actual media durations. Optional Ken Burns on stills and short style-specific FX regions. Inspect media first; use apply_montage to commit the reviewed plan. No semantic genre classification.',{start:time,end:time,assetIds:{type:'array',items:id,maxItems:64},minShot:num(.12,30),maxShot:num(.12,60),targetShot:num(.12,60),style:choice('clean','cinematic','techno','phonk','gabber'),motion:bool,replaceExisting:bool,track}),
+ {name:'apply_video_edits',description:'Atomic batch of ripple delete/trim, gap closure/insertion/fill, rolling cut, split across lanes, and clip camera keyframes. Fresh revision and authorized=true required. Lyrics, audio, cues, global FX and other lanes stay on original time; attached clip FX rebase. One native Undo transaction.',inputSchema:obj({revision:id,authorized:bool,operations:{type:'array',items:edits,maxItems:100}},['revision','authorized','operations']),annotations:{readOnlyHint:false,destructiveHint:true,openWorldHint:false}}
+]};

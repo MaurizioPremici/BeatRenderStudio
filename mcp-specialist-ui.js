@@ -3,7 +3,7 @@
 const MCPSpecialist=(()=>{
  const copy=x=>JSON.parse(JSON.stringify(x));
  const names=new Set(['get_performance','set_performance_controls','performance_action','get_performance_take','prepare_performance_export','get_drop_toolbox','set_drop_preset','drop_action','set_fx_lab_solo','fx_lab_action','start_fx_lab_warmup','get_workspace','set_workspace','select_timeline']);
- const panels=['themePicker','mediaPanel','audioDriverPanel','beatSync','visualControlsPanel','fxLabPanel','performanceToolbox','dropToolbox','spectrumOverlayPanel','visualizer','timelinePanel','clipEditor','lyricsPanel','spectraPanel','adaptivePanel','presetPanel','vignettePanel','spectrumPanel','audioMasterPanel','diagnosticPanel','exportPanel'];
+ const panels=['themePicker','mediaPanel','audioDriverPanel','beatSync','visualControlsPanel','fxLabPanel','performanceToolbox','dropToolbox','spectrumOverlayPanel','visualizer','timelinePanel','clipEditor','videoEditorPanel','lyricsPanel','spectraPanel','adaptivePanel','presetPanel','vignettePanel','spectrumPanel','audioMasterPanel','diagnosticPanel','exportPanel'];
  const takeInfo=t=>t?{start:t.start,end:t.end,keys:t.keys.length,pads:t.pads.length}:null;
  const perfState=()=>({recording:performanceIsRecording(),replay:performanceReplay(),take:takeInfo(liveTake),activeTake:takeInfo(recordingTake),controls:{effect:$('performanceEffect').value,intensity:Number($('performanceIntensity').value),duration:Number($('performanceDuration').value),cueSnap:$('cueSnap').checked,cueTolerance:Number($('cueTolerance').value)},audioMixPolicy:'Native visual REC/replay bypasses DJ and audio-master processing.'});
  const own=(o,k)=>Object.hasOwn(o,k);

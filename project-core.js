@@ -40,7 +40,7 @@ const ProjectCore=(()=>{
   function model(m){
    exact(m,['clips','regions','hiddenTracks','selected','selectedFX','selectedFXIds'],'timeline');const cids=new Set(),rids=new Set();
    for(const c of list(m.clips,1000,'clips')){
-    keys(c,['id','assetId','start','track','in','out','speed','fadeIn','fadeOut','fadeInType','fadeOutType'],'clip');
+    keys(c,['id','assetId','start','track','in','out','speed','fadeIn','fadeOut','fadeInType','fadeOutType','motion'],'clip');
     if(!id(c.id)||cids.has(c.id))fail('duplicate/invalid clip id');cids.add(c.id);d.timeline.validateClip(c,assets);
     for(const k of ['fadeIn','fadeOut'])if(c[k]!==undefined)num(c[k],0,MAX_TIME,'fade');
     for(const k of ['fadeInType','fadeOutType'])if(c[k]!==undefined&&!transitions.includes(c[k]))fail('invalid transition');

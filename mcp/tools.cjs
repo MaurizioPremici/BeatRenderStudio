@@ -7,7 +7,7 @@ const style={type:'string',enum:['black','white','wipe-left','wipe-right','wipe-
 const boolean={type:'boolean'};
 const obj=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
 const arr=(items,maxItems)=>({type:'array',items,maxItems});
-const clip=obj({ref:string,assetId:string,start:time,in:time,out:time,speed:{type:'number',minimum:.25,maximum:4},track,fadeIn:time,fadeOut:time,fadeInType:style,fadeOutType:style},['assetId','start','out']);
+const clip=obj({motion:require('./video-editor-tools.cjs').motionSchema,ref:string,assetId:string,start:time,in:time,out:time,speed:{type:'number',minimum:.25,maximum:4},track,fadeIn:time,fadeOut:time,fadeInType:style,fadeOutType:style},['assetId','start','out']);
 const effect=obj({key:string,clipId:{type:['string','null']},start:time,end:time,value:{type:'integer',minimum:0,maximum:100},mode:{type:'string',enum:['react','constant','both']},band:{type:'string',enum:['beat','bass','sub','mid','high']}},['key','start','end']);
 const op=(type,properties,required)=>obj({type:{type:'string',const:type},...properties},['type',...required]);
 const operations={oneOf:[op('insert',{clip},['clip']),op('remove',{clipId:string},['clipId']),op('split',{clipId:string,time,ref:string},['clipId','time']),op('move',{clipId:string,start:time,track},['clipId','start']),op('trim',{clipId:string,in:time,out:time,speed:clip.properties.speed},['clipId']),op('fade',{clipId:string,fadeIn:time,fadeOut:time,fadeInType:style,fadeOutType:style},['clipId']),op('resize_still',{clipId:string,edge:{type:'string',enum:['left','right']},delta:{type:'number',minimum:-86400,maximum:86400}},['clipId','edge','delta']),op('duplicate_clip',{clipId:string,start:time,track,ref:string},['clipId','start']),op('edit_effect',{effectId:string,start:time,end:time,clipId:{type:['string','null']},on:boolean,value:effect.properties.value,mode:effect.properties.mode,band:effect.properties.band},['effectId']),op('split_effect',{effectId:string,time},['effectId','time']),op('duplicate_effect',{effectId:string,start:time,clipId:{type:['string','null']}},['effectId','start']),op('transition',{track,time,style,duration:{type:'number',minimum:.04,maximum:60}},['track','time','style','duration']),op('effect',{effect},['effect']),op('remove_effect',{effectId:string},['effectId']),op('visibility',{track,visible:boolean},['track','visible'])]};
@@ -33,7 +33,7 @@ const TOOLS=[
  tool('redo','Redo one real editor timeline transaction. Fresh revision required.',obj({revision:string},['revision']),false,true),
  tool('open_export','Open the existing export panel. The user must review settings and click Export to choose a destination. Does not render or overwrite any file.',obj({}),false)
 ];
-TOOLS.push(...require('./full-control-tools.cjs'),...require('./operation-tools.cjs'),...require('./specialist-tools.cjs'),...require('./lab-tools.cjs'),...require('./lyrics-tools.cjs'));
+TOOLS.push(...require('./full-control-tools.cjs'),...require('./operation-tools.cjs'),...require('./specialist-tools.cjs'),...require('./lab-tools.cjs'),...require('./lyrics-tools.cjs'),...require('./video-editor-tools.cjs').TOOLS);
 const NAMES=new Set(TOOLS.map(t=>t.name));
 // Minimal validation of the JSON Schema subset used above, no dependencies.
 function validate(schema,v,path='arguments'){

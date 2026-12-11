@@ -41,7 +41,7 @@ ok(app.includes("samples=indices.map(i=>frameModel(start+i/fps).args)"),'same na
 ok(app.includes("activeRenderer.drawLyrics?.(args.at(-1)?.lyrics,true,true)")&&app.includes('activeRenderer.draw(...args)'),'blank and visible render paths');
 ok(app.includes('lyrics:typeof lyricsExport'), 'export text is frozen at export start');
 const html=read('index.html');ok(html.includes('id="lyricsTrack"')&&html.includes('id="lyricsWords"'));ok(html.indexOf('src="lyrics-core.js"')<html.indexOf('src="renderer.js"'));ok(html.indexOf('src="lyrics-ui.js"')<html.indexOf('src="mcp-ops-ui.js"'));
-eq(new Set(TOOLS.map(t=>t.name)).size,90);
+eq(new Set(TOOLS.map(t=>t.name)).size,94);
 validateCall('start_lyrics_transcription',{revision:'r:1',start:1,end:3,language:'it',replaceExisting:false});
 validateCall('edit_lyrics',{revision:'r:1',operations:[{type:'word',id:'test-cue',index:0,start:1.2,end:1.4},{type:'style',style:{font:'impact',size:10,animation:'karaoke'}}]});
 bad(()=>validateCall('start_lyrics_transcription',{revision:'r:1',replaceExisting:false,path:'/tmp/song.wav'}),/unexpected/);
