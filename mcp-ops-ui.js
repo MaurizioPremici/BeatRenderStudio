@@ -5,14 +5,14 @@ const MCPOperations=(()=>{
  const names=new Set(['start_media_import','start_video_download','remove_media','start_project_operation','start_export','get_jobs','get_job','cancel_job','get_project_status','edit_cues','get_preset_library','get_preset','preset_action','diagnostics_start','diagnostics_stop','get_diagnostic_report']);
  const copy=x=>JSON.parse(JSON.stringify(x));
  const summary=a=>({id:a.id,name:a.name,kind:a.kind==='image'?'image':'video',duration:a.duration,width:a.width,height:a.height});
- function ready(args,revision){
+ function ready(args,revision,allowReplay=false){
   if(revision()!==args.revision)throw Error('Editor changed before job start; read get_state and review');
-  if(exporting||timeline.importing||performanceIsRecording()||performanceReplay()||ProjectUI.busy()||DiagnosticUI.live()||SpectraUI.running())throw Error('Stop active editor operations before starting this job');
+  if(exporting||timeline.importing||performanceIsRecording()||(!allowReplay&&performanceReplay())||ProjectUI.busy()||DiagnosticUI.live()||SpectraUI.running())throw Error('Stop active editor operations before starting this job');
  }
- function start(kind,args,api,work,cancel){
-  api.requireRevision(args);
+ function start(kind,args,api,work,cancel,allowReplay=false){
+  api.requireRevision(args,{allowReplay});
   if(DiagnosticUI.live()||SpectraUI.running()||ProjectUI.busy())throw Error('Stop diagnostics, Spectra or project operations first');
-  return jobs.start(kind,async ctx=>{ready(args,api.revision);return work(ctx)},{cancel});
+  return jobs.start(kind,async ctx=>{ready(args,api.revision,allowReplay);return work(ctx)},{cancel});
  }
  function publicURL(raw){
   let u;try{u=new URL(raw)}catch{throw Error('Invalid video URL')}
@@ -106,6 +106,7 @@ const MCPOperations=(()=>{
   return {revision:api.revision(),action:args.action,name:args.name,presets:library(),current:snapshot()};
  }
  async function call(name,args,api){
+  if(MCPSpecialist.has(name))return MCPSpecialist.call(name,args,api,start);
   switch(name){
    case 'get_jobs':return {active:jobs.active(),jobs:jobs.list()};
    case 'get_job':return jobView(args.jobId);
@@ -128,7 +129,7 @@ const MCPOperations=(()=>{
      const old=ExportUI.report()?.id;ctx.progress({phase:'preparing'});await nativeExport();const report=ExportUI.report();
      if(!report||report.id===old||!['done','canceled','failed'].includes(report.status))throw Error('No new completed native export report: '+$('status').textContent);
      return {status:report.status,report,...(report.status==='failed'?{error:report.failure?.message??'Export failed'}:{})};
-    },()=>{$('cancel').onclick()});
+    },()=>{$('cancel').onclick()},true);
    }
    case 'edit_cues':{api.requireRevision(args);const result=CueUI.mcpEdit(args.operations);return {...result,revision:api.revision()}}
    case 'get_preset_library':return {revision:api.revision(),current:snapshot().name,presets:library()};
@@ -140,5 +141,5 @@ const MCPOperations=(()=>{
    default:throw Error('Unknown editor operation');
   }
  }
- return {has:name=>names.has(name),call,active:jobs.active,signature:()=>[ProjectUI.mcpName(),$('cueSnap').checked,$('cueTolerance').value,...CueUI.historyCounts()]};
+ return {has:name=>names.has(name)||MCPSpecialist.has(name),call,active:jobs.active,signature:()=>[ProjectUI.mcpName(),$('cueSnap').checked,$('cueTolerance').value,...CueUI.historyCounts(),MCPSpecialist.signature()]};
 })();

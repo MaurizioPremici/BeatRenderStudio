@@ -12,10 +12,31 @@ function performanceRefresh(){const rec=performanceIsRecording(),available=!!liv
 function performanceTick(){if(!recordingTake)return;try{if(!PerformanceCore.capture(recordingTake,audio.currentTime,performanceVisualState()))performanceStop('Seek ended the take');else performanceRefresh()}catch(e){performanceStop(e.message)}}
 function performanceStop(reason){if(!recordingTake)return;const take=recordingTake;recordingTake=null;if(take.end-take.start>=.1){liveTake=take;$('performanceReplay').checked=true}else $('performanceReplay').checked=!!liveTake;syncAudioMix();performanceRefresh();enabled();if(reason)performanceStatus($('performanceStatus').textContent+' · '+reason)}
 function performanceAudioSettings(){return performanceReplay()||performanceIsRecording()?{bassBoost:0,kickBoost:0,masterVolume:100}:{...audioMixSettings(),...(typeof DJMixer!=='undefined'?{dj:DJMixer.audioSettings()}:{})}}
+async function performanceToggle({mcp=false,confirmed=false}={}){
+ const fail=message=>{if(mcp)throw Error(message);performanceStatus(message)};
+ if(exporting||timeline.importing||typeof AdaptiveUI!=='undefined'&&AdaptiveUI.isEnabled()||typeof SpectraUI!=='undefined'&&SpectraUI.running()||typeof FXLabUI!=='undefined'&&FXLabUI.inUse()||typeof SpectrumOverlayUI!=='undefined'&&SpectrumOverlayUI.inUse())return fail('Stop incompatible visual modules, import or export first');
+ if(recordingTake){performanceTick();performanceStop();audio.pause();return}
+ if(!audioReady||!timeline.clips.length||prismDriverBlocked())return fail('REC requires ready music, analysis and clips');
+ if(audio.duration-audio.currentTime<.1)return fail('Move playhead earlier');
+ if(liveTake&&!(mcp?confirmed:confirm('Replace the recorded take?'))){if(mcp)throw Error('Explicit confirmation required to replace recorded take');return}
+ transport.loop=false;$('performanceReplay').checked=false;recordingTake=PerformanceCore.start(audio.currentTime,performanceVisualState());syncAudioMix();performanceRefresh();enabled();
+ try{await audio.play()}catch(e){performanceStop(e.message);if(mcp)throw e}
+}
+function performanceHit(mcp=false){
+ if(exporting||timeline.importing||!audioReady){if(mcp)throw Error('Pad unavailable');return}
+ try{
+  const pressedAt=audio.currentTime,snap=typeof CueUI!=='undefined'?CueUI.snap(pressedAt,recordingTake):{time:pressedAt,id:null},t=snap.time,limit=audio.duration,key=$('performanceEffect').value;
+  let r;if(key==='drop'){const p=DropCore.validate(JSON.parse($('dropJSON').value));r=DropCore.region(p,t,limit,tlId())}
+  else{const name=FX.find(f=>f[0]===key)?.[1];if(!name)throw Error('Unknown pad effect');r=PerformanceCore.padRegion(key,name,Number($('performanceIntensity').value),Number($('performanceDuration').value),t,limit,tlId())}
+  if(recordingTake){performanceTick();if(!recordingTake)throw Error('REC ended before pad capture');PerformanceCore.pad(recordingTake,r);if(typeof CueUI!=='undefined')CueUI.consume(recordingTake,snap.id);performanceRefresh()}
+  else{if(timeline.regions.length>=100)throw Error('Maximum 100 FX regions');tlEdit(()=>{timeline.regions.push(r);timeline.selected=null;timeline.selectedFX=r.id})}
+  return r;
+ }catch(e){performanceStatus(e.message);if(mcp)throw e}
+}
 function initPerformance(){
  const picker=$('performanceEffect');picker.append(make('option',{value:'drop'},'Current Drop preset'));for(const [key,name] of FX)picker.append(make('option',{value:key},name));
- $('performanceRec').onclick=async()=>{if(exporting||timeline.importing||typeof AdaptiveUI!=='undefined'&&AdaptiveUI.isEnabled()||typeof SpectraUI!=='undefined'&&SpectraUI.running()||typeof FXLabUI!=='undefined'&&FXLabUI.inUse()||typeof SpectrumOverlayUI!=='undefined'&&SpectrumOverlayUI.inUse())return;if(recordingTake){performanceTick();performanceStop();audio.pause();return}if(!audioReady||!timeline.clips.length||prismDriverBlocked())return;if(audio.duration-audio.currentTime<.1){performanceStatus('Move playhead earlier');return}if(liveTake&&!confirm('Replace the recorded take?'))return;transport.loop=false;$('performanceReplay').checked=false;recordingTake=PerformanceCore.start(audio.currentTime,performanceVisualState());syncAudioMix();performanceRefresh();enabled();try{await audio.play()}catch(e){performanceStop(e.message)}};
- $('performancePad').onclick=()=>{if(exporting||timeline.importing||!audioReady)return;try{const pressedAt=audio.currentTime,snap=typeof CueUI!=='undefined'?CueUI.snap(pressedAt,recordingTake):{time:pressedAt,id:null},t=snap.time,limit=audio.duration,key=picker.value;let r;if(key==='drop'){const p=DropCore.validate(JSON.parse($('dropJSON').value));r=DropCore.region(p,t,limit,tlId())}else{r=PerformanceCore.padRegion(key,FX.find(f=>f[0]===key)[1],Number($('performanceIntensity').value),Number($('performanceDuration').value),t,limit,tlId())}if(recordingTake){performanceTick();if(recordingTake){PerformanceCore.pad(recordingTake,r);if(typeof CueUI!=='undefined')CueUI.consume(recordingTake,snap.id)}performanceRefresh()}else{if(timeline.regions.length>=100)throw Error('Maximum 100 FX regions');tlEdit(()=>{timeline.regions.push(r);timeline.selected=null;timeline.selectedFX=r.id})}}catch(e){performanceStatus(e.message)}};
+ $('performanceRec').onclick=()=>performanceToggle();
+ $('performancePad').onclick=()=>performanceHit();
  $('performanceReplay').onchange=()=>{if(typeof AdaptiveUI!=='undefined'&&AdaptiveUI.isEnabled()||typeof FXLabUI!=='undefined'&&FXLabUI.inUse()||typeof SpectrumOverlayUI!=='undefined'&&SpectrumOverlayUI.inUse())$('performanceReplay').checked=false;syncAudioMix();performanceRefresh()};$('performanceClear').onclick=()=>{liveTake=null;$('performanceReplay').checked=false;syncAudioMix();performanceRefresh()};
  $('performanceExport').onclick=()=>{if(!liveTake||recordingTake||exporting||prismDriverBlocked()||typeof AdaptiveUI!=='undefined'&&AdaptiveUI.isEnabled()||typeof FXLabUI!=='undefined'&&FXLabUI.inUse()||typeof SpectrumOverlayUI!=='undefined'&&SpectrumOverlayUI.inUse())return;$('performanceReplay').checked=true;syncAudioMix();$('start').value=String(liveTake.start);$('end').value=String(liveTake.end);$('export').click()};
  $('performanceSave').onclick=()=>{if(!liveTake)return;const url=URL.createObjectURL(new Blob([JSON.stringify(liveTake,null,2)],{type:'application/json'}));const a=make('a',{href:url,download:'BeatRender-performance.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};

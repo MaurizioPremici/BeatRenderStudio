@@ -73,6 +73,26 @@ const FXLabUI=(()=>{
  function resetAll(){if(busy()||!confirm('Reset every FX LAB effect?'))return;
   if(director()){for(const id of L.ids)AdaptiveUI.updateOverride('fxLab',id,L.defaults(id,false))}else config.effects={};
   solo=null;rebuild();enabled();readJSON();note('FX LAB reset; release overrides to resume director')}
+ function mcpSolo(id){
+  if(busy()||warming)throw Error('FX LAB busy');
+  if(id!==null&&!L.ids.includes(id))throw Error('Unknown FX LAB shader');
+  if(id!==null&&!config.enabled)throw Error('Enable FX LAB master before Solo');
+  if(id!==null){const s=current(id);if(!s.on&&!lastLevels[id]){s.on=true;commit(id,s)}}
+  solo=id;rebuild();refresh();enabled();readJSON();
+ }
+ async function warmup(progress=()=>{},canceled=()=>false){
+  if(warming||busy()||!renderer)throw Error('FX LAB warm-up unavailable');
+  warming=true;refresh();let compiled=0;
+  try{
+   for(const id of L.ids){
+    if(canceled())return {status:'canceled',compiled,total:L.ids.length};
+    if(busy())throw Error('Warm-up interrupted by editor state');
+    renderer.prepareLab([id]);compiled++;note('Compiled '+compiled+' / '+L.ids.length);progress({phase:'shader_compile',compiled,total:L.ids.length,shader:id});
+    await new Promise(r=>setTimeout(r,0));
+   }
+   note(compiled+' / '+L.ids.length+' shaders compiled on this GPU');return {status:'done',compiled,total:L.ids.length};
+  }finally{warming=false;refresh()}
+ }
  function init(){
   by('fxLabPanel').addEventListener('toggle',()=>{if(by('fxLabPanel').open)rebuild()});
   by('labMaster').onchange=()=>{if(busy())return;config.enabled=by('labMaster').checked;solo=null;refresh();enabled();readJSON()};
@@ -84,9 +104,9 @@ const FXLabUI=(()=>{
   by('labLoadBlock').onclick=()=>{try{const s=localStorage.getItem('BeatRender.fxLab.block.v1');if(!s)throw Error('No saved FX LAB block');applyBlock(JSON.parse(s))}catch(e){note(e.message)}};
   for(let i=0;i<quick.length;i++)by('labQuick').append(make('option',{value:String(i)},quick[i][0]));
   by('labQuickApply').onclick=()=>{try{const [name,ids]=quick[Number(by('labQuick').value)];applyBlock({version:1,enabled:true,effects:Object.fromEntries(ids.map((id,i)=>[id,{...L.defaults(id,true),amount:[55,36,23][i]}]))});note(name+' applied')}catch(e){note(e.message)}};
-  by('labWarm').onclick=async()=>{if(warming||busy()||!renderer)return;warming=true;refresh();try{for(let i=0;i<L.ids.length;i++){if(busy())throw Error('Warm-up interrupted by editor state');renderer.prepareLab([L.ids[i]]);note('Compiled '+(i+1)+' / 50');await new Promise(r=>setTimeout(r,0))}note('50 / 50 shaders compiled on this GPU')}catch(e){note(e.message)}finally{warming=false;refresh()}};
+  by('labWarm').onclick=async()=>{if(warming||busy()||!renderer)return;try{await warmup()}catch(e){note(e.message)}};
   refresh();
  }
  window.addEventListener('DOMContentLoaded',init);
- return {snapshot,set,clear,base,filter,inUse,assertAvailable,rebuild,refresh,show,soloActive:()=>!!solo};
+ return {snapshot,set,clear,base,filter,inUse,assertAvailable,rebuild,refresh,show,soloActive:()=>!!solo,soloId:()=>solo,mcpSolo,mcpWarmup:warmup};
 })();

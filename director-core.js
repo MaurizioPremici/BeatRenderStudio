@@ -42,6 +42,33 @@ const DirectorCore=(()=>{
     case 'split':keys(op,['type','clipId','time','ref'],'split');{const c=find(op.clipId),newId=id(),time=number(op.time,0,limits(s),'split time');clips=T.split(clips,time,newId,c.id);splitMap={[c.id]:newId};if(op.ref!==undefined){const ref=text(op.ref,'clip reference');if(refs.has(ref))fail('Duplicate clip reference');refs.set(ref,newId)}}break;
     case 'move':keys(op,['type','clipId','start','track'],'move');{const c=find(op.clipId);c.start=number(op.start,0,limits(s),'clip start');c.track=integer(op.track??c.track,1,1000,'track')}break;
     case 'trim':keys(op,['type','clipId','in','out','speed'],'trim');{const c=find(op.clipId);if(op.in!==undefined)c.in=number(op.in,0,86400,'source in');if(op.out!==undefined)c.out=number(op.out,0,86400,'source out');if(op.speed!==undefined)c.speed=number(op.speed,.25,4,'speed')}break;
+    case 'fade':{
+     keys(op,['type','clipId','fadeIn','fadeOut','fadeInType','fadeOutType'],'fade');const c=find(op.clipId);
+     if(!['fadeIn','fadeOut','fadeInType','fadeOutType'].some(k=>Object.hasOwn(op,k)))fail('Empty fade edit');
+     for(const edge of ['In','Out']){const k='fade'+edge,t=k+'Type';if(op[k]!==undefined)c[k]=number(op[k],0,Math.min(60,T.duration(c)),'fade duration');if(op[t]!==undefined){if(!transitions.includes(op[t]))fail('Invalid transition');c[t]=op[t]}}break
+    }
+    case 'resize_still':{
+     keys(op,['type','clipId','edge','delta'],'resize still');const c=find(op.clipId),next=T.resizeStill(clips,c.id,op.edge,number(op.delta,-86400,86400,'resize delta'),s.assets);
+     validateClip(next,s.assets,limits(s));clips=clips.map(x=>x.id===c.id?next:x);regions=T.resizeStillRegions(regions,next);break
+    }
+    case 'duplicate_clip':{
+     keys(op,['type','clipId','start','track','ref'],'duplicate clip');const c=find(op.clipId),b=T.bounds(clips).find(x=>x.c.id===c.id),newId=id(),start=number(op.start,0,limits(s),'clip start'),lane=integer(op.track??c.track,1,1000,'track'),next={...c,id:newId,start,track:lane};
+     validateClip(next,s.assets,limits(s));if(op.ref!==undefined){const ref=text(op.ref,'clip reference');if(refs.has(ref))fail('Duplicate clip reference');refs.set(ref,newId)}
+     regions.push(...regions.filter(r=>r.clipId===c.id).map(r=>({...clone(r),id:id(),clipId:newId,start:start+r.start-b.start,end:start+r.end-b.start})));clips.push(next);break
+    }
+    case 'edit_effect':{
+     keys(op,['type','effectId','start','end','clipId','on','value','mode','band'],'edit effect');const r=regions.find(x=>x.id===op.effectId);if(!r)fail('Unknown effect region');
+     if(!['start','end','clipId','on','value','mode','band'].some(k=>Object.hasOwn(op,k)))fail('Empty effect edit');
+     const clipId=Object.hasOwn(op,'clipId')?op.clipId===null?null:getId(op.clipId):r.clipId??null,b=clipId&&T.bounds(clips).find(x=>x.c.id===clipId);
+     if(clipId&&!b)fail('Unknown effect clip');const lo=b?b.start:0,hi=b?b.end:(s.audioDuration>0?s.audioDuration:T.total(clips));
+     const start=number(op.start??r.start,lo,hi,'effect start'),end=number(op.end??r.end,start+MIN,hi,'effect end');
+     const settings=['on','value','mode','band'].filter(k=>Object.hasOwn(op,k));
+     if(settings.length&&!r.settings)fail('Use the native Drop/Pad operation for payload changes');
+     const next={...r,start,end,clipId};
+     if(r.settings){const v={...r.settings};for(const k of settings)v[k]=op[k];if(typeof v.on!=='boolean'||!['constant','react','both'].includes(v.mode)||!bands.includes(v.band))fail('Invalid effect setting');integer(v.value,0,100,'effect intensity');next.settings=v}
+     regions=regions.map(x=>x.id===r.id?next:x);break
+    }
+    case 'split_effect':keys(op,['type','effectId','time'],'split effect');regions=T.splitRegion(regions,op.effectId,number(op.time,0,limits(s),'split time'),id());break;
     case 'transition':keys(op,['type','track','time','style','duration'],'transition');{const lane=integer(op.track,1,1000,'track');clips=T.transitionAtCut(clips,lane,number(op.time,0,limits(s),'cut time'),op.style,number(op.duration,.04,60,'transition duration'),.001)}break;
     case 'effect':keys(op,['type','effect'],'effect operation');regions.push(effectFrom(op.effect,clips,s,catalog,id(),refs));break;
     case 'remove_effect':keys(op,['type','effectId'],'remove effect');if(!regions.some(r=>r.id===op.effectId))fail('Unknown effect region');regions=regions.filter(r=>r.id!==op.effectId);break;

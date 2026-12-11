@@ -86,7 +86,15 @@ const MCPFullControl=(()=>{
  }
  const names=new Set(['get_visual_state','get_editor_schema','get_global_effects','get_color_grading','get_fx_lab','get_director','get_editor_controls','get_dj_mixer','set_dj_mixer','get_transport','transport_action','diagnose_project','get_export_report',...visualNames]);
  async function call(name,args,{revision,idle,requireRevision}){
-  if(visualNames.has(name)){requireRevision(args);return commitVisual(name,args,revision)}
+  if(visualNames.has(name)){
+   // Native REC deliberately allows live visual sliders, but no audio mix,
+   // driver, media, export or incompatible adaptive modules.
+   const liveKeys=new Set(['showVisualizer','ringMode','elasticAmount','kickImpact','subGain','kickAttack','kickDecay','shapeDistortion','coreOpacity','orbitSpeed','ringColor','ringSize','ringWidth','ringResponse','ringGlow','ringX','ringY','logoScale','logoOpacity','sensitivity','softVignette','prismAttack','prismHold','prismDecay','beatMode','beatBpm','beatPhase','beatOffset','fit','zoom','panX','panY']);
+   const allowRecording=name==='set_global_effects'||name==='set_color_grading'||name==='set_editor_controls'&&Object.keys(args.controls??{}).every(k=>liveKeys.has(k));
+   requireRevision(args,{allowRecording});const result=commitVisual(name,args,revision);
+   if(typeof performanceIsRecording==='function'&&performanceIsRecording())performanceTick();
+   return result
+  }
   const rev=()=>resultRevision(revision);
   switch(name){
    case 'get_visual_state':{const p=current();return {...rev(),...p,director:p.director??null,fxLabSolo:FXLabUI.soloActive()}}
