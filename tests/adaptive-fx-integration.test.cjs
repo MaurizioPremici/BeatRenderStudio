@@ -20,7 +20,24 @@ regions=[];conf=null;eq(render(energy,15,st).effects,P.effectLevels(FX,st.fx,ene
 conf=config;rec=true;ok(render(energy,15,st).adaptive===null,"REC exclusion");rec=false;replay=true;ok(render(energy,15,st).adaptive===null,"replay exclusion");replay=false;
 const i=FX.findIndex(x=>x[0]==="ring");conf=A.validate({version:1,mode:"manual",cues:[{start:0,end:20,effects:{ring:{value:90,mode:"constant"}}}]},FX,COLORS);
 ok(render(energy,15,{...st,showVisualizer:false}).effects[i]===0,"ring master switch");ok(Math.abs(render(energy,15,st).effects[i]-.9)<1e-10,"ring on");
-ok(app.includes("resolveVisualEffects(energy,t,state,sampleTime)"),"preview wiring");ok(app.includes("const visual=resolveVisualEffects(energy,t,state),effects=visual.effects,colors=visual.colors;"),"native export wiring");
+ok(app.includes("resolveVisualEffects(energy,t,state,sampleTime)"),"preview wiring");
+// Execute the current native frame model itself, not an obsolete string literal.
+// Both the GPU probe and production export consume frameModel, including actual Director output.
+const modelAt=app.indexOf("  function frameModel(t){"),modelEnd=app.indexOf("\n  let probe=",modelAt);
+ok(modelAt>=0&&modelEnd>modelAt,"native frame model exists");
+const modelSource=app.slice(modelAt,modelEnd),frameState={...st,response:{gain:1},fit:'cover',zoom:1,panX:0,panY:0,ring:{},vignette:0};
+const renderClips=[{id:'clip',assetId:'fixture',start:0,track:1,in:0,out:30,speed:1}];
+const model=new Function("performanceVisual","sampleDrivenSpectrum","spectrum","fps","reactiveEnergy","resolveVisualEffects","TimelineCore","renderClips","applySensitivity","DropCore","performanceRegions","songGeneration",modelSource+"\nreturn frameModel;")(()=>frameState,()=>({...energy,bands:[.1,.2,.3,.4]}),spectrum,30,O.reactiveEnergy,render,T,renderClips,O.applySensitivity,D,()=>regions,1);
+conf=config;regions=[];
+const expected=render(energy,15,frameState),native=model(15);
+eq(native.args[1],expected.colors,"native export receives actual Director grade");
+eq(native.args[2],expected.effects,"native export receives actual Director effects");
+eq(native.args[0],15,"native export samples requested source time");
+ok(native.hit?.clip.id==="clip","native export selects actual timeline clip");
+conf=null;eq(model(15).args[2],P.effectLevels(FX,st.fx,energy),"native export preserves legacy effect path");
+ok(app.includes("samples=indices.map(i=>frameModel(start+i/fps).args)"),"GPU parity probe uses native frame model");
+ok(app.includes("{hit,args}=frameModel(t)")&&app.includes("activeRenderer.draw(...args)"),"production native export consumes frame model");
+
 // Independent keyframe easing.
 const keys=[[0,0],[4,100]];eq(A.valueAt({keyframes:keys,interpolation:'step'},3),0,'step');eq(A.valueAt({keyframes:keys,interpolation:'step'},4),100,'step boundary');eq(A.valueAt({keyframes:keys,interpolation:'linear'},1),25,'linear');eq(A.valueAt({keyframes:keys,interpolation:'smooth'},1),15.625,'smooth');reject(()=>A.validate({version:1,mode:'manual',cues:[{start:0,end:4,effects:{wave:{interpolation:'bad'}}}]},FX,COLORS));
 // Actual OfflineSpectrum on synthetic PCM. Not a recording or a perceptual test.
