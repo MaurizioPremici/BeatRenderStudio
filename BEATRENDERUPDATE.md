@@ -1,5 +1,13 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## Correzione collaudo installazione Mac — 12/12/2026
+
+Evidenze fornite dall'utente, install-k0Q0moXp al commit 456b40796fd024691fc5f381649ad116bcca134a: regressioni 41/43 PASS (anche tutti i sei gruppi legacy precedentemente in errore); smoke Electron 7/8 PASS, 94 tool scoperti, modello Whisper small verificato, parlato sintetico 12 parole/2 blocchi (tutti i tempi stimati; non prova del cantato), taglio misurato con delta 0 ms su fixture, correzione/undo/redo, preview JPEG A/B, export MP4 1080p30 H264 VideoToolbox + AAC con 30 fotogrammi e differenza 114185 pixel su frame decodificato. Sorgenti fixture invariati. Tempi export 1.716 s senza testo, 1.068 s con testo, campioni singoli con possibile warmup: nessuna conclusione di velocita.
+
+FAIL regressione PRISM: confronto tra /var e /private/var; correggere le aspettative con realpath senza allentare la protezione traversal/symlink. FAIL test Director stdio: directory fixture ancora .beatrender-mcp, server usa .beatrender-mcp-010; derivare il basename dal contratto sessionDir e verificare isError prima di parsare JSON. FAIL portable_project: job open risultava done (altrimenti il runner sarebbe fallito prima dell'attesa), ma il gate aspettava lo stato PRISM precedente dopo reset. In Classic l'analisi derivata parte solo su richiesta. Verificare driver, durata, clip, lyrics, quindi invocare analyze_music esplicitamente, attendere ready, verificare nuovamente il progetto. Causa del timeout coerente con sorgente, da confermare nel nuovo run. Corretto anche appVersion dei report export (0.9.8 obsoleto). Nessuna modifica al renderer, encoder, Whisper o modello dati. Installer resume opzionale riusa Electron e venv gia verificati e modello esistente con checksum, senza nuova installazione dipendenze; tutti i gate restano obbligatori. Rilancio nativo richiesto prima di registrare Hermes. Stabile e ramo 0.9.9 invariati.
+
+---
+
 ## Installer candidato 0.9.10 — 12/12/2026
 
 Corretto il gate di identità del runner: usa get_state, non un tool fittizio identity. Log nativo visibile durante il test. Installer online esegue build, regressioni e smoke nativo isolato prima di modificare la registrazione Hermes. Nessun PASS nativo della 0.9.10 è ancora attestato; i font sono famiglie di sistema e il modello Whisper è scaricato al momento dell'installazione. Versione 0.9.9 e stabile conservate.

@@ -120,12 +120,20 @@ async function runSuite(w,report){
  });
  await t('portable_project',async()=>{
   const before=await state(),textBefore=(await call('get_lyrics')).cues;
+  A.equal(before.audio.prismStatus,'ready','Expected completed rhythm analysis before saving');
   pick('save','lyrics-editor.beatrender');await job('start_project_operation',{operation:'save_as',authorized:true});
   await wcall('edit_lyrics',{operations:[{type:'enable',enabled:false}]});
-  pick('open','lyrics-editor.beatrender');await job('start_project_operation',{operation:'open',authorized:true,discardUnsaved:true});
-  const after=await until(async()=>{const q=await state();return q.audio.ready&&!q.busy&&q.audio.prismStatus===before.audio.prismStatus&&q;},60000,'project reopen');
-  A.deepEqual(after.clips,before.clips);const l=await call('get_lyrics');A.deepEqual(l.cues,textBefore);A.equal(l.enabled,true);
-  return {archiveBytes:fs.statSync(own('lyrics-editor.beatrender')).size,sha256:hash(own('lyrics-editor.beatrender')),lyrics:true,motion:true};
+  pick('open','lyrics-editor.beatrender');const opened=await job('start_project_operation',{operation:'open',authorized:true,discardUnsaved:true});
+  const restored=await until(async()=>{const q=await state();return q.audio.ready&&!q.busy&&q;},10000,'project media ready');
+  A.equal(restored.audio.driver,before.audio.driver);A.equal(restored.audio.duration,before.audio.duration);A.deepEqual(restored.clips,before.clips);
+  const l=await call('get_lyrics');A.deepEqual(l.cues,textBefore);A.equal(l.enabled,true);
+  // PRISM is derived data, not saved in the project archive. Classic mode
+  // intentionally leaves it idle until an explicit analyze_music request.
+  const initialPrismStatus=restored.audio.prismStatus;
+  const analysis=await until(async()=>{const q=await call('analyze_music',{start:0,end:6,maxEvents:32});if(q.status==='failed')throw Error('Restored PRISM analysis failed: '+q.detail);return q.status==='ready'&&q;},60000,'regenerated PRISM after project reopen');
+  A.ok(analysis.events.length>0&&analysis.windows.length>0);
+  const after=await state();A.equal(after.audio.prismStatus,'ready');A.deepEqual(after.clips,before.clips);A.deepEqual((await call('get_lyrics')).cues,textBefore);
+  return {archiveBytes:fs.statSync(own('lyrics-editor.beatrender')).size,sha256:hash(own('lyrics-editor.beatrender')),openStatus:opened.status,driver:restored.audio.driver,initialPrismStatus,finalPrismStatus:after.audio.prismStatus,attacks:analysis.events.length,lyrics:true,motion:true};
  });
  await t('actual_mp4_overlay',async()=>{
   await wcall('set_audio_driver',{driver:'classic'});await wcall('set_editor_controls',{controls:{start:0,end:1,fps:'30',format:'0',codec:'mp4'}});

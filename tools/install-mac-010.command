@@ -36,8 +36,13 @@ fi
 [[ -n "$WHISPER" && -x "$WHISPER" ]] || { echo "whisper-cli non disponibile"; exit 1; }
 NODE="$(command -v node)"
 echo "Node: $(node --version) / Whisper: $WHISPER"
-echo "Installo il runtime applicativo..."
-npm install --include=dev --no-audit --no-fund
+if [[ "${BR_INSTALL_REUSE:-0}" == 1 ]]; then
+  echo "Riutilizzo il runtime gia installato; verifico Electron."
+  node -e 'const p=require("./package.json"),e=require("./node_modules/electron/package.json");if(e.version!==p.devDependencies.electron)throw Error("Electron installato non corrisponde al candidato")'
+else
+  echo "Installo il runtime applicativo..."
+  npm install --include=dev --no-audit --no-fund
+fi
 ELECTRON="$ROOT/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron"
 [[ -x "$ELECTRON" ]] || { echo "Electron non installato"; exit 1; }
 npm run build:prism
@@ -64,8 +69,12 @@ fi
 export BEATRENDER_WHISPER_CLI="$WHISPER" BEATRENDER_LYRICS_MODEL="$MODEL"
 echo "Modello verificato: $MODEL_SHA"
 mkdir -p "$ROOT/.install-runtime"
-python3 -m venv "$ROOT/.install-runtime/python"
-"$ROOT/.install-runtime/python/bin/python" -m pip install --disable-pip-version-check --no-cache-dir 'ruamel.yaml==0.18.6'
+if [[ "${BR_INSTALL_REUSE:-0}" == 1 ]]; then
+  "$ROOT/.install-runtime/python/bin/python" -c 'from ruamel.yaml import __version__; assert __version__ == "0.18.6"'
+else
+  python3 -m venv "$ROOT/.install-runtime/python"
+  "$ROOT/.install-runtime/python/bin/python" -m pip install --disable-pip-version-check --no-cache-dir 'ruamel.yaml==0.18.6'
+fi
 echo "Collaudo regressioni..."
 REG=0
 "$NODE" "$ROOT/tools/qa-regression.cjs" "$EVIDENCE/regression" || REG=$?

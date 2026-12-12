@@ -5,8 +5,8 @@ const {assetPath,serve,windowBounds}=require('../desktop/prism-window.cjs'),{sou
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'beat-prism-'));
  try{
  fs.mkdirSync(path.join(tmp,'assets'));fs.writeFileSync(path.join(tmp,'index.html'),'<html></html>');fs.writeFileSync(path.join(tmp,'assets','bundle.js'),'/* local */');fs.writeFileSync(path.join(tmp,'.private'),'secret');fs.symlinkSync(__filename,path.join(tmp,'assets','outside.js'));
- assert.equal(assetPath('prismapp://lab/index.html',tmp),path.join(tmp,'index.html'));
- assert.equal(assetPath('prismapp://lab/assets/bundle.js',tmp),path.join(tmp,'assets','bundle.js'));
+ assert.equal(assetPath('prismapp://lab/index.html',tmp),fs.realpathSync(path.join(tmp,'index.html')));
+ assert.equal(assetPath('prismapp://lab/assets/bundle.js',tmp),fs.realpathSync(path.join(tmp,'assets','bundle.js')));
  for(const u of ['https://lab/index.html','prismapp://other/index.html','prismapp://lab/%2eprivate','prismapp://lab/assets/%2e%2e%2f%2eprivate','prismapp://lab/assets/outside.js','prismapp://lab/assets/no.js','prismapp://lab/%ZZ'])assert.equal(assetPath(u,tmp),null,u);
  const response=serve({url:'prismapp://lab/assets/bundle.js',method:'GET'},tmp);assert.equal(response.status,200);assert.equal(await response.text(),'/* local */');assert.ok(response.headers.get('Content-Security-Policy').includes("script-src 'self'"));assert.equal(serve({url:'prismapp://lab/index.html',method:'POST'},tmp).status,405);
  const a={id:1,workArea:{x:0,y:0,width:1280,height:800}},b={id:2,workArea:{x:1280,y:0,width:1920,height:1080}};
