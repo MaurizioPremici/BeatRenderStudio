@@ -90,7 +90,7 @@ async function runSuite(w,report){
   return {words:l.words,blocks:l.blocks,estimatedWords:l.estimatedWords,recognition:j.result?.track?.lastRecognition||null,fixture:'macOS synthesized speech; singing accuracy not tested'};
  });
  let photos=[];
- await t('music_and_assets',async()=>{pick('open','qa.wav');await job('start_media_import',{kind:'audio',replaceAudio:true});A.equal((await call('get_lyrics')).blocks,0);pick('open','qa.png');await job('start_media_import',{kind:'images'});pick('open','qa-unused.png');await job('start_media_import',{kind:'images'});photos=(await state()).assets.filter(a=>a.kind==='image');A.equal(photos.length,2);await wcall('reset_visual_effects',{scopes:['all_global']});return {photos:photos.length};});
+ await t('music_and_assets',async()=>{pick('open','qa.wav');await job('start_media_import',{kind:'audio',replaceAudio:true});A.equal((await call('get_lyrics')).blocks,0);pick('open','qa.png');await job('start_media_import',{kind:'images'});pick('open','qa-unused.png');await job('start_media_import',{kind:'images'});photos=(await state()).assets.filter(a=>a.kind==='image');A.equal(photos.length,2);await wcall('reset_visual_effects',{scopes:['all_global']});const sidebar=await js(`(()=>{const b=document.getElementById('mvSidebarSettingsButton'),p=document.getElementById('mvSidebarSettings');b.click();const opened=!p.hidden&&b.getAttribute('aria-expanded')==='true';const color=document.getElementById('mvside_neuralColor');color.value='#ff5500';color.dispatchEvent(new Event('input',{bubbles:true}));const changed=MusicVisualizerSidebar.diagnostics().settings.neuralColor==='#ff5500';document.getElementById('mvSidebarReset').click();b.click();const ok=MusicVisualizerSidebar.draw(decodedAudio,1,false,{text:'QA',range:null},{beat:.2});const d=MusicVisualizerSidebar.diagnostics(),canvas=document.getElementById('mvSidebarNeural'),pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;let painted=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i])painted++;return {opened,closed:p.hidden,changed,ok,painted,diagnostics:d}})()`);A.ok(sidebar.opened&&sidebar.closed&&sidebar.changed&&sidebar.ok&&sidebar.painted>100&&sidebar.diagnostics.lastFrame?.points>100&&sidebar.diagnostics.lastFrame?.nodes===88,JSON.stringify(sidebar));return {photos:photos.length,sidebar};});
  A.ok(photos.length===2,'required media missing');
  await t('rhythm_plan_and_motion',async()=>{
   const m=await until(async()=>{const v=await call('analyze_music',{start:0,end:6,maxEvents:32});return v.status==='ready'&&v;},60000,'PRISM');A.ok(m.events.length);
@@ -147,19 +147,8 @@ async function runSuite(w,report){
   await wcall('edit_lyrics',{operations:[{type:'enable',enabled:false}]});const off=await render('without-lyrics.mp4');
   await wcall('edit_lyrics',{operations:[{type:'enable',enabled:true}]});const on=await render('with-lyrics.mp4');
   let changed=0,abs=0;for(let i=0;i<on.pixels.length;i+=3){const delta=Math.abs(on.pixels[i]-off.pixels[i])+Math.abs(on.pixels[i+1]-off.pixels[i+1])+Math.abs(on.pixels[i+2]-off.pixels[i+2]);if(delta>60)changed++;abs+=delta}
-  A.ok(changed>1000,'expected a visible caption difference in decoded MP4');
-  const mv=await wcall('set_spectrum_overlay',{settings:{enabled:true,style:'neuralSpectrum',followDirector:false,x:50,y:50,width:70,height:65,scale:100,opacity:90,neuralColor:'#35ded0',graphOpacity:85,neuralOpacity:100}});
-  A.equal(mv.spectrumOverlay.style,'neuralSpectrum');A.equal(mv.spectrumOverlay.neuralColor,'#35ded0');
-  const withMV=await render('with-musicvisualizer.mp4');let spectrumChanged=0;
-  for(let i=0;i<on.pixels.length;i+=3)if(Math.abs(withMV.pixels[i]-on.pixels[i])+Math.abs(withMV.pixels[i+1]-on.pixels[i+1])+Math.abs(withMV.pixels[i+2]-on.pixels[i+2])>60)spectrumChanged++;
-  A.ok(spectrumChanged>1000,'expected visible MusicVisualizer in decoded MP4');
-  await wcall('set_spectrum_overlay',{settings:{graphOpacity:0,neuralOpacity:100}});
-  const neuralOnly=await render('musicvisualizer-neural-only.mp4');let neuralChanged=0;
-  for(let i=0;i<on.pixels.length;i+=3)if(Math.abs(neuralOnly.pixels[i]-on.pixels[i])+Math.abs(neuralOnly.pixels[i+1]-on.pixels[i+1])+Math.abs(neuralOnly.pixels[i+2]-on.pixels[i+2])>30)neuralChanged++;
-  A.ok(neuralChanged>50,'expected separately visible neural network in decoded MP4');delete neuralOnly.pixels;
-  await wcall('set_spectrum_overlay',{settings:{enabled:false,style:'bars'}});
-  delete withMV.pixels;delete on.pixels;delete off.pixels;
-  return {off,on,withMusicVisualizer:withMV,neuralOnly,neuralChangedPixels:neuralChanged,spectrumChangedPixels:spectrumChanged,changedPixels:changed,meanAbsoluteDelta:abs/(1920*1080*3),note:'one-second A/B smoke, not a long-song speed benchmark'};
+  A.ok(changed>1000,'expected a visible caption difference in decoded MP4');delete on.pixels;delete off.pixels;
+  return {off,on,changedPixels:changed,meanAbsoluteDelta:abs/(1920*1080*3),note:'one-second A/B smoke, not a long-song speed benchmark'};
  });
  }finally{c.close();if(await js("document.querySelector('#directorConnect').textContent==='MCP ON'")){await js("document.querySelector('#directorConnect').click()");await until(()=>js("document.querySelector('#directorConnect').textContent==='MCP OFF'"),3000,'MCP OFF').catch(()=>{});}}
 }

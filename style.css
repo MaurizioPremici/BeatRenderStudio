@@ -144,3 +144,19 @@ html,main,aside,article,#effects,#timelineScroll{overflow-anchor:none}.transport
 .videoEditorPanel{margin-top:12px;border:1px solid var(--line);border-radius:4px;padding:10px}.videoEditorPanel>summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.5px}.videoEditorPanel>summary small{float:right;color:#9da6b1;font-size:9px}.videoEditorPanel #videoEditorStatus{font-size:11px;color:#c3dfca}.videoEditorPanel #videoSelected{color:#bacde8;font-size:11px}.rhythmTrack{height:34px;min-height:34px;background:#1f272c;cursor:crosshair}.rhythmTrack canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.rhythmTrackLabel{white-space:nowrap;color:#c5b88a}.audioTrack .audioClip{overflow:hidden;position:absolute}.videoWaveform{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;opacity:.7}.audioWaveName{position:relative;display:inline-block;background:#142b20bb;padding:1px 5px;border-radius:3px;color:#e3f3e8;z-index:1}.videoEditorPanel select{max-width:100%}.videoEditorPanel .lyricsToolbar label{font-size:10px}
 
 #rhythmTrack[hidden],#rhythmTrackLabel[hidden],#videoMotionInspector[hidden]{display:none}
+
+/* MusicVisualizer: right-hand monitor only; independent of video/export. */
+#mvSidebarPlot{position:relative;width:100%;overflow:hidden;border-radius:3px;background:#181818}
+#exportSidebar #spectrumCanvas{height:var(--mv-height,220px);min-height:0;width:100%;display:block}
+#mvSidebarClip{position:absolute;left:37px;right:12px;top:28px;bottom:24px;overflow:hidden;pointer-events:none}
+#mvSidebarNeural{position:absolute;left:50%;top:50%;width:100%;height:100%;max-height:none;max-width:none;transform:translate(-50%,-50%);background:transparent;pointer-events:none}
+#mvSidebarFocus{position:absolute;top:0;bottom:0;background:#4c9aff22;border:1px solid #4c9aff55;pointer-events:none}
+#mvSidebarSettingsButton{width:100%;margin-top:5px;text-align:center}
+#mvSidebarSettings{padding:7px;margin:6px 0;border:1px solid var(--skin-494949,#494949);border-radius:4px}
+#mvSidebarSettings[hidden],#mvSidebarFocus[hidden]{display:none}
+.mvSidebarGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.mvSidebarGrid label{min-width:0;font-size:10px;display:flex;flex-direction:column;gap:4px;margin:0}
+.mvSidebarGrid label>span{display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap}
+.mvSidebarGrid input{width:100%;min-width:0;box-sizing:border-box}
+#mvSidebarReset{width:100%;margin-top:7px}
+#mvSidebarStatus:empty{display:none}

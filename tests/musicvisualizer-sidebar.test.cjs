@@ -1,0 +1,13 @@
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const M=require('../musicvisualizer-sidebar.js');
+const sr=48000,tone=Float32Array.from({length:sr*3},(_,i)=>.1*Math.sin(2*Math.PI*1000*i/sr)),buffer={sampleRate:sr,numberOfChannels:1,getChannelData:()=>tone};
+const m=new M.PCMMonitor(buffer),s=M.sanitize({neuralScale:999,neuralColor:'bad',neuralBass:-2});
+A.equal(s.neuralScale,250);A.equal(s.neuralColor,M.defaults.neuralColor);A.equal(s.neuralBass,0);
+const first=m.read(1,M.defaults,0),peak=first.points.reduce((a,b)=>a.db>b.db?a:b);
+A.ok(Math.abs(peak.hz-1000)<15,JSON.stringify(peak));A.ok(Math.abs(peak.db+20)<1,JSON.stringify(peak));A.equal(first.frame.spectrum.length,128);A.ok(first.frame.energy>0);A.equal(first.jump,true);
+const second=m.read(1.05,M.defaults,0);A.equal(second.jump,false);A.ok(second.pose>first.pose);A.equal(m.read(.8,M.defaults,0).jump,true);
+const silent=new M.PCMMonitor({...buffer,getChannelData:()=>new Float32Array(sr*3)}).read(1,M.defaults,1);A.equal(silent.frame.energy,0);A.equal(silent.frame.beat,0);
+const read=p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8'),html=read('index.html'),app=read('app.js');
+A.ok(html.includes('id="mvSidebarSettingsButton"')&&html.includes('id="mvSidebarNeural"'));A.ok(html.includes('10 styles'));A.ok(!html.includes('musicvisualizer-overlay-renderer.js'));A.ok(!app.includes('MusicVisualizerProject.layers'));A.ok(app.includes('MusicVisualizerSidebar.draw(decodedAudio,audio.currentTime'));
+console.log('PASS: calibrated PCM, seek, silence, settings bounds, sidebar-only wiring');

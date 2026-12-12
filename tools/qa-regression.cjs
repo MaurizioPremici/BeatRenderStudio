@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
 const root=path.resolve(__dirname,'..'),dir=path.resolve(process.argv[2]||path.join(root,'qa-results'));fs.mkdirSync(dir,{recursive:true});
-const pkg=require('../package.json'),commands=[...pkg.scripts.test.split(' && '),'npm run test:encode','npm run test:video','npm run test:export-stream'],rows=[];
+const pkg=require('../package.json'),commands=[...pkg.scripts.test.split(' && '),'npm run test:encode','npm run test:video','npm run test:export-stream','node tests/musicvisualizer-sidebar.test.cjs'],rows=[];
 for(const [i,cmd] of commands.entries()){const start=Date.now(),log=path.join(dir,String(i+1).padStart(2,'0')+'.log');console.log('QA',i+1+'/'+commands.length,cmd);const r=cp.spawnSync(cmd,{cwd:root,shell:true,encoding:'utf8',timeout:600000,maxBuffer:16*1024*1024});fs.writeFileSync(log,(r.stdout||'')+(r.stderr||'')+(r.error?'\n'+r.error.message:''));rows.push({command:cmd,exit:r.status,signal:r.signal,ms:Date.now()-start,status:r.status===0?'PASS':'FAIL',log:path.basename(log)});}
 const report={commit:cp.execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),node:process.version,platform:process.platform,arch:process.arch,total:rows.length,pass:rows.filter(r=>r.status==='PASS').length,rows};fs.writeFileSync(path.join(dir,'regression.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({total:report.total,pass:report.pass}));process.exitCode=report.total===report.pass?0:1;

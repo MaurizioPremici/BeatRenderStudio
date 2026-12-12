@@ -77,8 +77,8 @@ if [[ "$MODE" == rollback ]]; then
   exit 0
 fi
 [[ "$HEAD" == "$OLD" ]] || { echo "Checkout non qualificato: eseguire Ripristina BeatRender.command"; exit 1; }
-REQUEST="${BR_UPDATE_COMMIT:-refs/heads/experiment/0.9.11-incremental}"
-if [[ "$REQUEST" != refs/heads/experiment/0.9.11-incremental && ! "$REQUEST" =~ ^[0-9a-f]{40}$ ]]; then echo "Target aggiornamento non valido"; exit 1; fi
+REQUEST="${BR_UPDATE_COMMIT:-refs/heads/experiment/musicvisualizer-sidebar}"
+if [[ "$REQUEST" != refs/heads/experiment/musicvisualizer-sidebar && ! "$REQUEST" =~ ^[0-9a-f]{40}$ ]]; then echo "Target aggiornamento non valido"; exit 1; fi
 git fetch --no-tags --depth=100 https://github.com/MaurizioPremici/BeatRenderStudio.git "$REQUEST"
 TARGET="$(git rev-parse FETCH_HEAD)"
 if [[ "$REQUEST" =~ ^[0-9a-f]{40}$ && "$TARGET" != "$REQUEST" ]]; then echo "Commit richiesto diverso"; exit 1; fi
