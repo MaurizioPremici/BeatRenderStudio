@@ -1,5 +1,11 @@
 # BEATRENDERUPDATE — checkpoint operativo
 
+## Installer candidato 0.9.10 — 12/12/2026
+
+Corretto il gate di identità del runner: usa get_state, non un tool fittizio identity. Log nativo visibile durante il test. Installer online esegue build, regressioni e smoke nativo isolato prima di modificare la registrazione Hermes. Nessun PASS nativo della 0.9.10 è ancora attestato; i font sono famiglie di sistema e il modello Whisper è scaricato al momento dell'installazione. Versione 0.9.9 e stabile conservate.
+
+---
+
 ## 0.9.10 Lyrics Studio + Video Editor — candidato
 
 Vedi [Lyrics & Video 0.9.10](docs/LYRICS-VIDEO-010.md) e [prompt Hermes](docs/HERMES-LYRICS-EDITOR.txt). Sviluppo completato sul ramo dedicato; 94 tool MCP, installazione isolata e gate automatici. Base f9f7a1175250b6bc9b9b6022e1908ad3ba357ebe intatta. Preflight modello 107 asserzioni passate, verifica catalogo 94, test mock compositing precedente 33. Native ASR, GPU, suite regressioni e prestazioni della nuova versione non ancora misurati su Mac. NON promuovere a stabile senza evidenze.

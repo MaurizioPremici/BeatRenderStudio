@@ -81,13 +81,13 @@ async function runSuite(w,report){
 
  // Dedicated smoke: real Electron, WebGL, Whisper, native project and MP4;
  // ONLY the file chooser responses are fixtures.
- await read('identity',s=>{A.equal(s.appVersion,'0.9.10');A.equal(s.mcpVersion,'0.9.10-dev.2');A.equal(s.assets.length,0);return {tools:report.catalog.length,version:s.appVersion};});
+ await t('identity',async()=>{const s=await state();A.equal(s.appVersion,'0.9.10');A.equal(s.mcpVersion,'0.9.10-dev.2');A.equal(s.assets.length,0);return {tools:report.catalog.length,version:s.appVersion};});
  await t('local_asr',async()=>{
   const e=await call('get_lyrics_engine');A.equal(e.ready,true);
   pick('open','speech.wav');await job('start_media_import',{kind:'audio'});
   const j=await job('start_lyrics_transcription',{start:0,end:7.8,language:'en',maxWords:7,replaceExisting:false});
   const l=await call('get_lyrics');A.ok(l.words>0&&l.cues.length>0);A.ok(l.cues.every(x=>x.start>=0&&x.end<=7.800001&&x.words.length>0));
-  return {words:l.words,blocks:l.blocks,estimatedWords:l.estimatedWords,recognition:j.result?.lastRecognition||null,fixture:'macOS synthesized speech; singing accuracy not tested'};
+  return {words:l.words,blocks:l.blocks,estimatedWords:l.estimatedWords,recognition:j.result?.track?.lastRecognition||null,fixture:'macOS synthesized speech; singing accuracy not tested'};
  });
  let photos=[];
  await t('music_and_assets',async()=>{pick('open','qa.wav');await job('start_media_import',{kind:'audio',replaceAudio:true});A.equal((await call('get_lyrics')).blocks,0);pick('open','qa.png');await job('start_media_import',{kind:'images'});pick('open','qa-unused.png');await job('start_media_import',{kind:'images'});photos=(await state()).assets.filter(a=>a.kind==='image');A.equal(photos.length,2);await wcall('reset_visual_effects',{scopes:['all_global']});return {photos:photos.length};});

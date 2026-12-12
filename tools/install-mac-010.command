@@ -79,8 +79,7 @@ NATIVE=0
   unset BEATRENDER_PID ELECTRON_RUN_AS_NODE NODE_OPTIONS
   export BR_QA_REPO="$ROOT" BR_QA_RUN="$RUN" BR_QA_NODE="$NODE" BR_QA_COMMIT="$COMMIT" HOME="$RUN/home" TMPDIR="$RUN/tmp/"
   "$ELECTRON" "$RUN/runner" "--user-data-dir=$RUN/electron"
-) > "$RUN/run.log" 2>&1 || NATIVE=$?
-cat "$RUN/run.log"
+) 2>&1 | tee "$RUN/run.log" || NATIVE=$?
 echo "Risultati: regressioni=$REG, native=$NATIVE"
 if [[ "$REG" != 0 || "$NATIVE" != 0 || ! -f "$RUN/results.json" ]]; then
   echo "NO-GO: gate non superati. Non registro il nuovo MCP in Hermes."
@@ -115,4 +114,4 @@ echo "PASS dei gate automatici. Installato in: $ROOT"
 echo "Prompt: $ROOT/docs/HERMES-LYRICS-EDITOR.txt"
 echo "Report: $EVIDENCE"
 echo "Se Hermes e gia aperto, ricarica MCP o apri una nuova sessione."
-open "$ROOT"
+open "$ROOT" || true
