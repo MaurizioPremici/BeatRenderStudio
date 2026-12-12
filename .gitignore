@@ -17,3 +17,6 @@ qa-results/
 /Avvia con Hermes.command
 /Ripristina MCP precedente.command
 /package-lock.json
+
+/Aggiorna BeatRender.command
+/Ripristina BeatRender.command
