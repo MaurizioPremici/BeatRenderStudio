@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),S=require('../spectrum-overlay'),P=require('../preset'),A=require('../adaptive-fx'),{FX,COLORS}=require('../core');
 let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=(a,m)=>{assert.ok(a,m);n++},reject=f=>{assert.throws(f);n++};
-eq(S.styles.length,10);eq(new Set(S.styles.map(x=>x[0])).size,10);eq(S.layers(S.defaults),[]);
+eq(S.styles.length,11);eq(new Set(S.styles.map(x=>x[0])).size,11);eq(S.layers(S.defaults),[]);
 for(const [style] of S.styles){const v=S.validate({enabled:true,style});eq(S.validate(v),v);eq(S.layers(v).length,1);eq(S.layers({...v,opacity:0}),[]);eq(S.layers({...v,gain:0}),[])}
 const a=S.scene({enabled:true,style:'bars',opacity:80,x:25,y:90,width:60,height:15,scale:150});
 ok(S.rectangle(a[0]).every((v,i)=>Math.abs(v-[.25,.1,.9,.225][i])<1e-10));eq(S.blend([],a,.5)[0].opacity,40);eq(S.blend(a,a,.5)[0].opacity,80);eq(S.scene({enabled:false}),[]);
@@ -19,3 +19,18 @@ reject(()=>A.validate({version:1,mode:'manual',cues:[{start:0,end:5,spectrumOver
 const scene=A.validate({version:1,mode:'manual',scenes:{r:{spectrumOverlay:{style:'ring',opacity:55,width:30,height:50}}},cues:[{start:0,end:5,scene:'r',spectrumOverlay:{x:12}}]},FX,COLORS);
 const layer=A.evaluate(scene,null,2,{},f,FX,COLORS).spectrumLayers[0];eq(layer.style,'ring');eq(layer.x,12);eq(layer.width,30);eq(layer.opacity,55);
 console.log(n+' Spectrum Overlay assertions passed');
+
+const MV=require('../musicvisualizer-project.js'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path');
+const expected={"spectrum-live.js":"9044960531beea41b4772bbdec9fbc828d0cdc8cc5a770ca99d8211a99a7ada7","hybrid-figure.js":"8485058d6e3a80493c5971a38f843659153d0097111f0a2ccd113cc7eadea81e","figure-response.js":"d4ce645169e238f50f41bb166b4a79660c09d64d526573a2f4c70067a6738692","spectrum-renderer.js":"6026d0b1ed38269d088798c726e93ac4f0671dac229c5678e663fa99a3ae41c6","neural-renderer.js":"a9f0e7f6bb6496d48a88ca01faa62e2bd99663455d3daea8890f54bbdc8050bd"};
+for(const [p,h] of Object.entries(expected))eq(crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../musicvisualizer',p))).digest('hex'),h);
+const mv=S.validate({enabled:true,style:'neuralSpectrum',neuralColor:'#44aaee',neuralAttack:15,graphOpacity:70});eq(mv.neuralColor,'#44aaee');eq(mv.graphOpacity,70);eq(mv.neuralDensity,100);eq(S.validate(mv),mv);
+eq(S.validate({...mv,style:'bars'}),S.validate({enabled:true,style:'bars'}));reject(()=>S.validate({...mv,neuralAttack:0}));reject(()=>S.validate({...mv,spectrumLineColor:'red'}));
+const sr=24000,pcm=Float32Array.from({length:sr*2},(_,i)=>.1*Math.sin(2*Math.PI*1000*i/sr)),buffer={sampleRate:sr,numberOfChannels:1,getChannelData:()=>pcm};
+eq(MV.layers(buffer,1,[],{}),null);
+const af=MV.layers(buffer,1,[mv],{beat:.4})[MV.key(mv)];eq(af.spectrum.length,128);ok(af.points.length>800);ok(af.points.every(p=>Number.isFinite(p.db)));
+const max=af.points.reduce((a,b)=>a.db>b.db?a:b);ok(Math.abs(max.hz-1000)<30);ok(Math.abs(max.db+20)<.8);ok(af.peaks.every((p,i)=>p.db>=af.points[i].db-1e-5));
+MV.layers(buffer,1.8,[mv],{});eq(MV.layers(buffer,1,[mv],{beat:.4})[MV.key(mv)],af);
+const silence={...buffer,getChannelData:()=>new Float32Array(sr*2)},z=MV.layers(silence,1,[mv],{beat:1})[MV.key(mv)];eq(z.energy,0);eq(z.beat,0);ok(z.points.every(p=>p.db===-90));
+const legacy=S.validate({enabled:true,style:'line'});ok(!Object.hasOwn(legacy,'neuralColor'));eq(S.validate(S.defaults),S.defaults);
+const saved=P.validatePreset({version:1,name:'MV',spectrumOverlay:mv},base,COLORS,FX);eq(saved.spectrumOverlay,mv);
+console.log('MusicVisualizer source identity, actual PCM calibration, seek determinism and schema checks passed');
