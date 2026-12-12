@@ -153,9 +153,13 @@ async function runSuite(w,report){
   const withMV=await render('with-musicvisualizer.mp4');let spectrumChanged=0;
   for(let i=0;i<on.pixels.length;i+=3)if(Math.abs(withMV.pixels[i]-on.pixels[i])+Math.abs(withMV.pixels[i+1]-on.pixels[i+1])+Math.abs(withMV.pixels[i+2]-on.pixels[i+2])>60)spectrumChanged++;
   A.ok(spectrumChanged>1000,'expected visible MusicVisualizer in decoded MP4');
+  await wcall('set_spectrum_overlay',{settings:{graphOpacity:0,neuralOpacity:100}});
+  const neuralOnly=await render('musicvisualizer-neural-only.mp4');let neuralChanged=0;
+  for(let i=0;i<on.pixels.length;i+=3)if(Math.abs(neuralOnly.pixels[i]-on.pixels[i])+Math.abs(neuralOnly.pixels[i+1]-on.pixels[i+1])+Math.abs(neuralOnly.pixels[i+2]-on.pixels[i+2])>30)neuralChanged++;
+  A.ok(neuralChanged>50,'expected separately visible neural network in decoded MP4');delete neuralOnly.pixels;
   await wcall('set_spectrum_overlay',{settings:{enabled:false,style:'bars'}});
   delete withMV.pixels;delete on.pixels;delete off.pixels;
-  return {off,on,withMusicVisualizer:withMV,spectrumChangedPixels:spectrumChanged,changedPixels:changed,meanAbsoluteDelta:abs/(1920*1080*3),note:'one-second A/B smoke, not a long-song speed benchmark'};
+  return {off,on,withMusicVisualizer:withMV,neuralOnly,neuralChangedPixels:neuralChanged,spectrumChangedPixels:spectrumChanged,changedPixels:changed,meanAbsoluteDelta:abs/(1920*1080*3),note:'one-second A/B smoke, not a long-song speed benchmark'};
  });
  }finally{c.close();if(await js("document.querySelector('#directorConnect').textContent==='MCP ON'")){await js("document.querySelector('#directorConnect').click()");await until(()=>js("document.querySelector('#directorConnect').textContent==='MCP OFF'"),3000,'MCP OFF').catch(()=>{});}}
 }

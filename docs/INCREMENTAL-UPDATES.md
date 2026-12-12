@@ -7,3 +7,5 @@ Il launcher è una copia di tools/update-mac-incremental.command collocata nella
 Stato: candidato pubblicato, test sul Mac dell'utente da eseguire. Non promuovere main o 0.9.10.
 
 Original source is now backed up at DesktopWidgets a97be1f375280dcd08c4aebdee17a7307afdd105. The separate MusicVisualizer candidate is documented in MUSICVISUALIZER-PORT.md. App/MCP identities remain 0.9.10 / 0.9.10-dev.2 for source-only compatibility.
+
+For a first pinned candidate use BR_UPDATE_COMMIT=<full 40-character commit SHA> when invoking the updater. The normal launcher uses the experimental incremental branch. No source or installation marker is qualified until both local gates pass. The MusicVisualizer mode includes an independent neural-only MP4 check.
